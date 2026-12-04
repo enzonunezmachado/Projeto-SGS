@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 8 — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)** (`qualifier.html`, `preview_p3.html`, `scripts/preview_blocos.py --fase m8`, `tests/test_qualifier.py`).
-- **Microfase atual (próxima a executar):** **Microfase 9 — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)**.
-- **Último teste rodado:** Microfase 7 validada 100% pelo operador (`4/4` em `tests/test_blocos_p2.py` + preview no navegador). Microfase 8 pronta para validar via `python -m unittest tests/test_qualifier.py` + preview interativo.
+- **Última etapa concluída:** **Microfase 9 — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)** (`reviews.html`, `faq.html`, `location_footer.html`, `site_completo.html`, `scripts/demo_data.py`, `scripts/preview_blocos.py --fase m9`, `tests/test_blocos_p3.py`).
+- **Microfase atual (próxima a executar):** **Microfase 10 — Redator IA Resiliente (`core/ai_writer.py`)**.
+- **Último teste rodado:** Microfase 8 validada 100% pelo operador (`4/4` em `tests/test_qualifier.py` + preview no navegador). Microfase 9 pronta para validar via `python -m unittest tests/test_blocos_p3.py` + preview completo.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -41,7 +41,7 @@
 - [x] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
 - [x] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
 - [x] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
-- [ ] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
+- [x] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
 - [ ] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
 - [ ] **Microfase 11** — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)
 - [ ] **Microfase 12** — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages
@@ -49,10 +49,11 @@
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 9)
+## 4. Próxima Ação Exata (Microfase 10)
 
-Criar os blocos de fechamento (`blocos/` Parte 3) para completar 100% do layout da página:
-1. Criar `blocos/reviews.html` (exibe `facts.avaliacoes_reais` com nota e autor reais; oculta-se automaticamente se a lista estiver vazia).
-2. Criar `blocos/faq.html` sob `#duvidas` usando `<details>/<summary>` nativo estilizado (zero JS).
-3. Criar `blocos/location_footer.html` com Google Maps Embed gratuito (`output=embed`, `loading="lazy"`), link `"Abrir rotas no Google Maps"`, **CTA #3 (`data-cta="footer"`)** para WhatsApp, endereço/horário determinísticos e rodapé limpo.
-4. Atualizar preview (`--fase m9` montando a página completa) e criar `tests/test_blocos_p3.py` verificando exatamente **3 CTAs** na página inteira, FAQ e mapa sem API key; atualizar este arquivo.
+Implementar o redator IA resiliente em `core/ai_writer.py`:
+1. Integrar SDK oficial **`google-genai`** (`from google import genai`, `types.GenerateContentConfig`) com `response_schema=SiteCopyAI` e `response_mime_type="application/json"`, usando `GEMINI_MODEL` (`gemini-3.5-flash-lite`) e `GEMINI_FALLBACK_MODELS` do `.env`.
+2. **Camada 1:** cache local em `cache/<slug>_copy.json` (com `force_refresh=False`) + retry com exponential backoff para erros `429`/`502`/`503`.
+3. **Camada 2:** fallback automático de modelo percorrendo `GEMINI_FALLBACK_MODELS` quando o modelo principal esgotar as tentativas por `429`/`502`/`503`.
+4. Validação Pydantic dos limites de caracteres: 1 retry corretivo automático se algum campo violar `min_length`/`max_length` + ajuste limpo por palavra em último caso.
+5. Criar `tests/test_ai_writer.py` (com mocks cobrindo cache hit, backoff, troca automática para modelo reserva e truncamento limpo), validar no terminal e atualizar este arquivo.
