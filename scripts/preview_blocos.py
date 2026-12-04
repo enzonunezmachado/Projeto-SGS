@@ -264,7 +264,103 @@ def gerar_previews_m6(output_dir: Path = OUTPUT_DIR) -> Path:
     return output_dir
 
 
+def _gerar_galeria_demo(assets_dir: Path) -> list[str]:
+    """Cria 3 fotos sintéticas (horizontal, vertical e quadrada) para testar aspect-[4/3]."""
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    specs = [
+        ("obra_01.webp", (1200, 800), (30, 41, 59), (217, 93, 22)),
+        ("obra_02.webp", (700, 1050), (39, 39, 42), (245, 158, 11)),  # vertical proposital
+        ("obra_03.webp", (900, 900), (15, 39, 68), (56, 189, 248)),
+    ]
+    rels: list[str] = []
+    for nome, tamanho, bg, accent in specs:
+        img = Image.new("RGB", tamanho, bg)
+        draw = ImageDraw.Draw(img)
+        w, h = tamanho
+        draw.rectangle([w // 8, h // 6, w - w // 8, h - h // 6], outline=accent, width=8)
+        for i in range(1, 5):
+            x = (w * i) // 5
+            draw.line([(x, h // 6), (x, h - h // 6)], fill=(148, 163, 184), width=4)
+        img.save(assets_dir / nome, format="WEBP", quality=84)
+        rels.append(f"assets/{nome}")
+    return rels
+
+
+def gerar_previews_m7(output_dir: Path = BASE_DIR / "dist" / "_preview_m7") -> Path:
+    """Renderiza blocos Parte 2 (trust_bar, services, process, gallery) com Tailwind CLI."""
+    facts = ClientFacts.model_validate(
+        json.loads((BASE_DIR / "entrada" / "exemplo-serralheria" / "dados.json").read_text(encoding="utf-8"))
+    )
+    niche = NicheConfig.model_validate(
+        json.loads((BASE_DIR / "nichos" / "serralheria" / "config.json").read_text(encoding="utf-8"))
+    )
+    copy = criar_copy_demo()
+    json_ld_str = montar_json_ld(facts, niche)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    compilar_tailwind(output_dir / "styles.css")
+    _gerar_imagem_demo_hero(output_dir / "assets" / "hero.webp")
+    galeria_rels = _gerar_galeria_demo(output_dir / "assets")
+
+    env = Environment(
+        loader=FileSystemLoader(str(BLOCOS_DIR)),
+        autoescape=select_autoescape(["html"]),
+    )
+    template = env.get_template("preview_p2.html")
+
+    cenarios = [
+        ("variante_grid.html", "hero_split.html", "services_grid.html", "aco_laranja", galeria_rels),
+        ("variante_editorial.html", "hero_dark.html", "services_cards_photo.html", "grafite_amarelo", galeria_rels),
+        ("sem_fotos.html", "hero_central.html", "services_grid.html", "naval_cobre", []),
+    ]
+    for arq, hero_tpl, srv_tpl, paleta_key, galeria in cenarios:
+        tema = resolver_tema_cores(niche, paleta_preferida=paleta_key)
+        assets = ProcessedAssets(
+            usar_wordmark=True,
+            logo_rel_path=None,
+            logo_origem="wordmark",
+            logo_caminho_absoluto=None,
+            hero_rel_path="assets/hero.webp" if hero_tpl != "hero_central.html" else None,
+            hero_origem="fallback_nicho" if hero_tpl != "hero_central.html" else "nenhuma",
+            galeria_rel_paths=galeria,
+        )
+        html = template.render(
+            facts=facts,
+            niche=niche,
+            copy=copy,
+            assets=assets,
+            theme=tema,
+            theme_css_vars=tema.to_css_vars(),
+            json_ld_str=json_ld_str,
+            css_href="styles.css",
+            hero_template=hero_tpl,
+            services_template=srv_tpl,
+        )
+        (output_dir / arq).write_text(html, encoding="utf-8")
+
+    indice = """<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Preview Microfase 7 — Credibilidade, Serviços, Processo e Galeria</title><link rel="stylesheet" href="styles.css" /></head>
+<body class="p-8 max-w-2xl mx-auto">
+  <h1 class="font-display text-2xl font-bold mb-4">Preview Microfase 7 — Blocos Parte 2</h1>
+  <p class="text-sm text-slate-600 mb-6">Confira em 1440px e em 390px (F12 → Mobile):</p>
+  <ul class="space-y-3">
+    <li><a class="underline font-semibold text-orange-700" href="variante_grid.html">1. Services Grid + Galeria 4:3 (Paleta Aço & Laranja)</a></li>
+    <li><a class="underline font-semibold text-amber-700" href="variante_editorial.html">2. Services Editorial c/ Foto + Hero Dark (Paleta Grafite & Amarelo)</a></li>
+    <li><a class="underline font-semibold text-blue-800" href="sem_fotos.html">3. Sem Fotos (Galeria ocultada automaticamente — Paleta Naval)</a></li>
+  </ul>
+</body></html>"""
+    (output_dir / "index.html").write_text(indice, encoding="utf-8")
+    return output_dir
+
+
 if __name__ == "__main__":
-    destino = gerar_previews_m6()
-    print(f"Previews gerados em: {destino}")
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Gera previews estáticos dos blocos.")
+    parser.add_argument("--fase", choices=["m6", "m7"], default="m7")
+    args = parser.parse_args()
+
+    destino = gerar_previews_m6() if args.fase == "m6" else gerar_previews_m7()
+    print(f"Previews ({args.fase.upper()}) gerados em: {destino}")
     print(f"Para abrir no navegador: python -m http.server -d {destino} 8080")

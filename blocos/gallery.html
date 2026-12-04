@@ -1,0 +1,35 @@
+{% if assets.galeria_rel_paths %}
+<section id="obras" class="border-b border-[var(--border)] bg-[var(--surface)] py-14 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="text-sm font-semibold tracking-tight text-[var(--brand)]">
+          Obras realizadas
+        </p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
+          Serviços entregues em {{ facts.cidade }} e região
+        </h2>
+      </div>
+      <p class="text-xs font-medium text-[var(--muted)] tabular-nums sm:text-sm">
+        {{ assets.galeria_rel_paths|length }} {% if assets.galeria_rel_paths|length == 1 %}foto real{% else %}fotos reais{% endif %} da oficina
+      </p>
+    </div>
+
+    <div class="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for foto_path in assets.galeria_rel_paths %}
+        <figure class="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)]">
+          <div class="aspect-[4/3] w-full overflow-hidden">
+            <img
+              src="{{ foto_path }}"
+              alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})"
+              class="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

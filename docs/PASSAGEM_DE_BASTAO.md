@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 6 — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)** (`tokens.css`, `icons.html`, `base.html`, `header.html`, `hero_split.html`, `hero_dark.html`, `hero_central.html`, `scripts/preview_blocos.py`, `tests/test_blocos_p1.py` + tipografia industrial `Archivo` + `Public Sans`).
-- **Microfase atual (próxima a executar):** **Microfase 7 — Blocos de Credibilidade e Prova (`blocos/` Parte 2)**.
-- **Último teste rodado:** Microfase 5 validada 100% pelo operador (`11/11` em `test_image_processor.py` + `test_color_engine.py`). Microfase 6 pronta para validar via `python -m unittest tests/test_blocos_p1.py` + preview visual em `1440px` e `390px`.
+- **Última etapa concluída:** **Microfase 7 — Blocos de Credibilidade e Prova (`blocos/` Parte 2)** (`trust_bar.html`, `services_grid.html`, `services_cards_photo.html`, `process.html`, `gallery.html`, `scripts/preview_blocos.py --fase m7`, `tests/test_blocos_p2.py`).
+- **Microfase atual (próxima a executar):** **Microfase 8 — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)**.
+- **Último teste rodado:** Microfase 6 validada 100% pelo operador (`4/4` em `tests/test_blocos_p1.py` + preview no navegador). Microfase 7 pronta para validar via `python -m unittest tests/test_blocos_p2.py` + preview visual.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -39,7 +39,7 @@
 - [x] **Microfase 4** — Motor de Cores e Contraste WCAG (`core/color_engine.py`)
 - [x] **Microfase 5** — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)
 - [x] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
-- [ ] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
+- [x] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
 - [ ] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
 - [ ] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
 - [ ] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
@@ -49,11 +49,11 @@
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 7)
+## 4. Próxima Ação Exata (Microfase 8)
 
-Criar os blocos de credibilidade e prova (`blocos/` Parte 2), mantendo o sistema de Design Tokens (60-30-10, zero pills, zero CTAs extras):
-1. Criar `blocos/trust_bar.html` (3–4 métricas objetivas em barra horizontal limpa com ícones inline e `tabular-nums`).
-2. Criar `blocos/services_grid.html` e `blocos/services_cards_photo.html` (2 variações limpas de grade de serviços sob `#servicos`, com destaque técnico em texto limpo sem pill badges).
-3. Criar `blocos/process.html` (Como Trabalhamos em 3–4 etapas com numeração editorial limpa).
-4. Criar `blocos/gallery.html` (Galeria de obras reais sob `#obras` em grid `aspect-[4/3] object-cover`, ocultando-se automaticamente se `assets.galeria_rel_paths` estiver vazio).
-5. Atualizar preview e criar `tests/test_blocos_p2.py`, validar no terminal e no navegador (`1440px` e `390px`) e atualizar este arquivo.
+Construir o **Qualificador Inteligente em Vanilla JS** (`blocos/qualifier.html`) sob `#orcamento`:
+1. Barra de progresso clara (Etapas 1/2/3), botões acessíveis (`<button type="button">` com `aria-pressed`), mantendo a regra de **apenas 1 CTA de envio (`data-cta="qualifier"` — CTA #2)** para o WhatsApp.
+2. Etapas 1 e 2 com opções normais + botão destacado de indecisão (`etapa1_opcao_indeciso` e `etapa2_opcao_indeciso` — ex.: *"Não sei qual modelo é melhor"*, *"Não sei a medida exata"*).
+3. Etapa 3 com input de bairro/cidade + pré-visualização ao vivo da mensagem montada (incluindo o diagnóstico `Nível de definição: Precisa de orientação técnica` ou `Pedido já definido`).
+4. Link `https://wa.me/<whatsapp_e164>?text=...` montado com `encodeURIComponent`, sem nenhum `undefined`.
+5. Atualizar preview (`--fase m8`) e criar `tests/test_qualifier.py`, validar no navegador e atualizar este arquivo.

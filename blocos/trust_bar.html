@@ -1,0 +1,23 @@
+{% from "icons.html" import render_icon %}
+<section aria-label="Destaques de atendimento" class="border-b border-[var(--border)] bg-[var(--surface-alt)]">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    {% set cols_cls = 'lg:grid-cols-4' if copy.barra_confianca|length == 4 else 'lg:grid-cols-3' %}
+    <dl class="grid grid-cols-1 divide-y divide-[var(--border)] sm:grid-cols-2 sm:divide-y-0 {{ cols_cls }} lg:divide-x">
+      {% for item in copy.barra_confianca %}
+        <div class="flex items-center gap-3.5 py-5 sm:px-5 lg:first:pl-0 lg:last:pr-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]">
+            {{ render_icon(item.icone, 'w-5 h-5') }}
+          </div>
+          <div class="min-w-0">
+            <dt class="text-xs font-medium text-[var(--muted)] truncate">
+              {{ item.rotulo }}
+            </dt>
+            <dd class="font-display text-lg font-bold tracking-tight text-[var(--ink)] tabular-nums truncate">
+              {{ item.valor }}
+            </dd>
+          </div>
+        </div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
