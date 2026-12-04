@@ -1,0 +1,49 @@
+{
+  "slug": "exemplo-serralheria",
+  "nicho": "serralheria",
+  "nome_empresa": "Serralheria Horizonte",
+  "whatsapp_e164": "5519998765432",
+  "telefone_exibicao": "(19) 99876-5432",
+  "cidade": "Campinas",
+  "uf": "SP",
+  "bairro": "Jardim Chapadão",
+  "endereco_completo": "Av. Marechal Rondon, 840 - Jardim Chapadão, Campinas - SP",
+  "latitude": -22.8912,
+  "longitude": -47.0825,
+  "horario_funcionamento": "Seg a Sex: 8h às 18h | Sáb: 8h às 12h",
+  "nota_google": 4.9,
+  "total_avaliacoes": 47,
+  "anos_experiencia": 12,
+  "servicos_brutos": [
+    "Portão basculante automático",
+    "Portão deslizante sob medida",
+    "Toldo em policarbonato alveolar e compacto",
+    "Cobertura metálica para garagem e área gourmet",
+    "Grades de proteção e corrimão em aço",
+    "Automação e troca de motor de portão"
+  ],
+  "observacoes_dono": "Atendemos Campinas e região com fabricação própria, solda reforçada e pintura eletrostática. Fazemos visita técnica para medição exata e ajudamos o cliente a escolher o modelo ideal quando ainda está em dúvida.",
+  "avaliacoes_reais": [
+    {
+      "autor": "Carlos Eduardo M.",
+      "nota": 5,
+      "texto": "Fizeram o portão basculante da minha garagem e a cobertura da lavanderia. Pontuais na medição, solda bem acabada e motor silencioso.",
+      "data_relativa": "há 1 mês"
+    },
+    {
+      "autor": "Fernanda Ribeiro",
+      "nota": 5,
+      "texto": "Eu não sabia se colocava toldo de policarbonato ou telha termoacústica. Vieram medir, explicaram a diferença e entregaram antes do prazo.",
+      "data_relativa": "há 3 meses"
+    },
+    {
+      "autor": "Roberto Almeida",
+      "nota": 4,
+      "texto": "Orçamento bem organizado pelo WhatsApp e instalação limpa no meu galpão comercial. Recomendo.",
+      "data_relativa": "há 4 meses"
+    }
+  ],
+  "logo_arquivo": null,
+  "fotos_arquivos": [],
+  "forcar_wordmark": false
+}

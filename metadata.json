@@ -1,0 +1,6 @@
+{
+  "name": "Fábrica Modular de Sites Comerciais",
+  "description": "Fábrica local JSON-First em Python + Jinja2 + Tailwind CLI para gerar sites comerciais estáticos com qualificador de orçamento para negócios locais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

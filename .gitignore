@@ -1,0 +1,22 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Fábrica de Sites (segredos, cache de IA e builds finais)
+.env
+.env*
+!.env.example
+cache/
+dist/
+tailwindcss
+tailwindcss.exe
+
+# Sistema e Node (caso presente no ambiente inicial)
+node_modules/
+build/
+coverage/
+.DS_Store
+*.log

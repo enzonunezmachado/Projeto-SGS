@@ -1,0 +1,13 @@
+# Motor de IA e Validação de Dados
+google-genai>=1.10.0
+pydantic>=2.10.0
+python-dotenv>=1.0.1
+
+# Templates HTML e CSS (Tailwind Standalone CLI sem Node.js)
+jinja2>=3.1.5
+pytailwindcss>=0.3.0
+
+# Processamento de Imagens e Remoção de Fundo
+pillow>=11.0.0
+rembg>=2.0.60
+onnxruntime>=1.19.0
