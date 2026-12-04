@@ -1,0 +1,328 @@
+"""Montador ponta a ponta da Fábrica de Sites Comerciais (Microfase 11).
+
+Orquestra o pipeline completo sem misturar Fatos vs. Copy:
+1. Carrega `ClientFacts` (`entrada/<slug>/dados.json`) e `NicheConfig` (`nichos/<nicho>/config.json`).
+2. Processa logo/Hero/galeria via `core/image_processor.py`.
+3. Obtém `SiteCopyAI` via `core/ai_writer.py` (cache local, API ou Plano B com `--sem-ia`).
+4. Resolve tema WCAG AA (`>= 4.5:1`) via `core/color_engine.py`.
+5. Monta JSON-LD determinístico, renderiza `blocos/site_completo.html` e compila `styles.css`
+   via Tailwind CSS Standalone CLI (`--minify`) para `dist/<slug>/`.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Optional
+
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from pydantic import ValidationError
+
+from core.ai_writer import AIWriterError, WriterOutcome, gerar_copy_site
+from core.color_engine import ResolvedTheme, resolver_tema_cores
+from core.image_processor import ProcessedAssets, processar_midia_cliente
+from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+SLUG_REGEX = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+HERO_TEMPLATES = {
+    "hero_split": "hero_split.html",
+    "hero_dark": "hero_dark.html",
+    "hero_central": "hero_central.html",
+}
+SERVICES_TEMPLATES = {
+    "services_grid": "services_grid.html",
+    "services_cards_photo": "services_cards_photo.html",
+}
+
+
+class BuilderError(RuntimeError):
+    """Erro de montagem do site estático com instrução clara ao operador."""
+
+
+@dataclass(frozen=True)
+class BuildResult:
+    """Resumo completo de um site estático gerado em `dist/<slug>/`."""
+
+    slug: str
+    nicho: str
+    nome_empresa: str
+    dist_dir: Path
+    index_path: Path
+    css_path: Path
+    css_bytes: int
+    assets: ProcessedAssets
+    theme: ResolvedTheme
+    cache_hit: bool
+    modelo_usado: Optional[str]
+    ajustado_por_truncamento: bool
+    hero_template: str
+    services_template: str
+    ctas_count: int
+
+
+def montar_json_ld(facts: ClientFacts, niche: NicheConfig) -> str:
+    """Constrói JSON-LD Schema.org determinístico apenas com dados factuais."""
+    payload: dict[str, Any] = {
+        "@context": "https://schema.org",
+        "@type": niche.schema_org_type,
+        "name": facts.nome_empresa,
+        "telephone": f"+{facts.whatsapp_e164}",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": facts.endereco_completo,
+            "addressLocality": facts.cidade,
+            "addressRegion": facts.uf,
+            "addressCountry": "BR",
+        },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": facts.latitude,
+            "longitude": facts.longitude,
+        },
+        "openingHours": facts.horario_funcionamento,
+    }
+    if facts.nota_google is not None and facts.total_avaliacoes:
+        payload["aggregateRating"] = {
+            "@type": "AggregateRating",
+            "ratingValue": facts.nota_google,
+            "reviewCount": facts.total_avaliacoes,
+        }
+    return json.dumps(payload, ensure_ascii=False, indent=2)
+
+
+def localizar_tailwind_cli(base_dir: Path = BASE_DIR) -> str:
+    """Localiza o binário do Tailwind Standalone CLI na raiz ou no PATH."""
+    nome_bin = "tailwindcss.exe" if sys.platform.startswith("win") else "tailwindcss"
+    local_bin = base_dir / nome_bin
+    if local_bin.is_file():
+        return str(local_bin)
+
+    encontrado = shutil.which("tailwindcss")
+    if encontrado:
+        return encontrado
+
+    raise BuilderError(
+        "Tailwind Standalone CLI não encontrado. Instale com `pip install -r requirements.txt` "
+        "ou coloque o executável na raiz do projeto."
+    )
+
+
+def compilar_tailwind(
+    tokens_css_path: Path,
+    output_css: Path,
+    *,
+    base_dir: Path = BASE_DIR,
+    tailwind_bin: Optional[str] = None,
+) -> int:
+    """Compila `tokens.css` com `--minify` e retorna o tamanho em bytes do CSS."""
+    if not tokens_css_path.is_file():
+        raise BuilderError(f"Arquivo de tokens CSS não encontrado: {tokens_css_path}")
+
+    cli = tailwind_bin or localizar_tailwind_cli(base_dir)
+    output_css.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [cli, "-i", str(tokens_css_path), "-o", str(output_css), "--minify"]
+    proc = subprocess.run(cmd, cwd=base_dir, capture_output=True, text=True)
+    if proc.returncode != 0 or not output_css.is_file():
+        detalhe = (proc.stderr or proc.stdout or "falha desconhecida").strip()
+        raise BuilderError(f"Erro ao compilar CSS via Tailwind CLI: {detalhe}")
+    return output_css.stat().st_size
+
+
+def carregar_dados_cliente(slug: str, entrada_dir: Path) -> tuple[ClientFacts, Path]:
+    """Valida o slug e carrega `entrada/<slug>/dados.json` via Pydantic."""
+    slug_limpo = slug.strip()
+    if not SLUG_REGEX.match(slug_limpo):
+        raise BuilderError(
+            f"Slug inválido '{slug}'. Use apenas letras minúsculas, números e hífens "
+            "(ex.: 'exemplo-serralheria')."
+        )
+
+    client_dir = entrada_dir / slug_limpo
+    dados_path = client_dir / "dados.json"
+    if not dados_path.is_file():
+        raise BuilderError(
+            f"Arquivo do cliente não encontrado em {dados_path}. "
+            "Crie a pasta seguindo docs/GUIA_MANUTENCAO.md."
+        )
+
+    try:
+        raw = json.loads(dados_path.read_text(encoding="utf-8"))
+        facts = ClientFacts.model_validate(raw)
+    except (json.JSONDecodeError, ValidationError) as exc:
+        raise BuilderError(f"Erro de validação em {dados_path}: {exc}") from exc
+
+    if facts.slug != slug_limpo:
+        raise BuilderError(
+            f"O campo 'slug' dentro de {dados_path} ('{facts.slug}') difere da pasta ('{slug_limpo}')."
+        )
+    return facts, client_dir
+
+
+def carregar_config_nicho(nicho: str, nichos_dir: Path) -> tuple[NicheConfig, Path]:
+    """Carrega e valida `nichos/<nicho>/config.json`."""
+    niche_dir = nichos_dir / nicho
+    config_path = niche_dir / "config.json"
+    if not config_path.is_file():
+        raise BuilderError(
+            f"Nicho '{nicho}' não encontrado em {config_path}. "
+            "Verifique o campo 'nicho' em dados.json."
+        )
+
+    try:
+        raw = json.loads(config_path.read_text(encoding="utf-8"))
+        config = NicheConfig.model_validate(raw)
+    except (json.JSONDecodeError, ValidationError) as exc:
+        raise BuilderError(f"Erro em {config_path}: {exc}") from exc
+
+    return config, niche_dir
+
+
+def _limpar_assets_antigos(assets_dir: Path) -> None:
+    if assets_dir.exists():
+        shutil.rmtree(assets_dir)
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+
+def construir_site(
+    slug: str,
+    *,
+    nicho_override: Optional[str] = None,
+    sem_ia: bool = False,
+    forcar_ia: bool = False,
+    forcar_paleta_nicho: bool = False,
+    usar_rembg: bool = True,
+    base_dir: Path = BASE_DIR,
+    entrada_dir: Optional[Path] = None,
+    nichos_dir: Optional[Path] = None,
+    cache_dir: Optional[Path] = None,
+    dist_root: Optional[Path] = None,
+    blocos_dir: Optional[Path] = None,
+    ai_client: Any = None,
+    tailwind_bin: Optional[str] = None,
+    copy_override: Optional[SiteCopyAI] = None,
+) -> BuildResult:
+    """Executa a fabricação completa e grava o site estático pronto em `dist/<slug>/`."""
+    if sem_ia and forcar_ia:
+        raise BuilderError("Não é possível usar --sem-ia e --forcar-ia ao mesmo tempo.")
+
+    pasta_entrada = entrada_dir or (base_dir / "entrada")
+    pasta_nichos = nichos_dir or (base_dir / "nichos")
+    pasta_cache = cache_dir or (base_dir / "cache")
+    pasta_dist = dist_root or (base_dir / "dist")
+    pasta_blocos = blocos_dir or (base_dir / "blocos")
+
+    if not (pasta_blocos / "site_completo.html").is_file():
+        raise BuilderError(f"Templates não encontrados em {pasta_blocos}.")
+
+    facts, client_dir = carregar_dados_cliente(slug, pasta_entrada)
+    nicho_nome = (nicho_override or facts.nicho).strip()
+    niche_config, niche_dir = carregar_config_nicho(nicho_nome, pasta_nichos)
+
+    dist_dir = pasta_dist / facts.slug
+    assets_dir = dist_dir / "assets"
+    _limpar_assets_antigos(assets_dir)
+
+    assets = processar_midia_cliente(
+        client_dir=client_dir,
+        fallback_dir=niche_dir / "assets_fallback",
+        output_assets_dir=assets_dir,
+        slug=facts.slug,
+        logo_arquivo=facts.logo_arquivo,
+        fotos_arquivos=facts.fotos_arquivos,
+        forcar_wordmark=facts.forcar_wordmark,
+        usar_rembg=usar_rembg,
+    )
+
+    if copy_override is not None:
+        outcome = WriterOutcome(
+            copy=copy_override,
+            cache_hit=False,
+            modelo_usado="override",
+            tentativas=0,
+            ajustado_por_truncamento=False,
+            cache_path=pasta_cache / f"{facts.slug}_copy.json",
+        )
+    else:
+        try:
+            outcome = gerar_copy_site(
+                facts,
+                niche_config,
+                prompt_regras_path=niche_dir / "prompt_regras.txt",
+                cache_dir=pasta_cache,
+                force_refresh=forcar_ia,
+                sem_ia=sem_ia,
+                client=ai_client,
+            )
+        except AIWriterError as exc:
+            raise BuilderError(str(exc)) from exc
+
+    copy = outcome.copy
+    theme = resolver_tema_cores(
+        niche_config=niche_config,
+        paleta_preferida=copy.layout.paleta_preferida,
+        logo_path=assets.logo_caminho_absoluto,
+        forcar_paleta_nicho=forcar_paleta_nicho,
+    )
+
+    hero_template = HERO_TEMPLATES.get(copy.layout.hero_variant, "hero_split.html")
+    services_template = SERVICES_TEMPLATES.get(copy.layout.services_variant, "services_grid.html")
+    json_ld_str = montar_json_ld(facts, niche_config)
+
+    env = Environment(
+        loader=FileSystemLoader(str(pasta_blocos)),
+        autoescape=select_autoescape(["html"]),
+    )
+    html = env.get_template("site_completo.html").render(
+        facts=facts,
+        niche=niche_config,
+        copy=copy,
+        assets=assets,
+        theme=theme,
+        theme_css_vars=theme.to_css_vars(),
+        json_ld_str=json_ld_str,
+        css_href="styles.css",
+        hero_template=hero_template,
+        services_template=services_template,
+    )
+
+    ctas_count = len(re.findall(r'data-cta="[^"]+"', html))
+    if ctas_count > 3:
+        raise BuilderError(
+            f"Violação de regra anti-spam: foram encontrados {ctas_count} CTAs (máximo permitido: 3)."
+        )
+
+    dist_dir.mkdir(parents=True, exist_ok=True)
+    index_path = dist_dir / "index.html"
+    index_path.write_text(html, encoding="utf-8")
+
+    css_path = dist_dir / "styles.css"
+    css_bytes = compilar_tailwind(
+        pasta_blocos / "tokens.css",
+        css_path,
+        base_dir=base_dir,
+        tailwind_bin=tailwind_bin,
+    )
+
+    return BuildResult(
+        slug=facts.slug,
+        nicho=nicho_nome,
+        nome_empresa=facts.nome_empresa,
+        dist_dir=dist_dir,
+        index_path=index_path,
+        css_path=css_path,
+        css_bytes=css_bytes,
+        assets=assets,
+        theme=theme,
+        cache_hit=outcome.cache_hit,
+        modelo_usado=outcome.modelo_usado,
+        ajustado_por_truncamento=outcome.ajustado_por_truncamento,
+        hero_template=hero_template,
+        services_template=services_template,
+        ctas_count=ctas_count,
+    )

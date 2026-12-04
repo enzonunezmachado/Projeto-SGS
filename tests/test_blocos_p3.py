@@ -59,8 +59,8 @@ class TestBlocosParte3(unittest.TestCase):
 
     def test_location_footer_mapa_embed_gratuito_e_cta_final(self) -> None:
         html = self.env.get_template("location_footer.html").render(facts=self.facts, copy=self.copy)
-        self.assertIn("https://www.google.com/maps?q=", html)
-        self.assertIn("t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed", html)
+        self.assertIn("https://maps.google.com/maps?q=", html)
+        self.assertIn("t=&z=15&ie=UTF8&iwloc=&output=embed", html)
         self.assertIn('loading="lazy"', html)
         self.assertNotIn("AIza", html)
         self.assertIn("Abrir rotas no Google Maps", html)

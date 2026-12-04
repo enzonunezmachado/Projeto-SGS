@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 10 — Redator IA Resiliente (`core/ai_writer.py`)** + ajuste no `src` do iframe do Google Maps em `blocos/location_footer.html`.
-- **Microfase atual (próxima a executar):** **Microfase 11 — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)**.
-- **Último teste rodado:** Microfase 9 validada pelo operador (`test_blocos_p3.py` OK); ajuste de embed do mapa + Microfase 10 (`tests/test_ai_writer.py` e teste real de cache via `python -m core.ai_writer --cliente exemplo-serralheria`) prontos para validação na VM.
+- **Última etapa concluída:** **Microfase 11 — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)** + ajuste do domínio `maps.google.com` em `blocos/location_footer.html` e `tests/test_blocos_p3.py`.
+- **Microfase atual (próxima a executar):** **Microfase 12 — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages**.
+- **Último teste rodado:** Microfase 10 validada 100% na VM (`8/8` em `tests/test_ai_writer.py` + teste real da API e `CACHE HIT`); Microfase 11 (`tests/test_builder.py` e `python gerar.py --cliente exemplo-serralheria`) pronta para validação na VM.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -23,7 +23,7 @@
    - **Separação rígida:** `ClientFacts` (fatos determinísticos) nunca são gerados nem alterados pela IA (`SiteCopyAI`).
    - **Máximo de 3 CTAs** na página inteira (Hero → `#orcamento`, Qualificador → WhatsApp, Bloco Final → WhatsApp).
    - **Qualificador inteligente:** Sempre inclui opções de *"Não sei / Preciso de orientação"* nas etapas de Serviço e Medida.
-   - **Mapa no MVP:** Google Maps Embed gratuito (`https://www.google.com/maps?q=<endereco_encoded>&t=&z=15&ie=UTF8&iwloc=&output=embed`, `loading="lazy"`, sem chave de API).
+   - **Mapa no MVP:** Google Maps Embed gratuito (`https://maps.google.com/maps?q=<endereco_encoded>&t=&z=15&ie=UTF8&iwloc=&output=embed`, `loading="lazy"`, sem chave de API).
    - **Zero Tailwind legado:** Usar apenas estrutura limpa estilo HyperUI normalizada com CSS Variables (`tokens.css`).
 4. **Nota sobre o ambiente inicial:** Este repositório nasceu no template padrão Vite/React do Google AI Studio (`src/`, `index.html`, `package.json`, `vite.config.ts`). Ao sincronizar no GitHub/Antigravity na Microfase 1, esses arquivos de template não fazem parte do motor Python e podem ser removidos no ambiente local/GitHub.
 5. **Fim de turno obrigatório:** Ao terminar uma microfase, informe o comando exato do **Critério de Teste** ao operador e atualize a tabela abaixo.
@@ -43,15 +43,15 @@
 - [x] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
 - [x] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
 - [x] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
-- [ ] **Microfase 11** — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)
+- [x] **Microfase 11** — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)
 - [ ] **Microfase 12** — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages
 - [ ] **Microfase 13 (Opcional/Futuro)** — Importador de CSV do Google Maps (`core/import_csv.py`)
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 11)
+## 4. Próxima Ação Exata (Microfase 12)
 
-Implementar o montador ponta a ponta e a CLI em `core/builder.py` e `gerar.py`:
-1. Orquestrar todo o pipeline em `core/builder.py`: carregar `ClientFacts` + `NicheConfig`, chamar `processar_midia_cliente`, `gerar_copy_site` (suportando `--sem-ia` e `--forcar-ia`), `resolver_tema_cores`, gerar JSON-LD e renderizar `blocos/site_completo.html`.
-2. Compilar o CSS final via Tailwind Standalone CLI (`--minify`) para `dist/<slug>/styles.css` (< 25 KB) e copiar os assets otimizados para `dist/<slug>/assets/`, gravando `dist/<slug>/index.html`.
-3. Criar a CLI amigável `gerar.py` (`--cliente`, `--sem-ia`, `--forcar-ia`, `--nicho` opcional) e `tests/test_builder.py` validando a geração ponta a ponta em diretório temporário, atualizar este arquivo e instruir o operador no teste em servidor local.
+Executar o teste de estresse com os 3 perfis reais e preparar o primeiro deploy estático no Cloudflare Pages:
+1. Gerar os 3 perfis de estresse (Cenário Pobre sem logo/fotos/reviews, Cenário Completo com logo colorida + fotos + 4 reviews, e Cenário Paleta Alternativa com `hero_dark` + `forcar_wordmark: true`).
+2. Passar os 3 sites pelo Checklist Visual de 60 Segundos (`docs/GUIA_MANUTENCAO.md`) e garantir zero regressões de contraste, layout 390px e tamanho CSS.
+3. Publicar 1 site completo no Cloudflare Pages (`dist/<slug>/`) e validar PageSpeed Mobile >= 90 e fluxo real de WhatsApp via Qualificador.
