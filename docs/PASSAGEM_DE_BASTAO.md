@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 9 — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)** (`reviews.html`, `faq.html`, `location_footer.html`, `site_completo.html`, `scripts/demo_data.py`, `scripts/preview_blocos.py --fase m9`, `tests/test_blocos_p3.py`).
-- **Microfase atual (próxima a executar):** **Microfase 10 — Redator IA Resiliente (`core/ai_writer.py`)**.
-- **Último teste rodado:** Microfase 8 validada 100% pelo operador (`4/4` em `tests/test_qualifier.py` + preview no navegador). Microfase 9 pronta para validar via `python -m unittest tests/test_blocos_p3.py` + preview completo.
+- **Última etapa concluída:** **Microfase 10 — Redator IA Resiliente (`core/ai_writer.py`)** + ajuste no `src` do iframe do Google Maps em `blocos/location_footer.html`.
+- **Microfase atual (próxima a executar):** **Microfase 11 — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)**.
+- **Último teste rodado:** Microfase 9 validada pelo operador (`test_blocos_p3.py` OK); ajuste de embed do mapa + Microfase 10 (`tests/test_ai_writer.py` e teste real de cache via `python -m core.ai_writer --cliente exemplo-serralheria`) prontos para validação na VM.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -23,7 +23,7 @@
    - **Separação rígida:** `ClientFacts` (fatos determinísticos) nunca são gerados nem alterados pela IA (`SiteCopyAI`).
    - **Máximo de 3 CTAs** na página inteira (Hero → `#orcamento`, Qualificador → WhatsApp, Bloco Final → WhatsApp).
    - **Qualificador inteligente:** Sempre inclui opções de *"Não sei / Preciso de orientação"* nas etapas de Serviço e Medida.
-   - **Mapa no MVP:** Google Maps Embed gratuito (`output=embed`, `loading="lazy"`, sem chave de API).
+   - **Mapa no MVP:** Google Maps Embed gratuito (`https://www.google.com/maps?q=<endereco_encoded>&t=&z=15&ie=UTF8&iwloc=&output=embed`, `loading="lazy"`, sem chave de API).
    - **Zero Tailwind legado:** Usar apenas estrutura limpa estilo HyperUI normalizada com CSS Variables (`tokens.css`).
 4. **Nota sobre o ambiente inicial:** Este repositório nasceu no template padrão Vite/React do Google AI Studio (`src/`, `index.html`, `package.json`, `vite.config.ts`). Ao sincronizar no GitHub/Antigravity na Microfase 1, esses arquivos de template não fazem parte do motor Python e podem ser removidos no ambiente local/GitHub.
 5. **Fim de turno obrigatório:** Ao terminar uma microfase, informe o comando exato do **Critério de Teste** ao operador e atualize a tabela abaixo.
@@ -42,18 +42,16 @@
 - [x] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
 - [x] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
 - [x] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
-- [ ] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
+- [x] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
 - [ ] **Microfase 11** — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)
 - [ ] **Microfase 12** — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages
 - [ ] **Microfase 13 (Opcional/Futuro)** — Importador de CSV do Google Maps (`core/import_csv.py`)
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 10)
+## 4. Próxima Ação Exata (Microfase 11)
 
-Implementar o redator IA resiliente em `core/ai_writer.py`:
-1. Integrar SDK oficial **`google-genai`** (`from google import genai`, `types.GenerateContentConfig`) com `response_schema=SiteCopyAI` e `response_mime_type="application/json"`, usando `GEMINI_MODEL` (`gemini-3.5-flash-lite`) e `GEMINI_FALLBACK_MODELS` do `.env`.
-2. **Camada 1:** cache local em `cache/<slug>_copy.json` (com `force_refresh=False`) + retry com exponential backoff para erros `429`/`502`/`503`.
-3. **Camada 2:** fallback automático de modelo percorrendo `GEMINI_FALLBACK_MODELS` quando o modelo principal esgotar as tentativas por `429`/`502`/`503`.
-4. Validação Pydantic dos limites de caracteres: 1 retry corretivo automático se algum campo violar `min_length`/`max_length` + ajuste limpo por palavra em último caso.
-5. Criar `tests/test_ai_writer.py` (com mocks cobrindo cache hit, backoff, troca automática para modelo reserva e truncamento limpo), validar no terminal e atualizar este arquivo.
+Implementar o montador ponta a ponta e a CLI em `core/builder.py` e `gerar.py`:
+1. Orquestrar todo o pipeline em `core/builder.py`: carregar `ClientFacts` + `NicheConfig`, chamar `processar_midia_cliente`, `gerar_copy_site` (suportando `--sem-ia` e `--forcar-ia`), `resolver_tema_cores`, gerar JSON-LD e renderizar `blocos/site_completo.html`.
+2. Compilar o CSS final via Tailwind Standalone CLI (`--minify`) para `dist/<slug>/styles.css` (< 25 KB) e copiar os assets otimizados para `dist/<slug>/assets/`, gravando `dist/<slug>/index.html`.
+3. Criar a CLI amigável `gerar.py` (`--cliente`, `--sem-ia`, `--forcar-ia`, `--nicho` opcional) e `tests/test_builder.py` validando a geração ponta a ponta em diretório temporário, atualizar este arquivo e instruir o operador no teste em servidor local.
