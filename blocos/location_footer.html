@@ -86,7 +86,7 @@
         <div class="aspect-[16/10] w-full overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)]">
           <iframe
             title="Mapa de localização de {{ facts.nome_empresa }}"
-            src="https://maps.google.com/maps?q={{ facts.endereco_completo | urlencode }}&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            src="https://maps.google.com/maps?q={% if facts.latitude is not none and facts.longitude is not none %}{{ facts.latitude }},{{ facts.longitude }}{% else %}{{ facts.endereco_completo | urlencode }}{% endif %}&t=&z=15&ie=UTF8&iwloc=&output=embed"
             class="h-full w-full border-0"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
