@@ -1,0 +1,373 @@
+{% from "icons.html" import render_icon %}
+<section id="orcamento" class="border-b border-[var(--border)] bg-[var(--surface-alt)] py-14 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+      {# Coluna Esquerda: Contexto + Resumo dinâmico do pedido #}
+      <div class="lg:col-span-5">
+        <p class="text-sm font-semibold tracking-tight text-[var(--brand)]">
+          Orçamento organizado em 3 passos
+        </p>
+        <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
+          {{ copy.qualificador.titulo }}
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+          {{ copy.qualificador.subtitulo }}
+        </p>
+
+        <dl class="mt-7 space-y-3 border-t border-[var(--border)] pt-6 text-sm">
+          <div class="flex items-start justify-between gap-4">
+            <dt class="text-[var(--muted)]">1. Serviço</dt>
+            <dd id="q-resumo-servico" class="text-right font-semibold text-[var(--ink)]">A escolher</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4">
+            <dt class="text-[var(--muted)]">2. Medida / Porte</dt>
+            <dd id="q-resumo-medida" class="text-right font-semibold text-[var(--ink)]">A escolher</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4">
+            <dt class="text-[var(--muted)]">3. Bairro / Região</dt>
+            <dd id="q-resumo-bairro" class="text-right font-semibold text-[var(--ink)]">A informar</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 border-t border-[var(--border)] pt-3">
+            <dt class="text-[var(--muted)]">Diagnóstico</dt>
+            <dd id="q-resumo-nivel" class="text-right font-semibold text-[var(--brand)]">Em preenchimento</dd>
+          </div>
+        </dl>
+      </div>
+
+      {# Coluna Direita: Fluxo interativo em 3 etapas #}
+      <div class="lg:col-span-7">
+        <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-8">
+          {# Barra de progresso e navegação entre etapas #}
+          <div class="mb-6">
+            <div class="flex items-center justify-between gap-4 text-xs font-semibold text-[var(--muted)]">
+              <span id="q-step-counter" class="tabular-nums text-[var(--ink)]">Etapa 1 de 3</span>
+              <div class="flex items-center gap-3">
+                <button type="button" data-q-nav="1" class="hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--brand)]">1. Serviço</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" data-q-nav="2" class="hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--brand)]">2. Medida</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" data-q-nav="3" class="hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--brand)]">3. Enviar</button>
+              </div>
+            </div>
+            <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
+              <div
+                id="q-progress-bar"
+                class="h-full bg-[var(--brand)] transition-all duration-200"
+                style="width: 33.333%;"
+              ></div>
+            </div>
+          </div>
+
+          {# ETAPA 1: Tipo de Serviço + Opção de Indecisão #}
+          <div id="q-panel-1" data-q-panel="1">
+            <h3 class="font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
+              {{ copy.qualificador.etapa1_pergunta }}
+            </h3>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {% for opcao in copy.qualificador.etapa1_opcoes %}
+                <button
+                  type="button"
+                  data-q-step="1"
+                  data-q-value="{{ opcao }}"
+                  data-q-indeciso="false"
+                  aria-pressed="false"
+                  class="q-option-btn flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--brand)]"
+                >
+                  <span>{{ opcao }}</span>
+                  {{ render_icon('arrow-right', 'w-4 h-4 text-[var(--muted)]') }}
+                </button>
+              {% endfor %}
+            </div>
+
+            <button
+              type="button"
+              data-q-step="1"
+              data-q-value="{{ copy.qualificador.etapa1_opcao_indeciso }}"
+              data-q-indeciso="true"
+              aria-pressed="false"
+              class="q-option-btn mt-3 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left transition-colors hover:border-[var(--brand)]"
+            >
+              <div>
+                <span class="block text-sm font-semibold text-[var(--ink)]">{{ copy.qualificador.etapa1_opcao_indeciso }}</span>
+                <span class="block text-xs text-[var(--muted)]">Indicaremos na mensagem que você precisa de orientação técnica</span>
+              </div>
+              {{ render_icon('arrow-right', 'w-4 h-4 text-[var(--brand)]') }}
+            </button>
+          </div>
+
+          {# ETAPA 2: Medida / Porte + Opção de Indecisão #}
+          <div id="q-panel-2" data-q-panel="2" hidden>
+            <h3 class="font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
+              {{ copy.qualificador.etapa2_pergunta }}
+            </h3>
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {% for opcao in copy.qualificador.etapa2_opcoes %}
+                <button
+                  type="button"
+                  data-q-step="2"
+                  data-q-value="{{ opcao }}"
+                  data-q-indeciso="false"
+                  aria-pressed="false"
+                  class="q-option-btn flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--brand)]"
+                >
+                  <span>{{ opcao }}</span>
+                  {{ render_icon('arrow-right', 'w-4 h-4 text-[var(--muted)]') }}
+                </button>
+              {% endfor %}
+            </div>
+
+            <button
+              type="button"
+              data-q-step="2"
+              data-q-value="{{ copy.qualificador.etapa2_opcao_indeciso }}"
+              data-q-indeciso="true"
+              aria-pressed="false"
+              class="q-option-btn mt-3 flex min-h-[52px] w-full items-center justify-between gap-3 rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left transition-colors hover:border-[var(--brand)]"
+            >
+              <div>
+                <span class="block text-sm font-semibold text-[var(--ink)]">{{ copy.qualificador.etapa2_opcao_indeciso }}</span>
+                <span class="block text-xs text-[var(--muted)]">Agendamos visita técnica ou orientamos como medir pelo WhatsApp</span>
+              </div>
+              {{ render_icon('arrow-right', 'w-4 h-4 text-[var(--brand)]') }}
+            </button>
+
+            <div class="mt-5 flex justify-start">
+              <button
+                type="button"
+                data-q-back="1"
+                class="min-h-[44px] px-2 text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                ← Voltar para serviço
+              </button>
+            </div>
+          </div>
+
+          {# ETAPA 3: Bairro/Cidade + Prévia + CTA #2 (WhatsApp) #}
+          <div id="q-panel-3" data-q-panel="3" hidden>
+            <label for="qualificador-bairro" class="block font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
+              {{ copy.qualificador.etapa3_pergunta }}
+            </label>
+            <input
+              id="qualificador-bairro"
+              type="text"
+              maxlength="80"
+              autocomplete="address-level2"
+              placeholder="Ex: {{ facts.bairro }}, {{ facts.cidade }}"
+              class="mt-3 block min-h-[48px] w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]/70 focus:border-[var(--brand)] focus:outline-none"
+            />
+            <p id="q-erro-bairro" role="alert" class="mt-2 hidden text-xs font-medium text-red-700">
+              Informe seu bairro ou cidade para montar o pedido corretamente.
+            </p>
+
+            <div class="mt-5 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] p-4">
+              <p class="text-xs font-semibold text-[var(--muted)]">
+                Prévia da mensagem que vai para o WhatsApp:
+              </p>
+              <pre
+                id="qualificador-preview"
+                class="mt-2 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[var(--ink)] sm:text-sm"
+              ></pre>
+            </div>
+
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <button
+                type="button"
+                data-q-back="2"
+                class="min-h-[44px] px-2 text-left text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                ← Voltar para medida
+              </button>
+
+              <a
+                id="qualificador-whatsapp-cta"
+                data-cta="qualifier"
+                href="#orcamento"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-brand w-full sm:w-auto"
+              >
+                <span>{{ copy.qualificador.cta_label }}</span>
+                {{ render_icon('arrow-right', 'w-4 h-4') }}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="qualificador-config-data">
+    {{ {"nomeEmpresa": facts.nome_empresa, "whatsappE164": facts.whatsapp_e164, "cidade": facts.cidade} | tojson }}
+  </script>
+  <script>
+    (function () {
+      var cfgEl = document.getElementById("qualificador-config-data");
+      if (!cfgEl) return;
+      var cfg = JSON.parse(cfgEl.textContent || "{}");
+
+      var state = {
+        step: 1,
+        servico: "",
+        servicoIndeciso: false,
+        medida: "",
+        medidaIndeciso: false,
+        bairro: ""
+      };
+
+      var panels = {
+        1: document.getElementById("q-panel-1"),
+        2: document.getElementById("q-panel-2"),
+        3: document.getElementById("q-panel-3")
+      };
+      var counterEl = document.getElementById("q-step-counter");
+      var progressEl = document.getElementById("q-progress-bar");
+      var bairroInput = document.getElementById("qualificador-bairro");
+      var erroBairro = document.getElementById("q-erro-bairro");
+      var previewEl = document.getElementById("qualificador-preview");
+      var ctaEl = document.getElementById("qualificador-whatsapp-cta");
+      var resumoServico = document.getElementById("q-resumo-servico");
+      var resumoMedida = document.getElementById("q-resumo-medida");
+      var resumoBairro = document.getElementById("q-resumo-bairro");
+      var resumoNivel = document.getElementById("q-resumo-nivel");
+
+      function formatarMensagem() {
+        var precisaOrientacao = state.servicoIndeciso || state.medidaIndeciso;
+        var servicoTexto = state.servico || "A definir";
+        if (state.servicoIndeciso) {
+          servicoTexto = servicoTexto + " [Preciso de orientação]";
+        }
+        var medidaTexto = state.medida || "A definir";
+        if (state.medidaIndeciso) {
+          medidaTexto = medidaTexto + " [Preciso de visita/orientação]";
+        }
+        var bairroLimpo = (state.bairro || "").trim();
+        var localTexto = bairroLimpo || ("Região de " + (cfg.cidade || ""));
+        var nivelTexto = precisaOrientacao
+          ? "Precisa de orientação técnica"
+          : "Pedido já definido";
+
+        return [
+          "Olá, " + (cfg.nomeEmpresa || "") + "! Vim pelo site e gostaria de um orçamento:",
+          "- Serviço: " + servicoTexto,
+          "- Medida/Porte: " + medidaTexto,
+          "- Bairro/Região: " + localTexto,
+          "- Nível de definição: " + nivelTexto,
+          "Podem me ajudar com os próximos passos?"
+        ].join("\n");
+      }
+
+      function atualizarResumoEPreview() {
+        var precisaOrientacao = state.servicoIndeciso || state.medidaIndeciso;
+        if (resumoServico) resumoServico.textContent = state.servico || "A escolher";
+        if (resumoMedida) resumoMedida.textContent = state.medida || "A escolher";
+        if (resumoBairro) resumoBairro.textContent = (state.bairro || "").trim() || "A informar";
+        if (resumoNivel) {
+          if (!state.servico && !state.medida) {
+            resumoNivel.textContent = "Em preenchimento";
+          } else {
+            resumoNivel.textContent = precisaOrientacao
+              ? "Precisa de orientação técnica"
+              : "Pedido já definido";
+          }
+        }
+
+        var msg = formatarMensagem();
+        if (previewEl) previewEl.textContent = msg;
+        if (ctaEl && cfg.whatsappE164) {
+          ctaEl.href = "https://wa.me/" + cfg.whatsappE164 + "?text=" + encodeURIComponent(msg);
+        }
+      }
+
+      function irParaEtapa(stepNum) {
+        state.step = stepNum;
+        [1, 2, 3].forEach(function (n) {
+          if (panels[n]) panels[n].hidden = n !== stepNum;
+        });
+        if (counterEl) counterEl.textContent = "Etapa " + stepNum + " de 3";
+        if (progressEl) progressEl.style.width = ((stepNum / 3) * 100).toFixed(2) + "%";
+
+        document.querySelectorAll("[data-q-nav]").forEach(function (btn) {
+          var alvo = Number(btn.getAttribute("data-q-nav"));
+          btn.classList.toggle("text-[var(--ink)]", alvo === stepNum);
+          btn.classList.toggle("underline", alvo === stepNum);
+        });
+
+        atualizarResumoEPreview();
+        if (stepNum === 3 && bairroInput) {
+          bairroInput.focus();
+        }
+      }
+
+      function marcarBotaoAtivo(stepNum, btnSelecionado) {
+        document.querySelectorAll('[data-q-step="' + stepNum + '"]').forEach(function (btn) {
+          var ativo = btn === btnSelecionado;
+          btn.setAttribute("aria-pressed", ativo ? "true" : "false");
+          btn.classList.toggle("border-[var(--brand)]", ativo);
+          btn.classList.toggle("ring-1", ativo);
+          btn.classList.toggle("ring-[var(--brand)]", ativo);
+        });
+      }
+
+      document.querySelectorAll("[data-q-step]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var stepNum = Number(btn.getAttribute("data-q-step"));
+          var valor = btn.getAttribute("data-q-value") || "";
+          var indeciso = btn.getAttribute("data-q-indeciso") === "true";
+
+          if (stepNum === 1) {
+            state.servico = valor;
+            state.servicoIndeciso = indeciso;
+            marcarBotaoAtivo(1, btn);
+            irParaEtapa(2);
+          } else if (stepNum === 2) {
+            state.medida = valor;
+            state.medidaIndeciso = indeciso;
+            marcarBotaoAtivo(2, btn);
+            irParaEtapa(3);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-q-back]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          irParaEtapa(Number(btn.getAttribute("data-q-back")) || 1);
+        });
+      });
+
+      document.querySelectorAll("[data-q-nav]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var alvo = Number(btn.getAttribute("data-q-nav"));
+          if (alvo === 1 || (alvo === 2 && state.servico) || (alvo === 3 && state.servico && state.medida)) {
+            irParaEtapa(alvo);
+          }
+        });
+      });
+
+      if (bairroInput) {
+        bairroInput.addEventListener("input", function () {
+          state.bairro = bairroInput.value;
+          if (erroBairro && state.bairro.trim().length >= 2) {
+            erroBairro.classList.add("hidden");
+          }
+          atualizarResumoEPreview();
+        });
+      }
+
+      if (ctaEl) {
+        ctaEl.addEventListener("click", function (ev) {
+          var bairroLimpo = (bairroInput ? bairroInput.value : state.bairro).trim();
+          if (bairroLimpo.length < 2) {
+            ev.preventDefault();
+            if (erroBairro) erroBairro.classList.remove("hidden");
+            if (bairroInput) bairroInput.focus();
+            return;
+          }
+          state.bairro = bairroLimpo;
+          atualizarResumoEPreview();
+        });
+      }
+
+      atualizarResumoEPreview();
+    })();
+  </script>
+</section>

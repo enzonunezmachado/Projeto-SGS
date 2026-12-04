@@ -354,13 +354,65 @@ def gerar_previews_m7(output_dir: Path = BASE_DIR / "dist" / "_preview_m7") -> P
     return output_dir
 
 
+def gerar_previews_m8(output_dir: Path = BASE_DIR / "dist" / "_preview_m8") -> Path:
+    """Renderiza página até o Qualificador Inteligente (Microfase 8) com Tailwind CLI."""
+    facts = ClientFacts.model_validate(
+        json.loads((BASE_DIR / "entrada" / "exemplo-serralheria" / "dados.json").read_text(encoding="utf-8"))
+    )
+    niche = NicheConfig.model_validate(
+        json.loads((BASE_DIR / "nichos" / "serralheria" / "config.json").read_text(encoding="utf-8"))
+    )
+    copy = criar_copy_demo()
+    json_ld_str = montar_json_ld(facts, niche)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    compilar_tailwind(output_dir / "styles.css")
+    _gerar_imagem_demo_hero(output_dir / "assets" / "hero.webp")
+    galeria_rels = _gerar_galeria_demo(output_dir / "assets")
+
+    env = Environment(
+        loader=FileSystemLoader(str(BLOCOS_DIR)),
+        autoescape=select_autoescape(["html"]),
+    )
+    template = env.get_template("preview_p3.html")
+    tema = resolver_tema_cores(niche, paleta_preferida="aco_laranja")
+    assets = ProcessedAssets(
+        usar_wordmark=True,
+        logo_rel_path=None,
+        logo_origem="wordmark",
+        logo_caminho_absoluto=None,
+        hero_rel_path="assets/hero.webp",
+        hero_origem="fallback_nicho",
+        galeria_rel_paths=galeria_rels,
+    )
+    html = template.render(
+        facts=facts,
+        niche=niche,
+        copy=copy,
+        assets=assets,
+        theme=tema,
+        theme_css_vars=tema.to_css_vars(),
+        json_ld_str=json_ld_str,
+        css_href="styles.css",
+        hero_template="hero_split.html",
+        services_template="services_grid.html",
+    )
+    (output_dir / "index.html").write_text(html, encoding="utf-8")
+    return output_dir
+
+
 if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Gera previews estáticos dos blocos.")
-    parser.add_argument("--fase", choices=["m6", "m7"], default="m7")
+    parser.add_argument("--fase", choices=["m6", "m7", "m8"], default="m8")
     args = parser.parse_args()
 
-    destino = gerar_previews_m6() if args.fase == "m6" else gerar_previews_m7()
+    if args.fase == "m6":
+        destino = gerar_previews_m6()
+    elif args.fase == "m7":
+        destino = gerar_previews_m7()
+    else:
+        destino = gerar_previews_m8()
     print(f"Previews ({args.fase.upper()}) gerados em: {destino}")
     print(f"Para abrir no navegador: python -m http.server -d {destino} 8080")

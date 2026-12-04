@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 7 — Blocos de Credibilidade e Prova (`blocos/` Parte 2)** (`trust_bar.html`, `services_grid.html`, `services_cards_photo.html`, `process.html`, `gallery.html`, `scripts/preview_blocos.py --fase m7`, `tests/test_blocos_p2.py`).
-- **Microfase atual (próxima a executar):** **Microfase 8 — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)**.
-- **Último teste rodado:** Microfase 6 validada 100% pelo operador (`4/4` em `tests/test_blocos_p1.py` + preview no navegador). Microfase 7 pronta para validar via `python -m unittest tests/test_blocos_p2.py` + preview visual.
+- **Última etapa concluída:** **Microfase 8 — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)** (`qualifier.html`, `preview_p3.html`, `scripts/preview_blocos.py --fase m8`, `tests/test_qualifier.py`).
+- **Microfase atual (próxima a executar):** **Microfase 9 — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)**.
+- **Último teste rodado:** Microfase 7 validada 100% pelo operador (`4/4` em `tests/test_blocos_p2.py` + preview no navegador). Microfase 8 pronta para validar via `python -m unittest tests/test_qualifier.py` + preview interativo.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -40,7 +40,7 @@
 - [x] **Microfase 5** — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)
 - [x] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
 - [x] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
-- [ ] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
+- [x] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
 - [ ] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
 - [ ] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
 - [ ] **Microfase 11** — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)
@@ -49,11 +49,10 @@
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 8)
+## 4. Próxima Ação Exata (Microfase 9)
 
-Construir o **Qualificador Inteligente em Vanilla JS** (`blocos/qualifier.html`) sob `#orcamento`:
-1. Barra de progresso clara (Etapas 1/2/3), botões acessíveis (`<button type="button">` com `aria-pressed`), mantendo a regra de **apenas 1 CTA de envio (`data-cta="qualifier"` — CTA #2)** para o WhatsApp.
-2. Etapas 1 e 2 com opções normais + botão destacado de indecisão (`etapa1_opcao_indeciso` e `etapa2_opcao_indeciso` — ex.: *"Não sei qual modelo é melhor"*, *"Não sei a medida exata"*).
-3. Etapa 3 com input de bairro/cidade + pré-visualização ao vivo da mensagem montada (incluindo o diagnóstico `Nível de definição: Precisa de orientação técnica` ou `Pedido já definido`).
-4. Link `https://wa.me/<whatsapp_e164>?text=...` montado com `encodeURIComponent`, sem nenhum `undefined`.
-5. Atualizar preview (`--fase m8`) e criar `tests/test_qualifier.py`, validar no navegador e atualizar este arquivo.
+Criar os blocos de fechamento (`blocos/` Parte 3) para completar 100% do layout da página:
+1. Criar `blocos/reviews.html` (exibe `facts.avaliacoes_reais` com nota e autor reais; oculta-se automaticamente se a lista estiver vazia).
+2. Criar `blocos/faq.html` sob `#duvidas` usando `<details>/<summary>` nativo estilizado (zero JS).
+3. Criar `blocos/location_footer.html` com Google Maps Embed gratuito (`output=embed`, `loading="lazy"`), link `"Abrir rotas no Google Maps"`, **CTA #3 (`data-cta="footer"`)** para WhatsApp, endereço/horário determinísticos e rodapé limpo.
+4. Atualizar preview (`--fase m9` montando a página completa) e criar `tests/test_blocos_p3.py` verificando exatamente **3 CTAs** na página inteira, FAQ e mapa sem API key; atualizar este arquivo.
