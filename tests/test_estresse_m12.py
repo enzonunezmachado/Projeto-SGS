@@ -1,0 +1,73 @@
+"""Testes automatizados do pacote de estresse com 3 perfis reais (Microfase 12)."""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.teste_estresse import executar_teste_estresse
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class TestEstresseMicrofase12(unittest.TestCase):
+    def test_arquivos_m12_respeitam_500_linhas(self) -> None:
+        for rel in ("scripts/teste_estresse.py", "tests/test_estresse_m12.py"):
+            caminho = BASE_DIR / rel
+            self.assertTrue(caminho.is_file(), f"Arquivo ausente: {rel}")
+            linhas = len(caminho.read_text(encoding="utf-8").splitlines())
+            self.assertLessEqual(linhas, 500, f"{rel} excedeu 500 linhas ({linhas}).")
+
+    def test_tres_perfis_de_estresse_passam_no_checklist(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            auditorias = executar_teste_estresse(
+                entrada_root=root / "entrada",
+                dist_root=root / "dist",
+                cache_dir=root / "cache",
+                usar_rembg=False,
+            )
+
+            self.assertEqual(len(auditorias), 3)
+            por_slug = {a.perfil: a for a in auditorias}
+
+            for slug, aud in por_slug.items():
+                self.assertEqual(aud.warnings, [], f"{slug} teve avisos: {aud.warnings}")
+                self.assertTrue(aud.arquivos_locais_ok)
+                self.assertEqual(aud.build.ctas_count, 3)
+                self.assertGreaterEqual(aud.build.theme.contraste_botao, 4.5)
+                self.assertLess(aud.build.css_bytes, 30_720)
+
+            # 1) Cenário Pobre: Wordmark ativa, foto pequena rejeitada, reviews e galeria ocultos
+            pobre = por_slug["estresse-pobre"].build
+            pobre_html = pobre.index_path.read_text(encoding="utf-8")
+            self.assertTrue(pobre.assets.usar_wordmark)
+            self.assertEqual(pobre.assets.hero_origem, "nenhuma")
+            self.assertEqual(pobre.assets.galeria_rel_paths, [])
+            self.assertNotIn('id="obras"', pobre_html)
+            self.assertNotIn('id="avaliacoes"', pobre_html)
+            self.assertEqual(pobre.hero_template, "hero_central.html")
+
+            # 2) Cenário Completo: logo processada, cor extraída da logo, 6 fotos na galeria e 4 reviews
+            completo = por_slug["estresse-completo"].build
+            comp_html = completo.index_path.read_text(encoding="utf-8")
+            self.assertFalse(completo.assets.usar_wordmark)
+            self.assertEqual(completo.theme.origem, "logo")
+            self.assertEqual(completo.assets.hero_origem, "cliente")
+            self.assertEqual(len(completo.assets.galeria_rel_paths), 6)
+            self.assertIn('id="obras"', comp_html)
+            self.assertIn("Marcos Vinícius", comp_html)
+            self.assertEqual(completo.services_template, "services_cards_photo.html")
+
+            # 3) Cenário Paleta Alternativa: forcar_wordmark=True, hero_dark e grafite_amarelo
+            dark = por_slug["estresse-dark"].build
+            self.assertTrue(dark.assets.usar_wordmark)
+            self.assertEqual(dark.theme.origem, "paleta_nicho")
+            self.assertEqual(dark.theme.paleta_base, "grafite_amarelo")
+            self.assertEqual(dark.theme.brand_ink, "#111827")
+            self.assertEqual(dark.hero_template, "hero_dark.html")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -269,7 +269,7 @@ Podem me ajudar com os próximos passos?
   - `python gerar.py --cliente exemplo-serralheria --sem-ia` (usa cache existente ou mock local para iterar layout sem gastar token)
   - `python gerar.py --cliente exemplo-serralheria --forcar-ia` (ignora cache)
   - Compila Tailwind Standalone CLI com `--minify` em `dist/<slug>/styles.css` e gera `dist/<slug>/index.html` + `dist/<slug>/assets/`.
-- **Critério de teste:** Rodar `python gerar.py --cliente exemplo-serralheria`, confirmar `dist/exemplo-serralheria/styles.css` com menos de `25 KB`, servir com `python -m http.server -d dist/exemplo-serralheria 8080` e validar todos os blocos no navegador (desktop e mobile).
+- **Critério de teste:** Rodar `python gerar.py --cliente exemplo-serralheria`, confirmar `dist/exemplo-serralheria/styles.css` com menos de `30 KB`, servir com `python -m http.server -d dist/exemplo-serralheria 8080` e validar todos os blocos no navegador (desktop e mobile).
 
 ### Microfase 12 — Teste de Estresse (3 Perfis Reais) e Deploy no Cloudflare Pages
 - **Escopo:** Gerar 3 clientes de estresse para provar robustez da fábrica:

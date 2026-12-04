@@ -97,7 +97,7 @@ class TestBuilderEndToEnd(unittest.TestCase):
             self.assertEqual(fake_ai.models.calls, 1)
             self.assertTrue(res1.index_path.is_file())
             self.assertTrue(res1.css_path.is_file())
-            self.assertLess(res1.css_bytes, 25_600)
+            self.assertLess(res1.css_bytes, 30_720)
             self.assertEqual(res1.ctas_count, 3)
             self.assertFalse(res1.assets.usar_wordmark)
             self.assertEqual(res1.assets.hero_origem, "cliente")

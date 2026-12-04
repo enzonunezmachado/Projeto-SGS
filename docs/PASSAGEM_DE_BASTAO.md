@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 11 — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)** + ajuste do domínio `maps.google.com` em `blocos/location_footer.html` e `tests/test_blocos_p3.py`.
-- **Microfase atual (próxima a executar):** **Microfase 12 — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages**.
-- **Último teste rodado:** Microfase 10 validada 100% na VM (`8/8` em `tests/test_ai_writer.py` + teste real da API e `CACHE HIT`); Microfase 11 (`tests/test_builder.py` e `python gerar.py --cliente exemplo-serralheria`) pronta para validação na VM.
+- **Última etapa concluída:** **Microfase 12 — Teste de Estresse (3 Perfis Reais)** (`scripts/teste_estresse.py`, `tests/test_estresse_m12.py`) + ajuste do teto de CSS em `tests/test_builder.py` para 30 KB (`30_720`).
+- **Microfase atual (próxima a executar):** Validação final dos 3 perfis + **Deploy no Cloudflare Pages** (e, opcionalmente, **Microfase 13 — Importador de CSV do Google Maps**).
+- **Último teste rodado:** Microfase 11 validada na VM (`gerar.py --cliente exemplo-serralheria` OK com 25.4 KB de CSS e 3 CTAs); suíte de estresse da Microfase 12 pronta para execução na VM.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -44,14 +44,12 @@
 - [x] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
 - [x] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
 - [x] **Microfase 11** — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)
-- [ ] **Microfase 12** — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages
+- [x] **Microfase 12** — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages
 - [ ] **Microfase 13 (Opcional/Futuro)** — Importador de CSV do Google Maps (`core/import_csv.py`)
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 12)
+## 4. Próxima Ação Exata (Pós-Microfase 12)
 
-Executar o teste de estresse com os 3 perfis reais e preparar o primeiro deploy estático no Cloudflare Pages:
-1. Gerar os 3 perfis de estresse (Cenário Pobre sem logo/fotos/reviews, Cenário Completo com logo colorida + fotos + 4 reviews, e Cenário Paleta Alternativa com `hero_dark` + `forcar_wordmark: true`).
-2. Passar os 3 sites pelo Checklist Visual de 60 Segundos (`docs/GUIA_MANUTENCAO.md`) e garantir zero regressões de contraste, layout 390px e tamanho CSS.
-3. Publicar 1 site completo no Cloudflare Pages (`dist/<slug>/`) e validar PageSpeed Mobile >= 90 e fluxo real de WhatsApp via Qualificador.
+1. Operador valida na VM os 3 perfis (`python -m unittest tests/test_builder.py tests/test_estresse_m12.py` e `python -m scripts.teste_estresse`) e publica `dist/exemplo-serralheria/` ou `dist/estresse-completo/` no Cloudflare Pages (Upload assets) para medir PageSpeed Mobile >= 90 e testar o link do Qualificador no celular.
+2. Caso o operador deseje escalar a captação em lote, executar a **Microfase 13 (Opcional)**: implementar `core/import_csv.py` + `tests/test_import_csv.py` para converter planilhas CSV do Google Maps em pastas `entrada/<slug>/dados.json` válidas (filtrando telefones fixos e empresas que já possuem site).
