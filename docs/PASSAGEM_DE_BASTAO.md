@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 3 — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)** (`config.json`, `prompt_regras.txt`, `assets_fallback/README.md`, `tests/test_niche_config.py`) + atualização do modelo padrão para `gemini-3.5-flash-lite`.
-- **Microfase atual (próxima a executar):** **Microfase 4 — Motor de Cores e Contraste WCAG (`core/color_engine.py`)**.
-- **Último teste rodado:** Microfases 1 e 2 validadas 100% pelo operador (`verificar_ambiente.py` + 7/7 `test_schemas.py`). Microfase 3 pronta para validar via `python -m unittest tests/test_niche_config.py`.
+- **Última etapa concluída:** **Microfase 4 — Motor de Cores e Contraste WCAG (`core/color_engine.py`)** (`core/color_engine.py` + `tests/test_color_engine.py`).
+- **Microfase atual (próxima a executar):** **Microfase 5 — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)**.
+- **Último teste rodado:** Microfase 3 validada 100% pelo operador (`3/3` em `tests/test_niche_config.py`). Microfase 4 pronta para validar via `python -m unittest tests/test_color_engine.py`.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -36,7 +36,7 @@
 - [x] **Microfase 1** — Fundação do Repositório Python e Tailwind CLI
 - [x] **Microfase 2** — Contrato de Dados (`core/schemas.py`) e Cliente Fictício
 - [x] **Microfase 3** — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)
-- [ ] **Microfase 4** — Motor de Cores e Contraste WCAG (`core/color_engine.py`)
+- [x] **Microfase 4** — Motor de Cores e Contraste WCAG (`core/color_engine.py`)
 - [ ] **Microfase 5** — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)
 - [ ] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
 - [ ] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
@@ -49,10 +49,10 @@
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 4)
+## 4. Próxima Ação Exata (Microfase 5)
 
-Implementar o motor de cores e contraste WCAG AA em `core/color_engine.py`:
-1. Extrair cor dominante apenas de logos válidas (usando quantização/amostragem em Pillow, descartando neutros extremos como branco/preto/cinza puro).
-2. Aplicar regra 60-30-10 e ajustar luminosidade/saturação automaticamente para garantir contraste WCAG AA (`>= 4.5:1`) entre `--brand` e `--brand-ink` (`#FFFFFF` ou `#111827`).
-3. Implementar fallback automático para a paleta escolhida em `nichos/<nicho>/config.json` quando não houver logo válida ou cor utilizável.
-4. Criar `tests/test_color_engine.py` provando contraste `>= 4.5:1` inclusive para cores críticas (`#FFFF00`, `#EEEEEE`, `#00FFCC`, `#111111`), rodar `python -m unittest tests/test_color_engine.py` e atualizar este arquivo.
+Implementar o processador de imagens e porteiro de logo em `core/image_processor.py`:
+1. Converter fotos aprovadas para `.webp` otimizado (redimensionando mantendo proporção, `quality=82`).
+2. Porteiro do Hero: aceitar foto real do cliente apenas se horizontal (`largura > altura`) e `largura >= 1000px`; caso contrário, selecionar fallback de `nichos/<nicho>/assets_fallback/` (ou `None` se pasta vazia).
+3. Porteiro de Logo em 3 estágios: (a) já é PNG RGBA com transparência real → mantém; (b) fundo branco sólido uniforme nas bordas → recorte limpo via Pillow; (c) fundo complexo → `rembg` com modelo `isnet-general-use` + `alpha_matting=True`. Ativar `usar_wordmark = True` se `forcar_wordmark=True`, ausente, largura `< 200px` ou falha no processamento.
+4. Criar `tests/test_image_processor.py` testando foto vertical pequena, foto horizontal boa e logo pequena/fundo branco; rodar `python -m unittest tests/test_image_processor.py` e atualizar este arquivo.
