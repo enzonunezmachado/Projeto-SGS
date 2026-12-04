@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 4 — Motor de Cores e Contraste WCAG (`core/color_engine.py`)** (`core/color_engine.py` + `tests/test_color_engine.py`).
-- **Microfase atual (próxima a executar):** **Microfase 5 — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)**.
-- **Último teste rodado:** Microfase 3 validada 100% pelo operador (`3/3` em `tests/test_niche_config.py`). Microfase 4 pronta para validar via `python -m unittest tests/test_color_engine.py`.
+- **Última etapa concluída:** **Microfase 5 — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)** (`core/image_processor.py`, `tests/test_image_processor.py` + remoção do `DeprecationWarning` do Pillow 14 em `core/color_engine.py`).
+- **Microfase atual (próxima a executar):** **Microfase 6 — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)**.
+- **Último teste rodado:** Microfase 4 validada 100% pelo operador (`5/5` em `tests/test_color_engine.py`). Microfase 5 pronta para validar via `python -m unittest tests/test_image_processor.py`.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -37,7 +37,7 @@
 - [x] **Microfase 2** — Contrato de Dados (`core/schemas.py`) e Cliente Fictício
 - [x] **Microfase 3** — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)
 - [x] **Microfase 4** — Motor de Cores e Contraste WCAG (`core/color_engine.py`)
-- [ ] **Microfase 5** — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)
+- [x] **Microfase 5** — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)
 - [ ] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
 - [ ] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
 - [ ] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
@@ -49,10 +49,11 @@
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 5)
+## 4. Próxima Ação Exata (Microfase 6)
 
-Implementar o processador de imagens e porteiro de logo em `core/image_processor.py`:
-1. Converter fotos aprovadas para `.webp` otimizado (redimensionando mantendo proporção, `quality=82`).
-2. Porteiro do Hero: aceitar foto real do cliente apenas se horizontal (`largura > altura`) e `largura >= 1000px`; caso contrário, selecionar fallback de `nichos/<nicho>/assets_fallback/` (ou `None` se pasta vazia).
-3. Porteiro de Logo em 3 estágios: (a) já é PNG RGBA com transparência real → mantém; (b) fundo branco sólido uniforme nas bordas → recorte limpo via Pillow; (c) fundo complexo → `rembg` com modelo `isnet-general-use` + `alpha_matting=True`. Ativar `usar_wordmark = True` se `forcar_wordmark=True`, ausente, largura `< 200px` ou falha no processamento.
-4. Criar `tests/test_image_processor.py` testando foto vertical pequena, foto horizontal boa e logo pequena/fundo branco; rodar `python -m unittest tests/test_image_processor.py` e atualizar este arquivo.
+Construir o shell visual, tokens de design, cabeçalho e as 3 variações de Hero (`blocos/` Parte 1):
+1. Criar `blocos/tokens.css` (CSS Variables `--brand`, `--brand-ink`, `--brand-hover`, `--surface`, `--surface-alt`, `--ink`, `--muted`, `--border`, `--radius`, `--font-display`, `--font-body` + `@import "tailwindcss";`).
+2. Criar `blocos/base.html` (HTML5 semântico, SEO/OpenGraph, JSON-LD `HomeAndConstructionBusiness`, Google Fonts e macro de ícones SVG inline da whitelist Lucide — 12 ícones).
+3. Criar `blocos/header.html` (logo ou Wordmark tipográfica + 3 links de âncora: Serviços, Obras, Dúvidas — 0 botões extras).
+4. Criar `blocos/hero_split.html`, `blocos/hero_dark.html` e `blocos/hero_central.html` (estruturas limpas estilo HyperUI normalizadas com Design Tokens, contendo **apenas o CTA #1** apontando para `#orcamento`).
+5. Criar script de preview estático (`scripts/preview_blocos.py`) gerando as 3 variantes com Tailwind Standalone CLI para o operador inspecionar em `1440px` e `390px` e atualizar este arquivo.

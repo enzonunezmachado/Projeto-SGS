@@ -179,7 +179,8 @@ def extrair_cor_dominante_logo(logo_path: Path | str) -> Optional[str]:
         with Image.open(caminho) as img:
             rgba = img.convert("RGBA")
             rgba.thumbnail((120, 120))
-            pixels = list(rgba.getdata())
+            obter_pixels = getattr(rgba, "get_flattened_data", rgba.getdata)
+            pixels = list(obter_pixels())
     except (UnidentifiedImageError, OSError):
         return None
 
