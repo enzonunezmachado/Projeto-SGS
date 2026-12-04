@@ -1,0 +1,73 @@
+{
+  "nicho": "serralheria",
+  "nome_exibicao": "Toldos, Coberturas e Serralheria",
+  "schema_org_type": "HomeAndConstructionBusiness",
+  "icone_wordmark": "wrench",
+  "paleta_padrao": "aco_laranja",
+  "paletas": {
+    "aco_laranja": {
+      "nome": "Aço Grafite e Laranja Industrial",
+      "brand": "#C2410C",
+      "brand_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
+    },
+    "grafite_amarelo": {
+      "nome": "Preto Fosco e Amarelo Segurança",
+      "brand": "#F59E0B",
+      "brand_ink": "#111827",
+      "surface": "#F4F4F5",
+      "surface_alt": "#FFFFFF",
+      "ink": "#18181B",
+      "muted": "#52525B",
+      "border": "#E4E4E7"
+    },
+    "naval_cobre": {
+      "nome": "Azul Naval e Aço Escovado",
+      "brand": "#0F4C81",
+      "brand_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#CBD5E1"
+    }
+  },
+  "fontes": {
+    "display": "Space Grotesk",
+    "body": "Inter",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+  },
+  "radius": "0.5rem",
+  "blocos_ativos": [
+    "header",
+    "hero",
+    "trust_bar",
+    "services",
+    "process",
+    "gallery",
+    "qualifier",
+    "reviews",
+    "faq",
+    "location_footer"
+  ],
+  "qualificador_padrao": {
+    "etapa1_opcoes": [
+      "Portão Basculante",
+      "Portão Deslizante",
+      "Toldo Policarbonato",
+      "Cobertura Metálica",
+      "Grades e Corrimão"
+    ],
+    "etapa1_opcao_indeciso": "Não sei qual modelo é melhor",
+    "etapa2_opcoes": [
+      "Até 3 metros",
+      "De 3m a 6 metros",
+      "Acima de 6 metros"
+    ],
+    "etapa2_opcao_indeciso": "Não sei a medida exata"
+  }
+}

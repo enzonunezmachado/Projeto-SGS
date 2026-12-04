@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 2 — Contrato de Dados (`core/schemas.py`) e Cliente Fictício** (`core/schemas.py`, `entrada/exemplo-serralheria/dados.json`, `tests/test_schemas.py`), além do `docs/PROMPT_PLANO_B_MANUAL.md` e da Camada 2 (`GEMINI_FALLBACK_MODELS`).
-- **Microfase atual (próxima a executar):** **Microfase 3 — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)**.
-- **Último teste rodado:** Validação de sintaxe Python (`py_compile`) e verificação dos 54 limites de string de `tests/test_schemas.py` ok (executar `python -m unittest tests/test_schemas.py` no `.venv` local com Pydantic).
+- **Última etapa concluída:** **Microfase 3 — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)** (`config.json`, `prompt_regras.txt`, `assets_fallback/README.md`, `tests/test_niche_config.py`) + atualização do modelo padrão para `gemini-3.5-flash-lite`.
+- **Microfase atual (próxima a executar):** **Microfase 4 — Motor de Cores e Contraste WCAG (`core/color_engine.py`)**.
+- **Último teste rodado:** Microfases 1 e 2 validadas 100% pelo operador (`verificar_ambiente.py` + 7/7 `test_schemas.py`). Microfase 3 pronta para validar via `python -m unittest tests/test_niche_config.py`.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -19,7 +19,7 @@
 2. **Limite de linhas:** Nenhum arquivo pode passar de **500 linhas**.
 3. **Decisões já travadas (NÃO rediscutir nem trocar):**
    - Motor 100% **Python + Jinja2 + Tailwind CSS Standalone CLI** (zero Node.js no build final, zero Play CDN).
-   - SDK oficial **`google-genai`** (nunca `google-generativeai`), modelo configurável via `.env` (`GEMINI_MODEL=gemini-2.5-flash`) + modelos reserva (`GEMINI_FALLBACK_MODELS`).
+   - SDK oficial **`google-genai`** (nunca `google-generativeai`), modelo padrão **`gemini-3.5-flash-lite`** via `.env` (`GEMINI_MODEL`, validado em chaves novas) + modelos reserva (`GEMINI_FALLBACK_MODELS`).
    - **Separação rígida:** `ClientFacts` (fatos determinísticos) nunca são gerados nem alterados pela IA (`SiteCopyAI`).
    - **Máximo de 3 CTAs** na página inteira (Hero → `#orcamento`, Qualificador → WhatsApp, Bloco Final → WhatsApp).
    - **Qualificador inteligente:** Sempre inclui opções de *"Não sei / Preciso de orientação"* nas etapas de Serviço e Medida.
@@ -35,7 +35,7 @@
 - [x] **Fase 0 — Documentação Base (`docs/`)**
 - [x] **Microfase 1** — Fundação do Repositório Python e Tailwind CLI
 - [x] **Microfase 2** — Contrato de Dados (`core/schemas.py`) e Cliente Fictício
-- [ ] **Microfase 3** — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)
+- [x] **Microfase 3** — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)
 - [ ] **Microfase 4** — Motor de Cores e Contraste WCAG (`core/color_engine.py`)
 - [ ] **Microfase 5** — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)
 - [ ] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
@@ -49,10 +49,10 @@
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 3)
+## 4. Próxima Ação Exata (Microfase 4)
 
-Criar o pacote plug-and-play do nicho piloto (`nichos/serralheria/`):
-1. Criar `nichos/serralheria/config.json` validável por `NicheConfig` (3 paletas industriais: `aco_laranja`, `grafite_amarelo`, `naval_cobre`; par de fontes Google Fonts; blocos ativos; opções padrão do qualificador com opções explícitas de indecisão).
-2. Criar `nichos/serralheria/prompt_regras.txt` com regras de copy sem clichês, foco em segurança/garantia/sob medida e no ângulo de organização e triagem de pedidos que economiza tempo no WhatsApp.
-3. Criar `nichos/serralheria/assets_fallback/README.md` documentando as 3-5 fotos horizontais (>= 1200px) do nicho.
-4. Criar `tests/test_niche_config.py`, rodar `python -m unittest tests/test_niche_config.py` e atualizar este arquivo.
+Implementar o motor de cores e contraste WCAG AA em `core/color_engine.py`:
+1. Extrair cor dominante apenas de logos válidas (usando quantização/amostragem em Pillow, descartando neutros extremos como branco/preto/cinza puro).
+2. Aplicar regra 60-30-10 e ajustar luminosidade/saturação automaticamente para garantir contraste WCAG AA (`>= 4.5:1`) entre `--brand` e `--brand-ink` (`#FFFFFF` ou `#111827`).
+3. Implementar fallback automático para a paleta escolhida em `nichos/<nicho>/config.json` quando não houver logo válida ou cor utilizável.
+4. Criar `tests/test_color_engine.py` provando contraste `>= 4.5:1` inclusive para cores críticas (`#FFFF00`, `#EEEEEE`, `#00FFCC`, `#111111`), rodar `python -m unittest tests/test_color_engine.py` e atualizar este arquivo.
