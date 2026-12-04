@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ copy.seo.title }}</title>
+  <meta name="description" content="{{ copy.seo.description }}" />
+  <meta property="og:title" content="{{ copy.seo.title }}" />
+  <meta property="og:description" content="{{ copy.seo.description }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  {% if assets.hero_rel_path %}
+  <meta property="og:image" content="{{ assets.hero_rel_path }}" />
+  {% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="{{ niche.fontes.google_fonts_url }}" />
+  <link rel="stylesheet" href="{{ css_href | default('styles.css') }}" />
+  <style>
+    :root {
+      {% for var_name, var_val in theme_css_vars.items() -%}
+      {{ var_name }}: {{ var_val }};
+      {% endfor -%}
+      --radius: {{ niche.radius }};
+      --font-display: "{{ niche.fontes.display }}", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "{{ niche.fontes.body }}", ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+  {% if json_ld_str %}
+  <script type="application/ld+json">
+    {{ json_ld_str | safe }}
+  </script>
+  {% endif %}
+</head>
+<body class="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--ink)]">
+  <a
+    href="#conteudo-principal"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--brand)] focus:text-[var(--brand-ink)] focus:rounded"
+  >
+    Pular para o conteúdo principal
+  </a>
+
+  {% include "header.html" %}
+
+  <main id="conteudo-principal" class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

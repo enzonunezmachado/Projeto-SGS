@@ -37,9 +37,9 @@
     }
   },
   "fontes": {
-    "display": "Space Grotesk",
-    "body": "Inter",
-    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    "display": "Archivo",
+    "body": "Public Sans",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap"
   },
   "radius": "0.5rem",
   "blocos_ativos": [

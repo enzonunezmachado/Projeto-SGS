@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@source "../blocos";
+
+:root {
+  --brand: #C2410C;
+  --brand-ink: #FFFFFF;
+  --brand-hover: #9A3412;
+  --surface: #F8FAFC;
+  --surface-alt: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #475569;
+  --border: #E2E8F0;
+  --radius: 0.5rem;
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background-color: var(--surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.875rem 1.75rem;
+  border-radius: var(--radius);
+  background-color: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-brand:hover {
+  background-color: var(--brand-hover);
+}
+
+.btn-brand:active {
+  transform: translateY(1px);
+}
+
+.btn-brand:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.card-surface {
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.hero-title {
+  font-size: clamp(2.125rem, 4.2vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}

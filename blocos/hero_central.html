@@ -1,0 +1,43 @@
+{% from "icons.html" import render_icon %}
+<section class="border-b border-[var(--border)] bg-[var(--surface)]">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-semibold tracking-tight text-[var(--brand)]">
+        {{ copy.hero.eyebrow }}
+      </p>
+
+      <h1 class="hero-title mt-3 font-bold text-[var(--ink)]">
+        {{ copy.hero.headline }}
+      </h1>
+
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+        {{ copy.hero.subheadline }}
+      </p>
+
+      <div class="mt-8 flex justify-center">
+        <a href="#orcamento" data-cta="hero" class="btn-brand w-full sm:w-auto">
+          <span>{{ copy.hero.cta_label }}</span>
+          {{ render_icon('arrow-right', 'w-4 h-4') }}
+        </a>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-[var(--muted)] sm:text-sm">
+        <span>{{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ facts.horario_funcionamento }}</span>
+      </div>
+    </div>
+
+    {% if assets.hero_rel_path %}
+      <div class="mx-auto mt-10 max-w-5xl overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] aspect-[16/9] sm:aspect-[21/9]">
+        <img
+          src="{{ assets.hero_rel_path }}"
+          alt="{{ facts.nome_empresa }} — {{ copy.hero.eyebrow }}"
+          class="h-full w-full object-cover"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    {% endif %}
+  </div>
+</section>

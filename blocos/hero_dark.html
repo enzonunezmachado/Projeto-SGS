@@ -1,0 +1,56 @@
+{% from "icons.html" import render_icon %}
+<section class="relative overflow-hidden border-b border-slate-800 bg-[#0B1120] text-slate-50">
+  {% if assets.hero_rel_path %}
+    <img
+      src="{{ assets.hero_rel_path }}"
+      alt="{{ facts.nome_empresa }} — {{ copy.hero.eyebrow }}"
+      class="absolute inset-0 h-full w-full object-cover opacity-45"
+      loading="eager"
+      decoding="async"
+    />
+    <div
+      class="absolute inset-0"
+      style="background: linear-gradient(95deg, rgba(11, 17, 32, 0.96) 0%, rgba(11, 17, 32, 0.86) 54%, rgba(11, 17, 32, 0.48) 100%);"
+      aria-hidden="true"
+    ></div>
+  {% else %}
+    <div
+      class="absolute inset-0"
+      style="background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.06), transparent 55%);"
+      aria-hidden="true"
+    ></div>
+  {% endif %}
+
+  <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+    <div class="max-w-2xl">
+      <p class="text-sm font-medium tracking-[0.01em] text-slate-300">
+        {{ copy.hero.eyebrow }}
+      </p>
+
+      <h1 class="hero-title mt-3 font-bold text-white">
+        {{ copy.hero.headline }}
+      </h1>
+
+      <p class="mt-5 max-w-xl text-base leading-relaxed tracking-[0.01em] text-slate-200 sm:text-lg">
+        {{ copy.hero.subheadline }}
+      </p>
+
+      <div class="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <a
+          href="#orcamento"
+          data-cta="hero"
+          class="btn-brand w-full sm:w-auto ring-1 ring-white/15"
+        >
+          <span>{{ copy.hero.cta_label }}</span>
+          {{ render_icon('arrow-right', 'w-4 h-4') }}
+        </a>
+      </div>
+
+      <div class="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-white/15 pt-5 text-xs text-slate-300 sm:text-sm">
+        <span>{{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ facts.horario_funcionamento }}</span>
+      </div>
+    </div>
+  </div>
+</section>

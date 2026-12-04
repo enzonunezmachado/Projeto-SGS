@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 5 — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)** (`core/image_processor.py`, `tests/test_image_processor.py` + remoção do `DeprecationWarning` do Pillow 14 em `core/color_engine.py`).
-- **Microfase atual (próxima a executar):** **Microfase 6 — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)**.
-- **Último teste rodado:** Microfase 4 validada 100% pelo operador (`5/5` em `tests/test_color_engine.py`). Microfase 5 pronta para validar via `python -m unittest tests/test_image_processor.py`.
+- **Última etapa concluída:** **Microfase 6 — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)** (`tokens.css`, `icons.html`, `base.html`, `header.html`, `hero_split.html`, `hero_dark.html`, `hero_central.html`, `scripts/preview_blocos.py`, `tests/test_blocos_p1.py` + tipografia industrial `Archivo` + `Public Sans`).
+- **Microfase atual (próxima a executar):** **Microfase 7 — Blocos de Credibilidade e Prova (`blocos/` Parte 2)**.
+- **Último teste rodado:** Microfase 5 validada 100% pelo operador (`11/11` em `test_image_processor.py` + `test_color_engine.py`). Microfase 6 pronta para validar via `python -m unittest tests/test_blocos_p1.py` + preview visual em `1440px` e `390px`.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -38,7 +38,7 @@
 - [x] **Microfase 3** — Pacote Plug-and-Play do Nicho Piloto (`nichos/serralheria/`)
 - [x] **Microfase 4** — Motor de Cores e Contraste WCAG (`core/color_engine.py`)
 - [x] **Microfase 5** — Processador de Imagens e Porteiro de Logo (`core/image_processor.py`)
-- [ ] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
+- [x] **Microfase 6** — Shell Visual, Tokens, Header e 3 Heroes (`blocos/` Parte 1)
 - [ ] **Microfase 7** — Blocos de Credibilidade e Prova (`blocos/` Parte 2)
 - [ ] **Microfase 8** — Qualificador Inteligente em Vanilla JS (`blocos/qualifier.html`)
 - [ ] **Microfase 9** — Blocos de Fechamento: Reviews, FAQ e Mapa (`blocos/` Parte 3)
@@ -49,11 +49,11 @@
 
 ---
 
-## 4. Próxima Ação Exata (Microfase 6)
+## 4. Próxima Ação Exata (Microfase 7)
 
-Construir o shell visual, tokens de design, cabeçalho e as 3 variações de Hero (`blocos/` Parte 1):
-1. Criar `blocos/tokens.css` (CSS Variables `--brand`, `--brand-ink`, `--brand-hover`, `--surface`, `--surface-alt`, `--ink`, `--muted`, `--border`, `--radius`, `--font-display`, `--font-body` + `@import "tailwindcss";`).
-2. Criar `blocos/base.html` (HTML5 semântico, SEO/OpenGraph, JSON-LD `HomeAndConstructionBusiness`, Google Fonts e macro de ícones SVG inline da whitelist Lucide — 12 ícones).
-3. Criar `blocos/header.html` (logo ou Wordmark tipográfica + 3 links de âncora: Serviços, Obras, Dúvidas — 0 botões extras).
-4. Criar `blocos/hero_split.html`, `blocos/hero_dark.html` e `blocos/hero_central.html` (estruturas limpas estilo HyperUI normalizadas com Design Tokens, contendo **apenas o CTA #1** apontando para `#orcamento`).
-5. Criar script de preview estático (`scripts/preview_blocos.py`) gerando as 3 variantes com Tailwind Standalone CLI para o operador inspecionar em `1440px` e `390px` e atualizar este arquivo.
+Criar os blocos de credibilidade e prova (`blocos/` Parte 2), mantendo o sistema de Design Tokens (60-30-10, zero pills, zero CTAs extras):
+1. Criar `blocos/trust_bar.html` (3–4 métricas objetivas em barra horizontal limpa com ícones inline e `tabular-nums`).
+2. Criar `blocos/services_grid.html` e `blocos/services_cards_photo.html` (2 variações limpas de grade de serviços sob `#servicos`, com destaque técnico em texto limpo sem pill badges).
+3. Criar `blocos/process.html` (Como Trabalhamos em 3–4 etapas com numeração editorial limpa).
+4. Criar `blocos/gallery.html` (Galeria de obras reais sob `#obras` em grid `aspect-[4/3] object-cover`, ocultando-se automaticamente se `assets.galeria_rel_paths` estiver vazio).
+5. Atualizar preview e criar `tests/test_blocos_p2.py`, validar no terminal e no navegador (`1440px` e `390px`) e atualizar este arquivo.
