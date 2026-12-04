@@ -297,6 +297,16 @@ def construir_site(
             f"Violação de regra anti-spam: foram encontrados {ctas_count} CTAs (máximo permitido: 3)."
         )
 
+    referencias_assets = sorted(set(re.findall(r'(?:src|href)="(assets/[^"]+)"', html)))
+    ausentes = [
+        rel for rel in referencias_assets
+        if not (dist_dir / rel).is_file() or (dist_dir / rel).stat().st_size == 0
+    ]
+    if ausentes:
+        raise BuilderError(
+            f"Assets referenciados no HTML estão ausentes ou vazios em {dist_dir}: {', '.join(ausentes)}"
+        )
+
     dist_dir.mkdir(parents=True, exist_ok=True)
     index_path = dist_dir / "index.html"
     index_path.write_text(html, encoding="utf-8")

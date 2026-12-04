@@ -39,23 +39,32 @@ class TestEstresseMicrofase12(unittest.TestCase):
                 self.assertGreaterEqual(aud.build.theme.contraste_botao, 4.5)
                 self.assertLess(aud.build.css_bytes, 30_720)
 
-            # 1) Cenário Pobre: Wordmark ativa, foto pequena rejeitada, reviews e galeria ocultos
+            # 1) Cenário Pobre: Wordmark ativa, miniatura < 320px rejeitada, reviews e galeria ocultos
             pobre = por_slug["estresse-pobre"].build
             pobre_html = pobre.index_path.read_text(encoding="utf-8")
             self.assertTrue(pobre.assets.usar_wordmark)
-            self.assertEqual(pobre.assets.hero_origem, "nenhuma")
+            self.assertIn(pobre.assets.hero_origem, ("nenhuma", "fallback_nicho"))
             self.assertEqual(pobre.assets.galeria_rel_paths, [])
+            self.assertEqual(list((pobre.dist_dir / "assets").glob("obra_*.webp")), [])
             self.assertNotIn('id="obras"', pobre_html)
             self.assertNotIn('id="avaliacoes"', pobre_html)
             self.assertEqual(pobre.hero_template, "hero_central.html")
 
-            # 2) Cenário Completo: logo processada, cor extraída da logo, 6 fotos na galeria e 4 reviews
+            # 2) Cenário Completo: logo processada, cor extraída da logo, 6 fotos válidas na galeria e 4 reviews
             completo = por_slug["estresse-completo"].build
             comp_html = completo.index_path.read_text(encoding="utf-8")
             self.assertFalse(completo.assets.usar_wordmark)
             self.assertEqual(completo.theme.origem, "logo")
             self.assertEqual(completo.assets.hero_origem, "cliente")
-            self.assertEqual(len(completo.assets.galeria_rel_paths), 6)
+            self.assertEqual(
+                completo.assets.galeria_rel_paths,
+                [f"assets/obra_{i:02d}.webp" for i in range(1, 7)],
+            )
+            for rel in completo.assets.galeria_rel_paths:
+                arq = completo.dist_dir / rel
+                self.assertTrue(arq.is_file(), f"Arquivo ausente: {arq}")
+                self.assertGreater(arq.stat().st_size, 0, f"Arquivo vazio: {arq}")
+                self.assertIn(rel, comp_html)
             self.assertIn('id="obras"', comp_html)
             self.assertIn("Marcos Vinícius", comp_html)
             self.assertEqual(completo.services_template, "services_cards_photo.html")

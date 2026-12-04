@@ -269,7 +269,8 @@ def selecionar_e_processar_hero(
         _, origem_path, img = melhor_cliente
         otimizada = _redimensionar_largura(img.convert("RGB"), HERO_MAX_WIDTH)
         otimizada.save(destino, format="WEBP", quality=WEBP_QUALITY, method=6)
-        return "assets/hero.webp", "cliente", origem_path
+        if destino.is_file() and destino.stat().st_size > 0:
+            return "assets/hero.webp", "cliente", origem_path
 
     # Fallback determinístico da pasta do nicho (varia por slug)
     candidatos_fallback: list[tuple[Path, Image.Image]] = []
@@ -283,7 +284,8 @@ def selecionar_e_processar_hero(
         origem_path, img = candidatos_fallback[indice]
         otimizada = _redimensionar_largura(img.convert("RGB"), HERO_MAX_WIDTH)
         otimizada.save(destino, format="WEBP", quality=WEBP_QUALITY, method=6)
-        return "assets/hero.webp", "fallback_nicho", origem_path
+        if destino.is_file() and destino.stat().st_size > 0:
+            return "assets/hero.webp", "fallback_nicho", origem_path
 
     return None, "nenhuma", None
 
@@ -311,7 +313,8 @@ def processar_galeria(
         destino = output_assets_dir / nome
         otimizada = _redimensionar_largura(img.convert("RGB"), GALLERY_MAX_WIDTH)
         otimizada.save(destino, format="WEBP", quality=WEBP_QUALITY, method=6)
-        rel_paths.append(f"assets/{nome}")
+        if destino.is_file() and destino.stat().st_size > 0:
+            rel_paths.append(f"assets/{nome}")
 
     return rel_paths
 

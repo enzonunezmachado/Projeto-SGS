@@ -88,10 +88,10 @@ def _preparar_perfis(entrada_dir: Path) -> list[tuple[str, SiteCopyAI]]:
         (BASE_DIR / "entrada" / "exemplo-serralheria" / "dados.json").read_text(encoding="utf-8")
     )
 
-    # 1) Cenário Pobre: sem logo, só 1 foto vertical minúscula, sem nota/reviews
+    # 1) Cenário Pobre: sem logo, só 1 miniatura inválida (< 320px), sem nota/reviews
     pobre_dir = entrada_dir / "estresse-pobre"
     pobre_dir.mkdir(parents=True, exist_ok=True)
-    _criar_foto(pobre_dir / "fotos" / "porta_pequena.jpg", 420, 640, (30, 41, 59), (194, 65, 12))
+    _criar_foto(pobre_dir / "fotos" / "thumb_invalida.jpg", 200, 300, (30, 41, 59), (194, 65, 12))
     d_pobre = copy.deepcopy(base_dados)
     d_pobre.update(
         {
@@ -106,7 +106,7 @@ def _preparar_perfis(entrada_dir: Path) -> list[tuple[str, SiteCopyAI]]:
             "anos_experiencia": None,
             "avaliacoes_reais": [],
             "logo_arquivo": None,
-            "fotos_arquivos": ["fotos/porta_pequena.jpg"],
+            "fotos_arquivos": ["fotos/thumb_invalida.jpg"],
             "forcar_wordmark": False,
         }
     )
@@ -126,17 +126,17 @@ def _preparar_perfis(entrada_dir: Path) -> list[tuple[str, SiteCopyAI]]:
     _criar_logo_colorida(comp_dir / "logo.png", (14, 116, 144))
     fotos_comp = ["fotos/fachada_hero.jpg"]
     _criar_foto(comp_dir / "fotos" / "fachada_hero.jpg", 1440, 900, (15, 23, 42), (14, 165, 233))
-    dimensoes_galeria = [
-        (1200, 800),
-        (720, 1080),
-        (960, 960),
-        (1280, 853),
-        (800, 1000),
-        (1100, 825),
+    especificacoes_galeria = [
+        (1200, 800, (30, 41, 59), (249, 115, 22)),
+        (720, 1080, (23, 37, 84), (56, 189, 248)),
+        (960, 960, (39, 39, 42), (245, 158, 11)),
+        (1280, 853, (17, 24, 39), (34, 197, 94)),
+        (800, 1000, (41, 37, 36), (251, 146, 60)),
+        (1100, 825, (15, 23, 42), (168, 85, 247)),
     ]
-    for idx, (w, h) in enumerate(dimensoes_galeria, start=1):
+    for idx, (w, h, bg, accent) in enumerate(especificacoes_galeria, start=1):
         rel = f"fotos/obra_{idx:02d}.jpg"
-        _criar_foto(comp_dir / rel, w, h, (30, 41, 59), (249, 115, 22))
+        _criar_foto(comp_dir / rel, w, h, bg, accent)
         fotos_comp.append(rel)
 
     d_comp = copy.deepcopy(base_dados)
@@ -225,9 +225,17 @@ def _auditar_build(res: BuildResult) -> StressAudit:
         warnings.append("Marcação Jinja não renderizada no HTML.")
 
     referencias = re.findall(r'(?:src|href)="(assets/[^"]+|styles\.css)"', html)
-    arquivos_ok = all((res.dist_dir / rel).is_file() for rel in referencias)
+    arquivos_ok = all(
+        (res.dist_dir / rel).is_file() and (res.dist_dir / rel).stat().st_size > 0
+        for rel in referencias
+    )
     if not arquivos_ok:
-        warnings.append("Há assets ou CSS referenciados no HTML ausentes em dist/.")
+        warnings.append("Há assets ou CSS referenciados no HTML ausentes ou vazios em dist/.")
+
+    obras_em_disco = sorted(p.name for p in (res.dist_dir / "assets").glob("obra_*.webp"))
+    esperadas = [Path(rel).name for rel in res.assets.galeria_rel_paths]
+    if obras_em_disco != esperadas:
+        warnings.append(f"Divergência na galeria em disco: esperado={esperadas}, disco={obras_em_disco}.")
 
     return StressAudit(
         perfil=res.slug,
