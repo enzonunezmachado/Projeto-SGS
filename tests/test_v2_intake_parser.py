@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from core.intake_parser import (
     IntakeParserError,
     IntakeResult,
+    _normalizar_numero,
     criar_rascunho_de_texto,
     extrair_dados_brutos,
     normalizar_telefone_br,
@@ -243,6 +244,11 @@ class TestV2IntakeParser(unittest.TestCase):
         self.assertEqual(normalizar_telefone_br("011 91234-5678"), ("5511912345678", "(11) 91234-5678"))
         self.assertEqual(normalizar_telefone_br("0800-123-4567"), (None, None))
         self.assertEqual(normalizar_telefone_br("123"), (None, None))
+        self.assertEqual(_normalizar_numero("38", 0, inteiro=True), 38)
+        self.assertEqual(_normalizar_numero("38.0", 0, inteiro=True), 38)
+        self.assertIsNone(_normalizar_numero("38.5", 0, inteiro=True))
+        self.assertIsNone(_normalizar_numero(4.7, 0, inteiro=True))
+        self.assertEqual(_normalizar_numero("4,9", 1.0, 5.0), 4.9)
         with self.assertRaises(IntakeParserError):
             extrair_dados_brutos("   ", nicho="serralheria", client=_MockGeminiClient([]))
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -229,18 +230,24 @@ def _normalizar_numero(
         if not limpo:
             return None
         try:
-            num: float = int(limpo) if inteiro and re.fullmatch(r"-?\d+", limpo) else float(limpo.replace(",", "."))
+            num: int | float = (
+                int(limpo)
+                if inteiro and re.fullmatch(r"-?\d+", limpo)
+                else float(limpo.replace(",", "."))
+            )
         except ValueError:
             return None
-        if inteiro and not num.is_integer():
-            return None
     elif isinstance(raw, (int, float)):
-        num = float(raw)
+        num = raw
     else:
+        return None
+    if not math.isfinite(num):
+        return None
+    if inteiro and isinstance(num, float) and not num.is_integer():
         return None
     if num < min_val or (max_val is not None and num > max_val):
         return None
-    return int(num) if inteiro else num
+    return int(num) if inteiro else float(num)
 
 
 def _limpar_lista_strings(itens: Any, *, max_items: int, max_len: Optional[int] = None) -> list[str]:
