@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import re
 import tempfile
@@ -10,6 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import gerar
 from core.builder import construir_site
 from core.color_engine import resolver_tema_cores
 from core.presets import (
@@ -201,6 +204,34 @@ class TestV2Presets(unittest.TestCase):
                     re.findall(r'data-cta="[^"]+"', html),
                     ['data-cta="hero"', 'data-cta="qualifier"', 'data-cta="footer"', 'data-cta="floating"'],
                 )
+
+    def test_sincronizar_inputs_trunca_galeria_em_12_fotos(self) -> None:
+        raw = _carregar_facts_base()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            origem = root / "inputs" / "serralheria-gl"
+            origem.mkdir(parents=True)
+            dados = dict(raw, slug="serralheria-gl")
+            (origem / "dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+
+            for idx in range(1, 15):
+                _criar_foto_galeria(origem / f"galeria_{idx:02d}.jpg")
+
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                gerar._sincronizar_inputs_planos("serralheria-gl", base_dir=root)
+
+            saida = buf.getvalue()
+            self.assertIn("[AVISO] 14 fotos encontradas", saida)
+            self.assertIn("usando as 12 primeiras", saida)
+
+            dados_sync = json.loads((root / "entrada" / "serralheria-gl" / "dados.json").read_text(encoding="utf-8"))
+            facts = ClientFacts.model_validate(dados_sync)
+            self.assertEqual(len(facts.fotos_arquivos), gerar.MAX_FOTOS_GALERIA)
+            self.assertEqual(facts.fotos_arquivos[0], "fotos/galeria_01.jpg")
+            self.assertEqual(facts.fotos_arquivos[-1], "fotos/galeria_12.jpg")
+            copiadas = sorted((root / "entrada" / "serralheria-gl" / "fotos").iterdir())
+            self.assertEqual(len(copiadas), 12)
 
     def test_arquivos_mt13_abaixo_de_500_linhas(self) -> None:
         for rel in (

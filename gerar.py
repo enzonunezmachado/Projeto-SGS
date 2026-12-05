@@ -16,6 +16,8 @@ if str(BASE_DIR) not in sys.path:
 from core.builder import BuildResult, BuilderError, construir_site
 from core.presets import PRESETS_CURADOS
 
+MAX_FOTOS_GALERIA = 12
+
 
 def _criar_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -96,14 +98,14 @@ def _imprimir_resumo(res: BuildResult) -> None:
     print(f"  python -m http.server -d dist/{res.slug} 8080\n")
 
 
-def _sincronizar_inputs_planos(slug: str) -> None:
+def _sincronizar_inputs_planos(slug: str, base_dir: Path = BASE_DIR) -> None:
     """Se existir `inputs/<slug>/dados.json`, sincroniza para `entrada/<slug>/`."""
-    origem = BASE_DIR / "inputs" / slug
+    origem = base_dir / "inputs" / slug
     dados_origem = origem / "dados.json"
     if not dados_origem.is_file():
         return
 
-    destino = BASE_DIR / "entrada" / slug
+    destino = base_dir / "entrada" / slug
     fotos_dest = destino / "fotos"
     destino.mkdir(parents=True, exist_ok=True)
     if fotos_dest.exists():
@@ -121,17 +123,25 @@ def _sincronizar_inputs_planos(slug: str) -> None:
     else:
         dados["logo_arquivo"] = None
 
-    fotos_lista: list[str] = []
+    candidatas: list[Path] = []
     hero_arq = next((p for p in sorted(origem.iterdir()) if p.is_file() and p.stem == "hero" and p.suffix.lower() in exts), None)
     if hero_arq:
-        shutil.copy2(hero_arq, fotos_dest / hero_arq.name)
-        fotos_lista.append(f"fotos/{hero_arq.name}")
+        candidatas.append(hero_arq)
 
     galeria_arqs = sorted(
         p for p in origem.iterdir()
         if p.is_file() and p.stem.startswith("galeria_") and p.suffix.lower() in exts
     )
-    for arq in galeria_arqs:
+    candidatas.extend(galeria_arqs)
+
+    if len(candidatas) > MAX_FOTOS_GALERIA:
+        print(
+            f"[AVISO] {len(candidatas)} fotos encontradas em {origem}; "
+            f"usando as {MAX_FOTOS_GALERIA} primeiras."
+        )
+
+    fotos_lista: list[str] = []
+    for arq in candidatas[:MAX_FOTOS_GALERIA]:
         shutil.copy2(arq, fotos_dest / arq.name)
         fotos_lista.append(f"fotos/{arq.name}")
 
