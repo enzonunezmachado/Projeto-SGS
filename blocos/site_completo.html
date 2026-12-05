@@ -29,15 +29,29 @@
     .sgs-wa-float:active { transform: scale(0.98); }
   </style>
 
-  {% include hero_template %}
-  {% include "trust_bar.html" %}
-  {% include services_template %}
-  {% include "process.html" %}
-  {% include "gallery.html" %}
-  {% include "qualifier.html" %}
-  {% include "reviews.html" %}
-  {% include "faq.html" %}
-  {% include "location_footer.html" %}
+  {% set default_order = ("hero", "trust_bar", "services", "process", "gallery", "qualifier", "reviews", "faq", "location_footer") %}
+  {% set sec_order = preset.section_order if (preset is defined and preset and preset.section_order) else default_order %}
+  {% for sec in sec_order %}
+    {% if sec == "hero" %}
+      {% include hero_template %}
+    {% elif sec == "trust_bar" %}
+      {% include "trust_bar.html" %}
+    {% elif sec == "services" %}
+      {% include services_template %}
+    {% elif sec == "process" %}
+      {% include "process.html" %}
+    {% elif sec == "gallery" %}
+      {% include "gallery.html" %}
+    {% elif sec == "qualifier" %}
+      {% include "qualifier.html" %}
+    {% elif sec == "reviews" %}
+      {% include "reviews.html" %}
+    {% elif sec == "faq" %}
+      {% include "faq.html" %}
+    {% elif sec == "location_footer" %}
+      {% include "location_footer.html" %}
+    {% endif %}
+  {% endfor %}
 
   {% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
   {% set wa_padrao_fallback = (lbl.cta_whatsapp_padrao if lbl else "Olá, {empresa}! Vim pelo site e gostaria de solicitar um orçamento.") | replace('{empresa}', facts.nome_empresa) %}

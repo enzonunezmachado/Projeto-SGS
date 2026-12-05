@@ -6,10 +6,10 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 1.2 (Rótulos, navegação e textos 100% dirigidos pelo `nichos/<nicho>/config.json`)** (`core/schemas.py`, `nichos/serralheria/config.json`, `blocos/header.html`, `blocos/services_grid.html`, `blocos/services_cards_photo.html`, `blocos/process.html`, `blocos/gallery.html`, `blocos/reviews.html`, `blocos/faq.html`, `blocos/location_footer.html`, `blocos/site_completo.html`, `tests/test_v2_niche_labels.py`).
-- **Microfase atual (próxima a executar):** **V2 — MT 1.3 (Motor de Presets curados: `header_style`, `section_order` e contraste de logo)** conforme `docs/PLANO_V2.md`.
-- **Último teste rodado:** MT 1.1 validada 58/58 na VM (`styles.css` em 28.1 KB). MT 1.2 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
-- **Bloqueios / pendências:** Nenhum (atenção ao teto de `30 KB` do `styles.css` na MT 1.3).
+- **Última etapa concluída:** **V2 — MT 1.3 (Motor de Presets curados e proteção de contraste da logo)** (`core/presets.py`, `core/schemas.py`, `core/image_processor.py`, `core/builder.py`, `gerar.py`, `blocos/tokens.css`, `blocos/header.html`, `blocos/site_completo.html`, `blocos/services_grid.html`, `blocos/services_cards_photo.html`, `tests/test_v2_presets.py`).
+- **Microfase atual (próxima a executar):** **V2 — MT 1.4 (Unificação do Workspace `core/workspace.py` + `meta.json`)** conforme `docs/PLANO_V2.md`.
+- **Último teste rodado:** MT 1.2 validada 61/61 na VM (`styles.css` em 28.7 KB). MT 1.3 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
+- **Bloqueios / pendências:** Nenhum.
 
 ---
 
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (V2 — MT 1.3)
+## 4. Próxima Ação Exata (V2 — MT 1.4)
 
 Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes, `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
-1. **MT 1.3:** Criar `core/presets.py` com 5 presets curados (`industrial_classico`, `marca_forte`, `editorial_escuro`, `vitrine_primeiro`, `conversao_direta`), adicionar `estilo_visual: Optional[VisualOverrides]` em `ClientFacts`, calcular `logo_clara` em `core/image_processor.py`, implementar variantes `claro | marca | escuro` + proteção de contraste da logo em `blocos/header.html`, renderizar seções na ordem de `section_order` em `blocos/site_completo.html`, adicionar `--preset` em `gerar.py`/`core/builder.py` e cobrir tudo em `tests/test_v2_presets.py`.
+1. **MT 1.4:** Criar `core/workspace.py` para centralizar listagem/criação de clientes em `inputs/<slug>/`, leitura/escrita de `dados.json` e `meta.json` (`status`, `deploy_url`, `preset`, `atualizado_em`), gestão de imagens e sincronização `inputs/` -> `entrada/`; atualizar `gerar.py` para usar `core/workspace.py` e gravar `status="gerado"` ao concluir; cobrir em `tests/test_v2_workspace.py`.

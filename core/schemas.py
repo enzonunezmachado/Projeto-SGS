@@ -70,6 +70,17 @@ class ClientFacts(BaseModel):
     forcar_wordmark: bool = False
     cor_primaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     cor_secundaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    preset: Optional[str] = Field(default=None, max_length=40)
+
+    @field_validator("preset", mode="before")
+    @classmethod
+    def _normalizar_preset(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            limpo = value.strip().lower()
+            return limpo or None
+        return value
 
     @field_validator("cor_primaria", "cor_secundaria", mode="before")
     @classmethod
@@ -215,6 +226,7 @@ class NicheConfig(BaseModel):
     paletas: dict[str, NichePalette] = Field(min_length=1)
     fontes: NicheFonts
     radius: str = Field(default="0.5rem", max_length=16)
+    preset_padrao: str = Field(default="editorial_claro", min_length=2, max_length=40)
     blocos_ativos: list[str] = Field(min_length=5, max_length=15)
     qualificador_padrao: NicheQualifierDefaults
     labels: NicheLabels = Field(default_factory=NicheLabels)

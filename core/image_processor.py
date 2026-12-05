@@ -47,6 +47,8 @@ class ProcessedAssets:
     hero_rel_path: Optional[str]
     hero_origem: Literal["cliente", "fallback_nicho", "nenhuma"]
     galeria_rel_paths: list[str]
+    logo_clara: Optional[bool] = None
+    logo_cor_predominante: Optional[str] = None
 
 
 def _obter_pixels(img: Image.Image) -> list[tuple[int, ...]]:
@@ -231,6 +233,38 @@ def processar_logo(
     return True, None, "wordmark", None
 
 
+def _srgb_linear(c: float) -> float:
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def analisar_contraste_logo_arquivo(logo_abs: Optional[Path]) -> tuple[Optional[bool], Optional[str]]:
+    """Calcula se os pixels opacos da logo são claros e sua cor média predominante."""
+    if logo_abs is None:
+        return None, None
+    img = _abrir_imagem_segura(logo_abs)
+    if img is None:
+        return None, None
+
+    rgba = img.convert("RGBA")
+    rgba.thumbnail((80, 80))
+    opacos = [p for p in _obter_pixels(rgba) if p[3] >= 160]
+    if not opacos:
+        return None, None
+
+    total = float(len(opacos))
+    r_med = sum(p[0] for p in opacos) / total
+    g_med = sum(p[1] for p in opacos) / total
+    b_med = sum(p[2] for p in opacos) / total
+    lum_media = sum(
+        0.2126 * _srgb_linear(p[0] / 255.0)
+        + 0.7152 * _srgb_linear(p[1] / 255.0)
+        + 0.0722 * _srgb_linear(p[2] / 255.0)
+        for p in opacos
+    ) / total
+    cor_hex = f"#{round(r_med):02X}{round(g_med):02X}{round(b_med):02X}"
+    return lum_media >= 0.45, cor_hex
+
+
 def _eh_foto_hero_valida(img: Image.Image, min_width: int) -> bool:
     if img.width < min_width or img.width <= img.height:
         return False
@@ -361,6 +395,10 @@ def processar_midia_cliente(
         ignorar_path=ignorar,
     )
 
+    logo_clara, logo_cor_predominante = (
+        (None, None) if usar_wordmark else analisar_contraste_logo_arquivo(logo_abs)
+    )
+
     return ProcessedAssets(
         usar_wordmark=usar_wordmark,
         logo_rel_path=logo_rel,
@@ -369,4 +407,6 @@ def processar_midia_cliente(
         hero_rel_path=hero_rel,
         hero_origem=hero_origem,
         galeria_rel_paths=galeria_rel,
+        logo_clara=logo_clara,
+        logo_cor_predominante=logo_cor_predominante,
     )

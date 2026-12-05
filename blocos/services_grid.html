@@ -10,6 +10,7 @@
   {% set services_grid_cols = 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' %}
 {% endif %}
 {% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
+{% set card_cls = preset.card_style if (preset is defined and preset and preset.card_style) else 'card-surface' %}
 <section id="servicos" class="border-b border-[var(--border)] bg-[var(--surface)] py-14 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl">
@@ -32,7 +33,7 @@
         {% elif total_servicos == 3 and loop.last %}
           {% set span_cls = 'md:col-span-2 lg:col-span-1' %}
         {% endif %}
-        <article class="reveal reveal-d{{ (loop.index0 % 3) + 1 }} group card-surface flex flex-col justify-between p-6 hover:-translate-y-0.5 hover:border-[var(--brand)]/40 {{ span_cls }}">
+        <article class="reveal reveal-d{{ (loop.index0 % 3) + 1 }} group {{ card_cls }} flex flex-col justify-between p-6 hover:-translate-y-0.5 hover:border-[var(--brand)]/40 {{ span_cls }}">
           <div>
             <div class="flex items-start justify-between gap-4">
               <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)] transition-colors duration-200 group-hover:border-[var(--brand)]/40 group-hover:bg-[var(--brand)] group-hover:text-[var(--brand-ink)]">

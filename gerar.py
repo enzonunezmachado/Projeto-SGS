@@ -14,6 +14,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from core.builder import BuildResult, BuilderError, construir_site
+from core.presets import PRESETS_CURADOS
 
 
 def _criar_parser() -> argparse.ArgumentParser:
@@ -54,6 +55,12 @@ def _criar_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Desativa remoção de fundo via rembg (usa apenas Pillow ou Wordmark)",
     )
+    parser.add_argument(
+        "--preset",
+        default=None,
+        choices=sorted(PRESETS_CURADOS.keys()),
+        help="Força um preset visual curado (ex.: industrial_forte, editorial_claro, tecnico_direto)",
+    )
     return parser
 
 
@@ -68,7 +75,10 @@ def _imprimir_resumo(res: BuildResult) -> None:
     css_kb = res.css_bytes / 1024.0
 
     print(f"\n[OK] Site gerado com sucesso: {res.nome_empresa} ({res.slug})")
-    print(f"  Nicho / Layout : {res.nicho} | {res.hero_template} + {res.services_template}")
+    print(
+        f"  Nicho / Layout : {res.nicho} | preset={res.preset_nome} (header={res.header_style}) "
+        f"| {res.hero_template} + {res.services_template}"
+    )
     print(f"  Copy IA        : {origem_copy}")
     print(
         f"  Mídia          : {logo_info} | Hero: {res.assets.hero_origem} | "
@@ -142,6 +152,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             forcar_ia=args.forcar_ia,
             forcar_paleta_nicho=args.paleta_nicho,
             usar_rembg=not args.sem_rembg,
+            preset_override=args.preset,
         )
     except BuilderError as exc:
         print(f"\n[ERRO] {exc}", file=sys.stderr)

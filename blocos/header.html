@@ -1,47 +1,102 @@
 {% from "icons.html" import render_icon %}
-<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-white/90 backdrop-blur-md" data-site-header>
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 md:h-20 lg:px-8">
-    {# Zona 1: Marca (Logo processada ou Wordmark limpa em linha única) #}
+{% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
+{% set h_style = preset.header_style if (preset is defined and preset and preset.header_style) else 'claro' %}
+{% set logo_prot = logo_protection if (logo_protection is defined and logo_protection) else none %}
+{% if h_style == 'escuro' %}
+  {% set header_cls = 'border-b border-white/15 bg-[var(--brand-deep)] text-white' %}
+  {% set inner_h = 'h-16 md:h-20' %}
+  {% set nav_cls = 'text-slate-200 hover:bg-white/10 hover:text-white' %}
+  {% set nav_orcamento_cls = nav_cls %}
+  {% set wordmark_badge_cls = 'bg-[var(--accent)] text-[var(--accent-ink)]' %}
+  {% set wordmark_text_cls = 'text-white' %}
+  {% set toggle_cls = 'border-white/20 bg-white/10 text-white hover:border-[var(--accent)]' %}
+  {% set panel_cls = 'border-t border-white/15 bg-[var(--brand-deep)] text-white' %}
+  {% set panel_link_cls = 'text-slate-100 hover:bg-white/10' %}
+{% elif h_style == 'marca' %}
+  {% set header_cls = 'border-b border-black/15 bg-[var(--brand)] text-[var(--brand-ink)]' %}
+  {% set inner_h = 'h-16 md:h-20' %}
+  {% set nav_cls = 'text-[var(--brand-ink)] hover:opacity-80' %}
+  {% set nav_orcamento_cls = nav_cls %}
+  {% set wordmark_badge_cls = 'bg-[var(--accent)] text-[var(--accent-ink)]' %}
+  {% set wordmark_text_cls = 'text-[var(--brand-ink)]' %}
+  {% set toggle_cls = 'border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)]' %}
+  {% set panel_cls = 'border-t border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)]' %}
+  {% set panel_link_cls = 'text-[var(--ink)] hover:bg-[var(--surface)] hover:text-[var(--brand)]' %}
+{% elif h_style == 'compacto' %}
+  {% set header_cls = 'border-b border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)]' %}
+  {% set inner_h = 'h-14 md:h-16' %}
+  {% set nav_cls = 'text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--brand)]' %}
+  {% set nav_orcamento_cls = 'bg-[var(--brand)] text-[var(--brand-ink)] font-semibold hover:bg-[var(--brand-hover)]' %}
+  {% set wordmark_badge_cls = 'bg-[var(--brand)] text-[var(--brand-ink)]' %}
+  {% set wordmark_text_cls = 'text-[var(--ink)]' %}
+  {% set toggle_cls = 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--brand)] hover:text-[var(--brand)]' %}
+  {% set panel_cls = 'border-t border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)]' %}
+  {% set panel_link_cls = 'text-[var(--ink)] hover:bg-[var(--surface)] hover:text-[var(--brand)]' %}
+{% else %}
+  {% set header_cls = 'border-b-2 border-[var(--accent)] bg-white/95 backdrop-blur-md text-[var(--ink)]' %}
+  {% set inner_h = 'h-16 md:h-20' %}
+  {% set nav_cls = 'text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--brand)]' %}
+  {% set nav_orcamento_cls = nav_cls %}
+  {% set wordmark_badge_cls = 'bg-[var(--brand)] text-[var(--brand-ink)]' %}
+  {% set wordmark_text_cls = 'text-[var(--ink)]' %}
+  {% set toggle_cls = 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--brand)] hover:text-[var(--brand)]' %}
+  {% set panel_cls = 'border-t border-[var(--border)] bg-white text-[var(--ink)]' %}
+  {% set panel_link_cls = 'text-[var(--ink)] hover:bg-[var(--surface)] hover:text-[var(--brand)]' %}
+{% endif %}
+<header class="sticky top-0 z-40 {{ header_cls }}" data-site-header data-header-style="{{ h_style }}">
+  <div class="mx-auto flex {{ inner_h }} max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+    {# Zona 1: Marca (Logo com proteção automática de contraste ou Wordmark) #}
     <a
       href="#conteudo-principal"
       class="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand)]"
       aria-label="{{ facts.nome_empresa }} — Início"
     >
       {% if not assets.usar_wordmark and assets.logo_rel_path %}
-        <img
-          src="{{ assets.logo_rel_path }}"
-          alt="{{ facts.nome_empresa }}"
-          class="h-9 w-auto max-w-[180px] object-contain"
-          loading="eager"
-          decoding="async"
-        />
+        {% if logo_prot and logo_prot.precisa_protecao %}
+          <span class="{{ logo_prot.container_class }}" data-logo-protected="true">
+            <img
+              src="{{ assets.logo_rel_path }}"
+              alt="{{ facts.nome_empresa }}"
+              class="h-8 w-auto max-w-[170px] object-contain"
+              loading="eager"
+              decoding="async"
+            />
+          </span>
+        {% else %}
+          <img
+            src="{{ assets.logo_rel_path }}"
+            alt="{{ facts.nome_empresa }}"
+            class="h-9 w-auto max-w-[180px] object-contain"
+            loading="eager"
+            decoding="async"
+          />
+        {% endif %}
       {% else %}
         <span
-          class="flex h-8 w-8 items-center justify-center rounded-[var(--radius)] bg-[var(--brand)] text-[var(--brand-ink)] shrink-0"
+          class="flex h-8 w-8 items-center justify-center rounded-[var(--radius)] {{ wordmark_badge_cls }} shrink-0"
           aria-hidden="true"
         >
           {{ render_icon(niche.icone_wordmark, 'w-4 h-4') }}
         </span>
-        <span class="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--ink)] truncate max-w-[200px] sm:max-w-none">
+        <span class="font-display text-base sm:text-lg font-bold tracking-tight {{ wordmark_text_cls }} truncate max-w-[200px] sm:max-w-none">
           {{ facts.nome_empresa }}
         </span>
       {% endif %}
     </a>
 
     {# Zona 2 (direita no desktop): âncoras alinhadas ao canto direito + botão hambúrguer no mobile #}
-    {% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
     <div class="flex items-center gap-4 shrink-0">
-      <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-2 text-sm font-medium text-[var(--muted)]">
-        <a href="#servicos" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+      <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-2 text-sm font-medium">
+        <a href="#servicos" class="whitespace-nowrap shrink-0 rounded-[var(--radius)] px-3.5 py-1.5 transition-colors {{ nav_cls }}">
           {{ lbl.nav_servicos if lbl else 'Serviços' }}
         </a>
-        <a href="#obras" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+        <a href="#obras" class="whitespace-nowrap shrink-0 rounded-[var(--radius)] px-3.5 py-1.5 transition-colors {{ nav_cls }}">
           {{ lbl.nav_galeria if lbl else 'Obras' }}
         </a>
-        <a href="#orcamento" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+        <a href="#orcamento" class="whitespace-nowrap shrink-0 rounded-[var(--radius)] px-3.5 py-1.5 transition-colors {{ nav_orcamento_cls }}">
           {{ lbl.nav_orcamento if lbl else 'Orçamento' }}
         </a>
-        <a href="#duvidas" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+        <a href="#duvidas" class="whitespace-nowrap shrink-0 rounded-[var(--radius)] px-3.5 py-1.5 transition-colors {{ nav_cls }}">
           {{ lbl.nav_faq if lbl else 'Dúvidas' }}
         </a>
       </nav>
@@ -52,7 +107,7 @@
         aria-expanded="false"
         aria-controls="mobile-nav-panel"
         aria-label="Abrir menu"
-        class="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] md:hidden"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius)] border transition-colors {{ toggle_cls }} md:hidden"
       >
         <svg data-icon-open class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="4" x2="20" y1="6" y2="6" />
@@ -72,19 +127,19 @@
     id="mobile-nav-panel"
     data-menu-panel
     aria-label="Menu mobile"
-    class="hidden border-t border-[var(--border)] bg-white px-4 py-3 shadow-md md:hidden"
+    class="hidden {{ panel_cls }} px-4 py-3 shadow-md md:hidden"
   >
     <div class="flex flex-col gap-1 text-sm font-medium">
-      <a href="#servicos" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+      <a href="#servicos" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 transition-colors {{ panel_link_cls }}">
         {{ lbl.nav_servicos if lbl else 'Serviços' }}
       </a>
-      <a href="#obras" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+      <a href="#obras" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 transition-colors {{ panel_link_cls }}">
         {{ lbl.nav_galeria if lbl else 'Obras' }}
       </a>
-      <a href="#orcamento" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+      <a href="#orcamento" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 transition-colors {{ panel_link_cls }}">
         {{ lbl.nav_orcamento if lbl else 'Orçamento' }}
       </a>
-      <a href="#duvidas" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+      <a href="#duvidas" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 transition-colors {{ panel_link_cls }}">
         {{ lbl.nav_faq if lbl else 'Dúvidas' }}
       </a>
       <a

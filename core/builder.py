@@ -27,6 +27,7 @@ from pydantic import ValidationError
 from core.ai_writer import AIWriterError, WriterOutcome, gerar_copy_site
 from core.color_engine import ResolvedTheme, resolver_tema_cores
 from core.image_processor import ProcessedAssets, processar_midia_cliente
+from core.presets import preset_foi_solicitado, proteger_contraste_logo, resolver_preset
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -65,6 +66,8 @@ class BuildResult:
     hero_template: str
     services_template: str
     ctas_count: int
+    preset_nome: str = "editorial_claro"
+    header_style: str = "claro"
 
 
 def montar_json_ld(facts: ClientFacts, niche: NicheConfig) -> str:
@@ -239,6 +242,7 @@ def construir_site(
     ai_client: Any = None,
     tailwind_bin: Optional[str] = None,
     copy_override: Optional[SiteCopyAI] = None,
+    preset_override: Optional[str] = None,
 ) -> BuildResult:
     """Executa a fabricação completa e grava o site estático pronto em `dist/<slug>/`."""
     if sem_ia and forcar_ia:
@@ -312,8 +316,19 @@ def construir_site(
         cor_secundaria_manual=facts.cor_secundaria,
     )
 
-    hero_template = HERO_TEMPLATES.get(copy.layout.hero_variant, "hero_split.html")
-    services_template = SERVICES_TEMPLATES.get(copy.layout.services_variant, "services_grid.html")
+    preset = resolver_preset(facts, niche_config, preset_override=preset_override)
+    usar_layout_preset = preset_foi_solicitado(facts, preset_override=preset_override)
+    hero_key = preset.hero_variant if usar_layout_preset else copy.layout.hero_variant
+    services_key = preset.services_variant if usar_layout_preset else copy.layout.services_variant
+    hero_template = HERO_TEMPLATES.get(hero_key, "hero_split.html")
+    services_template = SERVICES_TEMPLATES.get(services_key, "services_grid.html")
+    logo_protection = proteger_contraste_logo(
+        preset.header_style,
+        theme,
+        logo_cor=assets.logo_cor_predominante,
+        logo_clara=assets.logo_clara,
+        usar_wordmark=assets.usar_wordmark,
+    )
     json_ld_str = montar_json_ld(facts, niche_config)
 
     env = Environment(
@@ -331,6 +346,8 @@ def construir_site(
         css_href="styles.css",
         hero_template=hero_template,
         services_template=services_template,
+        preset=preset,
+        logo_protection=logo_protection,
     )
 
     ctas_count = len(re.findall(r'data-cta="[^"]+"', html))
@@ -378,4 +395,6 @@ def construir_site(
         hero_template=hero_template,
         services_template=services_template,
         ctas_count=ctas_count,
+        preset_nome=preset.nome,
+        header_style=preset.header_style,
     )

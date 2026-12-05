@@ -19,7 +19,7 @@
 - [x] **MT 0.1** — Correção de bugs silenciosos da V1 + Tailwind escaneando por site
 - [x] **MT 1.1** — Paleta dupla (`--brand`, `--accent`, `--brand-deep`) e extração pré-`rembg`
 - [x] **MT 1.2** — Rótulos, navegação e textos 100% dirigidos pelo `nichos/<nicho>/config.json`
-- [ ] **MT 1.3** — Motor de Presets curados (`header_style`, `section_order` e contraste de logo)
+- [x] **MT 1.3** — Motor de Presets curados (`header_style`, `section_order` e contraste de logo)
 - [ ] **MT 1.4** — Unificação do Workspace (`core/workspace.py`) + metadados (`meta.json`)
 - [ ] **MT 2.1** — Estruturador de dados brutos com Gemini (`core/intake_parser.py`)
 - [ ] **MT 2.2** — Coletor oficial do Google Maps opcional (`core/maps_fetcher.py`)

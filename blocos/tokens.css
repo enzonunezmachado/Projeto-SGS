@@ -138,6 +138,14 @@
   box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.14);
 }
 
+.card-preset-top {
+  border-top: 3px solid var(--brand);
+}
+
+.card-preset-left {
+  border-left: 3px solid var(--accent);
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
