@@ -1,4 +1,5 @@
 {% if assets.galeria_rel_paths %}
+{% set total_fotos = assets.galeria_rel_paths|length %}
 <section id="obras" class="border-b border-[var(--border)] bg-[var(--surface)] py-14 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -11,25 +12,131 @@
         </h2>
       </div>
       <p class="text-xs font-medium text-[var(--muted)] tabular-nums sm:text-sm">
-        {{ assets.galeria_rel_paths|length }} {% if assets.galeria_rel_paths|length == 1 %}foto real{% else %}fotos reais{% endif %} da oficina
+        {{ total_fotos }} {% if total_fotos == 1 %}foto real{% else %}fotos reais{% endif %} da oficina
       </p>
     </div>
 
-    <div class="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {% for foto_path in assets.galeria_rel_paths %}
-        <figure class="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)]">
-          <div class="aspect-[4/3] w-full overflow-hidden">
-            <img
-              src="{{ foto_path }}"
-              alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})"
-              class="h-full w-full object-cover"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </figure>
-      {% endfor %}
+    <div class="relative mt-9" data-gallery-carousel>
+      {% if total_fotos > 1 %}
+        <button
+          type="button"
+          data-gallery-prev
+          aria-label="Foto anterior"
+          class="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)] shadow-md transition duration-200 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:left-3 sm:h-11 sm:w-11"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-gallery-next
+          aria-label="Próxima foto"
+          class="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)] shadow-md transition duration-200 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:right-3 sm:h-11 sm:w-11"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      {% endif %}
+
+      <div
+        data-gallery-track
+        class="{% if total_fotos == 1 %}mx-auto max-w-2xl{% else %}no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2{% endif %}"
+      >
+        {% for foto_path in assets.galeria_rel_paths %}
+          <figure
+            data-gallery-slide
+            class="group overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md {% if total_fotos > 1 %}w-[84%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]{% else %}w-full{% endif %}"
+          >
+            <div class="aspect-[4/3] w-full overflow-hidden">
+              <img
+                src="{{ foto_path }}"
+                alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </figure>
+        {% endfor %}
+      </div>
+
+      {% if total_fotos > 1 %}
+        <div class="mt-5 flex items-center justify-center gap-2" data-gallery-dots aria-label="Indicadores da galeria">
+          {% for _ in assets.galeria_rel_paths %}
+            <button
+              type="button"
+              data-gallery-dot="{{ loop.index0 }}"
+              aria-label="Ir para foto {{ loop.index }}"
+              aria-current="{{ 'true' if loop.first else 'false' }}"
+              class="h-2.5 rounded-full transition-all duration-200 {% if loop.first %}w-7 bg-[var(--brand)]{% else %}w-2.5 bg-[var(--border)] hover:bg-[var(--muted)]{% endif %}"
+            ></button>
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
   </div>
 </section>
+{% if total_fotos > 1 %}
+<script>
+(function () {
+  var root = document.querySelector('[data-gallery-carousel]');
+  if (!root) return;
+  var track = root.querySelector('[data-gallery-track]');
+  var slides = Array.prototype.slice.call(root.querySelectorAll('[data-gallery-slide]'));
+  var dots = Array.prototype.slice.call(root.querySelectorAll('[data-gallery-dot]'));
+  var prevBtn = root.querySelector('[data-gallery-prev]');
+  var nextBtn = root.querySelector('[data-gallery-next]');
+  if (!track || slides.length < 2) return;
+
+  var current = 0;
+  var rafId = null;
+
+  function setDot(idx) {
+    current = idx;
+    dots.forEach(function (dot, i) {
+      var active = i === idx;
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
+      dot.classList.toggle('w-7', active);
+      dot.classList.toggle('bg-[var(--brand)]', active);
+      dot.classList.toggle('w-2.5', !active);
+      dot.classList.toggle('bg-[var(--border)]', !active);
+    });
+  }
+
+  function goTo(idx) {
+    var target = (idx + slides.length) % slides.length;
+    var slide = slides[target];
+    track.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+    setDot(target);
+  }
+
+  function syncFromScroll() {
+    rafId = null;
+    var left = track.scrollLeft;
+    var closest = 0;
+    var minDist = Infinity;
+    slides.forEach(function (slide, i) {
+      var dist = Math.abs(slide.offsetLeft - left);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = i;
+      }
+    });
+    if (closest !== current) setDot(closest);
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () { goTo(i); });
+  });
+  track.addEventListener('scroll', function () {
+    if (!rafId) rafId = window.requestAnimationFrame(syncFromScroll);
+  }, { passive: true });
+})();
+</script>
+{% endif %}
 {% endif %}

@@ -1,5 +1,15 @@
 {% from "icons.html" import render_icon %}
 {% if facts.avaliacoes_reais %}
+{% set total_reviews = facts.avaliacoes_reais|length %}
+{% if total_reviews == 1 %}
+  {% set review_grid_cols = 'grid-cols-1 max-w-xl' %}
+{% elif total_reviews in (2, 4) %}
+  {% set review_grid_cols = 'grid-cols-1 md:grid-cols-2' %}
+{% elif total_reviews == 5 %}
+  {% set review_grid_cols = 'grid-cols-1 md:grid-cols-2 lg:grid-cols-6' %}
+{% else %}
+  {% set review_grid_cols = 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' %}
+{% endif %}
 <section aria-label="Avaliações de clientes" class="border-b border-[var(--border)] bg-[var(--surface)] py-14 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -24,9 +34,15 @@
       {% endif %}
     </div>
 
-    <div class="mt-9 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-9 grid gap-6 {{ review_grid_cols }}">
       {% for rev in facts.avaliacoes_reais %}
-        <article class="card-surface flex flex-col justify-between p-6">
+        {% set span_cls = '' %}
+        {% if total_reviews == 5 %}
+          {% set span_cls = ('lg:col-span-2' if loop.index <= 3 else 'lg:col-span-3') ~ (' md:col-span-2' if loop.last else '') %}
+        {% elif total_reviews == 3 and loop.last %}
+          {% set span_cls = 'md:col-span-2 lg:col-span-1' %}
+        {% endif %}
+        <article class="card-surface flex flex-col justify-between p-6 hover:-translate-y-0.5 hover:border-[var(--brand)]/40 {{ span_cls }}">
           <div>
             <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--brand)] tabular-nums">
               <span aria-label="Nota {{ rev.nota }} de 5 estrelas">
