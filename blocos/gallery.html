@@ -1,5 +1,40 @@
 {% if assets.galeria_rel_paths %}
 {% set total_fotos = assets.galeria_rel_paths|length %}
+<style>
+  .sgs-gal-viewport { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; }
+  .sgs-gal-track { display: flex; align-items: center; will-change: transform; }
+  .sgs-gal-track.is-anim { transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .sgs-gal-slide {
+    flex: 0 0 78%;
+    padding: 0 6px;
+    opacity: 0.45;
+    transform: scale(0.92);
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease;
+    cursor: grab;
+  }
+  .sgs-gal-slide:active { cursor: grabbing; }
+  .sgs-gal-slide.is-active { opacity: 1; transform: scale(1); }
+  @media (min-width: 640px) { .sgs-gal-slide { flex: 0 0 58%; padding: 0 8px; } }
+  @media (min-width: 1024px) { .sgs-gal-slide { flex: 0 0 46%; padding: 0 10px; } }
+  .sgs-lb {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(15, 23, 42, 0.92); padding: 16px;
+  }
+  .sgs-lb.is-open { display: flex; }
+  .sgs-lb img { max-width: 92vw; max-height: 84vh; border-radius: var(--radius); object-fit: contain; }
+  .sgs-lb-btn {
+    position: absolute; display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 9999px; border: 0;
+    background: rgba(255, 255, 255, 0.16); color: #fff; cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  .sgs-lb-btn:hover { background: rgba(255, 255, 255, 0.28); }
+  .sgs-lb-close { top: 16px; right: 16px; font-size: 26px; line-height: 1; }
+  .sgs-lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+  .sgs-lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+</style>
+
 <section id="obras" class="border-b border-[var(--border)] bg-[var(--surface)] py-14 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -16,13 +51,13 @@
       </p>
     </div>
 
-    <div class="relative mt-9" data-gallery-carousel>
+    <div class="relative mt-9" data-gallery-carousel data-total="{{ total_fotos }}">
       {% if total_fotos > 1 %}
         <button
           type="button"
           data-gallery-prev
           aria-label="Foto anterior"
-          class="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)] shadow-md transition duration-200 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:left-3 sm:h-11 sm:w-11"
+          class="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)] shadow-md transition duration-200 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--brand-ink)] sm:left-3 sm:h-11 sm:w-11"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
@@ -33,7 +68,7 @@
           type="button"
           data-gallery-next
           aria-label="Próxima foto"
-          class="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)] shadow-md transition duration-200 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:right-3 sm:h-11 sm:w-11"
+          class="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)] shadow-md transition duration-200 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-[var(--brand-ink)] sm:right-3 sm:h-11 sm:w-11"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
@@ -41,29 +76,50 @@
         </button>
       {% endif %}
 
-      <div
-        data-gallery-track
-        class="{% if total_fotos == 1 %}mx-auto max-w-2xl{% else %}no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2{% endif %}"
-      >
-        {% for foto_path in assets.galeria_rel_paths %}
+      {% if total_fotos == 1 %}
+        <div class="mx-auto max-w-2xl">
           <figure
-            data-gallery-slide
-            class="group overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md {% if total_fotos > 1 %}w-[84%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]{% else %}w-full{% endif %}"
+            data-gallery-open="0"
+            class="group cursor-pointer overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-sm"
           >
             <div class="aspect-[4/3] w-full overflow-hidden">
               <img
-                src="{{ foto_path }}"
-                alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})"
+                src="{{ assets.galeria_rel_paths[0] }}"
+                alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} (1)"
                 class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 loading="lazy"
                 decoding="async"
+                draggable="false"
               />
             </div>
           </figure>
-        {% endfor %}
-      </div>
+        </div>
+      {% else %}
+        <div class="sgs-gal-viewport" data-gallery-viewport>
+          <div class="sgs-gal-track" data-gallery-track>
+            {% for foto_path in assets.galeria_rel_paths %}
+              <figure
+                data-gallery-slide
+                data-index="{{ loop.index0 }}"
+                class="sgs-gal-slide {% if loop.first %}is-active{% endif %}"
+              >
+                <div class="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-sm">
+                  <div class="aspect-[4/3] w-full overflow-hidden">
+                    <img
+                      src="{{ foto_path }}"
+                      alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})"
+                      class="h-full w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                    />
+                  </div>
+                </div>
+              </figure>
+            {% endfor %}
+          </div>
+        </div>
 
-      {% if total_fotos > 1 %}
         <div class="mt-5 flex items-center justify-center gap-2" data-gallery-dots aria-label="Indicadores da galeria">
           {% for _ in assets.galeria_rel_paths %}
             <button
@@ -79,25 +135,106 @@
     </div>
   </div>
 </section>
-{% if total_fotos > 1 %}
+
+<div class="sgs-lb" data-gallery-lightbox role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button type="button" data-lb-close aria-label="Fechar" class="sgs-lb-btn sgs-lb-close">&times;</button>
+  {% if total_fotos > 1 %}
+    <button type="button" data-lb-prev aria-label="Foto anterior" class="sgs-lb-btn sgs-lb-prev">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    </button>
+    <button type="button" data-lb-next aria-label="Próxima foto" class="sgs-lb-btn sgs-lb-next">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  {% endif %}
+  <img data-lb-img src="" alt="" />
+</div>
+
 <script>
 (function () {
   var root = document.querySelector('[data-gallery-carousel]');
-  if (!root) return;
+  var lb = document.querySelector('[data-gallery-lightbox]');
+  if (!root || !lb) return;
+
+  var lbImg = lb.querySelector('[data-lb-img]');
+  var lbClose = lb.querySelector('[data-lb-close]');
+  var lbPrev = lb.querySelector('[data-lb-prev]');
+  var lbNext = lb.querySelector('[data-lb-next]');
+  var fotos = [
+    {% for foto_path in assets.galeria_rel_paths %}
+      { src: "{{ foto_path }}", alt: "Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})" }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+  var lbIdx = 0;
+
+  function openLb(idx) {
+    lbIdx = ((idx % fotos.length) + fotos.length) % fotos.length;
+    lbImg.src = fotos[lbIdx].src;
+    lbImg.alt = fotos[lbIdx].alt;
+    lb.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLb() {
+    lb.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  if (lbClose) lbClose.addEventListener('click', closeLb);
+  if (lbPrev) lbPrev.addEventListener('click', function () { openLb(lbIdx - 1); });
+  if (lbNext) lbNext.addEventListener('click', function () { openLb(lbIdx + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowLeft' && fotos.length > 1) openLb(lbIdx - 1);
+    else if (e.key === 'ArrowRight' && fotos.length > 1) openLb(lbIdx + 1);
+  });
+
+  var single = root.querySelector('[data-gallery-open]');
+  if (single) {
+    single.addEventListener('click', function () { openLb(0); });
+    return;
+  }
+
+  var viewport = root.querySelector('[data-gallery-viewport]');
   var track = root.querySelector('[data-gallery-track]');
-  var slides = Array.prototype.slice.call(root.querySelectorAll('[data-gallery-slide]'));
   var dots = Array.prototype.slice.call(root.querySelectorAll('[data-gallery-dot]'));
   var prevBtn = root.querySelector('[data-gallery-prev]');
   var nextBtn = root.querySelector('[data-gallery-next]');
-  if (!track || slides.length < 2) return;
+  var origSlides = Array.prototype.slice.call(track.querySelectorAll('[data-gallery-slide]'));
+  var n = origSlides.length;
+  if (!viewport || !track || n < 2) return;
 
-  var current = 0;
-  var rafId = null;
+  var clones = 2;
+  for (var i = 0; i < clones; i++) {
+    var headClone = origSlides[i % n].cloneNode(true);
+    headClone.setAttribute('aria-hidden', 'true');
+    track.appendChild(headClone);
+    var tailClone = origSlides[(n - 1 - (i % n) + n) % n].cloneNode(true);
+    tailClone.setAttribute('aria-hidden', 'true');
+    track.insertBefore(tailClone, track.firstChild);
+  }
 
-  function setDot(idx) {
-    current = idx;
+  var allSlides = Array.prototype.slice.call(track.querySelectorAll('[data-gallery-slide]'));
+  var pos = clones;
+  var dragging = false;
+  var startX = 0;
+  var deltaX = 0;
+
+  function centerOffset(index) {
+    var slide = allSlides[index];
+    return (viewport.clientWidth - slide.offsetWidth) / 2 - slide.offsetLeft;
+  }
+
+  function updateUI(realIdx) {
+    allSlides.forEach(function (s, idx) {
+      s.classList.toggle('is-active', idx === pos);
+    });
     dots.forEach(function (dot, i) {
-      var active = i === idx;
+      var active = i === realIdx;
       dot.setAttribute('aria-current', active ? 'true' : 'false');
       dot.classList.toggle('w-7', active);
       dot.classList.toggle('bg-[var(--brand)]', active);
@@ -106,37 +243,64 @@
     });
   }
 
-  function goTo(idx) {
-    var target = (idx + slides.length) % slides.length;
-    var slide = slides[target];
-    track.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
-    setDot(target);
+  function render(animate) {
+    track.classList.toggle('is-anim', animate);
+    track.style.transform = 'translate3d(' + centerOffset(pos) + 'px,0,0)';
+    var realIdx = ((pos - clones) % n + n) % n;
+    updateUI(realIdx);
   }
 
-  function syncFromScroll() {
-    rafId = null;
-    var left = track.scrollLeft;
-    var closest = 0;
-    var minDist = Infinity;
-    slides.forEach(function (slide, i) {
-      var dist = Math.abs(slide.offsetLeft - left);
-      if (dist < minDist) {
-        minDist = dist;
-        closest = i;
-      }
-    });
-    if (closest !== current) setDot(closest);
-  }
-
-  if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
-  if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
-  dots.forEach(function (dot, i) {
-    dot.addEventListener('click', function () { goTo(i); });
+  track.addEventListener('transitionend', function () {
+    if (pos < clones) {
+      pos += n;
+      render(false);
+    } else if (pos >= clones + n) {
+      pos -= n;
+      render(false);
+    }
   });
-  track.addEventListener('scroll', function () {
-    if (!rafId) rafId = window.requestAnimationFrame(syncFromScroll);
-  }, { passive: true });
+
+  if (prevBtn) prevBtn.addEventListener('click', function () { pos -= 1; render(true); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { pos += 1; render(true); });
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () { pos = clones + i; render(true); });
+  });
+
+  viewport.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    startX = e.clientX;
+    deltaX = 0;
+    track.classList.remove('is-anim');
+    viewport.setPointerCapture(e.pointerId);
+  });
+
+  viewport.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    deltaX = e.clientX - startX;
+    track.style.transform = 'translate3d(' + (centerOffset(pos) + deltaX) + 'px,0,0)';
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    if (Math.abs(deltaX) > 45) {
+      pos += deltaX < 0 ? 1 : -1;
+      render(true);
+    } else {
+      render(true);
+      if (Math.abs(deltaX) <= 6) {
+        var slideEl = e.target.closest('[data-gallery-slide]');
+        if (slideEl) openLb(parseInt(slideEl.getAttribute('data-index'), 10) || 0);
+      }
+    }
+    deltaX = 0;
+  }
+
+  viewport.addEventListener('pointerup', endDrag);
+  viewport.addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', function () { render(false); });
+  render(false);
 })();
 </script>
-{% endif %}
 {% endif %}
