@@ -39,8 +39,9 @@
   {% include "faq.html" %}
   {% include "location_footer.html" %}
 
+  {% set wa_float_msg = copy.cta_whatsapp_texto if (copy.cta_whatsapp_texto is defined and copy.cta_whatsapp_texto) else ("Olá, " ~ facts.nome_empresa ~ "! Vim pelo site e gostaria de solicitar um orçamento.") %}
   <a
-    href="https://wa.me/{{ facts.whatsapp_e164 }}?text={{ copy.cta_whatsapp_texto | urlencode }}"
+    href="https://wa.me/{{ facts.whatsapp_e164 }}?text={{ wa_float_msg | urlencode }}"
     target="_blank"
     rel="noopener noreferrer"
     data-cta="floating"

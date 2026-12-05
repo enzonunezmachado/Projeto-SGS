@@ -39,13 +39,14 @@ def montar_json_ld(facts: ClientFacts, niche: NicheConfig) -> str:
             "addressRegion": facts.uf,
             "addressCountry": "BR",
         },
-        "geo": {
+        "openingHours": facts.horario_funcionamento,
+    }
+    if facts.latitude is not None and facts.longitude is not None:
+        payload["geo"] = {
             "@type": "GeoCoordinates",
             "latitude": facts.latitude,
             "longitude": facts.longitude,
-        },
-        "openingHours": facts.horario_funcionamento,
-    }
+        }
     if facts.nota_google is not None and facts.total_avaliacoes:
         payload["aggregateRating"] = {
             "@type": "AggregateRating",

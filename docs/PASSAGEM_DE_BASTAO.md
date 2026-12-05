@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **Microfase 12 — Teste de Estresse (3 Perfis Reais)** (`scripts/teste_estresse.py`, `tests/test_estresse_m12.py`) + ajuste do teto de CSS em `tests/test_builder.py` para 30 KB (`30_720`).
-- **Microfase atual (próxima a executar):** Validação final dos 3 perfis + **Deploy no Cloudflare Pages** (e, opcionalmente, **Microfase 13 — Importador de CSV do Google Maps**).
-- **Último teste rodado:** Microfase 11 validada na VM (`gerar.py --cliente exemplo-serralheria` OK com 25.4 KB de CSS e 3 CTAs); suíte de estresse da Microfase 12 pronta para execução na VM.
+- **Última etapa concluída:** **V2 — MT 0.1 (Saneamento da V1 + Tailwind por site)** (`docs/PLANO_V2.md`, `blocos/site_completo.html`, `core/builder.py`, `painel.py`, `tests/test_builder.py`).
+- **Microfase atual (próxima a executar):** **V2 — MT 1.1 (Paleta dupla `--brand`/`--accent`/`--brand-deep` e extração pré-`rembg`)** conforme `docs/PLANO_V2.md`.
+- **Último teste rodado:** V1 concluída (52/52 testes OK + Serralheria GL em produção). MT 0.1 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (Pós-Microfase 12)
+## 4. Próxima Ação Exata (V2 — MT 1.1)
 
-1. Operador valida na VM os 3 perfis (`python -m unittest tests/test_builder.py tests/test_estresse_m12.py` e `python -m scripts.teste_estresse`) e publica `dist/exemplo-serralheria/` ou `dist/estresse-completo/` no Cloudflare Pages (Upload assets) para medir PageSpeed Mobile >= 90 e testar o link do Qualificador no celular.
-2. Caso o operador deseje escalar a captação em lote, executar a **Microfase 13 (Opcional)**: implementar `core/import_csv.py` + `tests/test_import_csv.py` para converter planilhas CSV do Google Maps em pastas `entrada/<slug>/dados.json` válidas (filtrando telefones fixos e empresas que já possuem site).
+Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes e todos os arquivos abaixo de 500 linhas:
+1. **MT 1.1:** Adicionar `cor_primaria`/`cor_secundaria` opcionais em `ClientFacts` (`core/schemas.py`), extrair par primária+secundária da logo original **antes** do `rembg` em `core/color_engine.py`, gerar `--brand`, `--brand-deep` e `--accent` com WCAG AA (`>= 4.5:1`), substituir `bg-[#0B1120]` chumbado em `blocos/location_footer.html` e `blocos/hero_dark.html` por `var(--brand-deep)` e cobrir tudo em `tests/test_v2_colors.py`.

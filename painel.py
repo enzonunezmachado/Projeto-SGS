@@ -31,9 +31,9 @@ MODELO_DADOS = {
     "latitude": None,
     "longitude": None,
     "horario_funcionamento": "Seg a Sex: 8h às 18h | Sáb: 8h às 12h",
-    "nota_google": 5.0,
-    "total_avaliacoes": 10,
-    "anos_experiencia": 10,
+    "nota_google": None,
+    "total_avaliacoes": None,
+    "anos_experiencia": None,
     "servicos_brutos": [
         "Portão basculante automático",
         "Portão deslizante sob medida",

@@ -12,6 +12,7 @@ Orquestra o pipeline completo sem misturar Fatos vs. Copy:
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -80,13 +81,14 @@ def montar_json_ld(facts: ClientFacts, niche: NicheConfig) -> str:
             "addressRegion": facts.uf,
             "addressCountry": "BR",
         },
-        "geo": {
+        "openingHours": facts.horario_funcionamento,
+    }
+    if facts.latitude is not None and facts.longitude is not None:
+        payload["geo"] = {
             "@type": "GeoCoordinates",
             "latitude": facts.latitude,
             "longitude": facts.longitude,
-        },
-        "openingHours": facts.horario_funcionamento,
-    }
+        }
     if facts.nota_google is not None and facts.total_avaliacoes:
         payload["aggregateRating"] = {
             "@type": "AggregateRating",
@@ -113,25 +115,56 @@ def localizar_tailwind_cli(base_dir: Path = BASE_DIR) -> str:
     )
 
 
+def _montar_tokens_por_site(tokens_css_path: Path, content_html_path: Path, entry_dir: Path) -> str:
+    """Reescreve tokens.css com `source(none)` e `@source` apontando só para o HTML do cliente."""
+    rel_html = os.path.relpath(content_html_path.resolve(), entry_dir.resolve()).replace("\\", "/")
+    if not rel_html.startswith("."):
+        rel_html = f"./{rel_html}"
+
+    conteudo = tokens_css_path.read_text(encoding="utf-8")
+    conteudo = re.sub(r"^\s*@source\s+[^;]+;\s*\r?\n?", "", conteudo, flags=re.MULTILINE)
+    import_re = re.compile(r'@import\s+["\']tailwindcss["\'](?:\s+source\([^)]*\))?\s*;')
+    substituicao = f'@import "tailwindcss" source(none);\n@source "{rel_html}";'
+    if import_re.search(conteudo):
+        return import_re.sub(substituicao, conteudo, count=1)
+    return f"{substituicao}\n{conteudo}"
+
+
 def compilar_tailwind(
     tokens_css_path: Path,
     output_css: Path,
     *,
     base_dir: Path = BASE_DIR,
     tailwind_bin: Optional[str] = None,
+    content_html_path: Optional[Path] = None,
 ) -> int:
-    """Compila `tokens.css` com `--minify` e retorna o tamanho em bytes do CSS."""
+    """Compila `tokens.css` com `--minify` (por site se `content_html_path` for informado)."""
     if not tokens_css_path.is_file():
         raise BuilderError(f"Arquivo de tokens CSS não encontrado: {tokens_css_path}")
 
     cli = tailwind_bin or localizar_tailwind_cli(base_dir)
     output_css.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [cli, "-i", str(tokens_css_path), "-o", str(output_css), "--minify"]
-    proc = subprocess.run(cmd, cwd=base_dir, capture_output=True, text=True)
-    if proc.returncode != 0 or not output_css.is_file():
-        detalhe = (proc.stderr or proc.stdout or "falha desconhecida").strip()
-        raise BuilderError(f"Erro ao compilar CSS via Tailwind CLI: {detalhe}")
-    return output_css.stat().st_size
+
+    temp_entry: Optional[Path] = None
+    input_css = tokens_css_path
+    if content_html_path is not None and content_html_path.is_file():
+        temp_entry = output_css.parent / "_tw_entry.css"
+        temp_entry.write_text(
+            _montar_tokens_por_site(tokens_css_path, content_html_path, output_css.parent),
+            encoding="utf-8",
+        )
+        input_css = temp_entry
+
+    try:
+        cmd = [cli, "-i", str(input_css), "-o", str(output_css), "--minify"]
+        proc = subprocess.run(cmd, cwd=base_dir, capture_output=True, text=True)
+        if proc.returncode != 0 or not output_css.is_file():
+            detalhe = (proc.stderr or proc.stdout or "falha desconhecida").strip()
+            raise BuilderError(f"Erro ao compilar CSS via Tailwind CLI: {detalhe}")
+        return output_css.stat().st_size
+    finally:
+        if temp_entry is not None:
+            temp_entry.unlink(missing_ok=True)
 
 
 def carregar_dados_cliente(slug: str, entrada_dir: Path) -> tuple[ClientFacts, Path]:
@@ -317,6 +350,7 @@ def construir_site(
         css_path,
         base_dir=base_dir,
         tailwind_bin=tailwind_bin,
+        content_html_path=index_path,
     )
 
     return BuildResult(

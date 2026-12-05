@@ -13,7 +13,8 @@ from types import SimpleNamespace
 from PIL import Image, ImageDraw
 
 import gerar
-from core.builder import BuilderError, construir_site
+from core.builder import BuilderError, construir_site, montar_json_ld
+from core.schemas import ClientFacts, NicheConfig
 from scripts.demo_data import criar_copy_demo
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -107,6 +108,7 @@ class TestBuilderEndToEnd(unittest.TestCase):
             self.assertTrue((res1.dist_dir / "assets" / "obra_01.webp").is_file())
 
             html = res1.index_path.read_text(encoding="utf-8")
+            css_text = res1.css_path.read_text(encoding="utf-8")
             self.assertNotIn("cdn.tailwindcss.com", html)
             self.assertIn("https://maps.google.com/maps?q=", html)
             self.assertIn("HomeAndConstructionBusiness", html)
@@ -114,6 +116,12 @@ class TestBuilderEndToEnd(unittest.TestCase):
                 re.findall(r'data-cta="[^"]+"', html),
                 ['data-cta="hero"', 'data-cta="qualifier"', 'data-cta="footer"', 'data-cta="floating"'],
             )
+            # MT 0.1: WhatsApp flutuante nunca pode ter ?text= vazio e _tw_entry.css deve ser removido
+            self.assertRegex(html, r'href="https://wa\.me/5519998765432\?text=[^"]+?"[^>]*data-cta="floating"')
+            self.assertFalse((res1.dist_dir / "_tw_entry.css").exists())
+            # MT 0.1: classes alternadas por JS no menu mobile, galeria e qualificador continuam no CSS
+            for classe_js in (".hidden", ".ring-1", ".underline", ".w-7"):
+                self.assertIn(classe_js, css_text, f"Classe JS '{classe_js}' ausente no styles.css minificado.")
 
             # 2a geração com --sem-ia e forcar_wordmark=True deve limpar logo.webp antigo e usar cache
             dados["forcar_wordmark"] = True
@@ -160,6 +168,29 @@ class TestBuilderEndToEnd(unittest.TestCase):
     def test_cli_gerar_retorna_codigo_1_para_cliente_inexistente(self) -> None:
         codigo = gerar.main(["--cliente", "cliente-inexistente-xyz", "--sem-ia"])
         self.assertEqual(codigo, 1)
+
+    def test_mt01_json_ld_omite_geo_nulo_e_painel_sem_defaults_fake(self) -> None:
+        dados = json.loads(
+            (BASE_DIR / "entrada" / "exemplo-serralheria" / "dados.json").read_text(encoding="utf-8")
+        )
+        niche = NicheConfig.model_validate(
+            json.loads((BASE_DIR / "nichos" / "serralheria" / "config.json").read_text(encoding="utf-8"))
+        )
+
+        facts_com_geo = ClientFacts.model_validate(dados)
+        ld_com_geo = json.loads(montar_json_ld(facts_com_geo, niche))
+        self.assertIn("geo", ld_com_geo)
+
+        dados_sem_geo = dict(dados, latitude=None, longitude=None)
+        facts_sem_geo = ClientFacts.model_validate(dados_sem_geo)
+        ld_sem_geo = json.loads(montar_json_ld(facts_sem_geo, niche))
+        self.assertNotIn("geo", ld_sem_geo)
+
+        import painel
+
+        self.assertIsNone(painel.MODELO_DADOS["nota_google"])
+        self.assertIsNone(painel.MODELO_DADOS["total_avaliacoes"])
+        self.assertIsNone(painel.MODELO_DADOS["anos_experiencia"])
 
 
 if __name__ == "__main__":
