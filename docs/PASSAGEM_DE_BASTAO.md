@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 2.1 (Extrator de Intake via Gemini: `core/intake_parser.py`)** (`core/intake_parser.py`, `tests/test_v2_intake_parser.py`).
-- **Microfase atual (próxima a executar):** **V2 — MT 2.2 (Coletor oficial do Google Maps opcional: `core/maps_fetcher.py`)** conforme `docs/PLANO_V2.md`.
-- **Último teste rodado:** MT 1.4 validada na VM (73/73 testes OK). MT 2.1 pronta para validação na VM (`unittest` e `git push`).
+- **Última etapa concluída:** **V2 — MT 3.1 (Base do Dashboard Web Local em FastAPI: `painel_web/`)** (`painel_web/app.py`, `painel_web/routes_clientes.py`, templates, CSS e `tests/test_v2_painel_web.py`). *(Nota: MT 2.2 `core/maps_fetcher.py` adiada deliberadamente como extensão opcional futura.)*
+- **Microfase atual (próxima a executar):** **V2 — MT 3.2 (Drag-and-drop de mídia com miniaturas em `painel_web/`)** conforme `docs/PLANO_V2.md`.
+- **Último teste rodado:** MT 2.1 validada na VM (79/79 testes OK). MT 3.1 pronta para validação na VM (`pip install -r requirements.txt` e `python -m unittest discover -s tests`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (V2 — MT 2.2)
+## 4. Próxima Ação Exata (V2 — MT 3.2)
 
 Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes, `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
-1. **MT 2.2:** Criar `core/maps_fetcher.py` para coleta oficial opcional via Google Places API (New) com `urllib.request`, `X-Goog-FieldMask` mínimo, filtro de avaliações `>= 4★`, cache em `cache/maps_<slug>.json`, chave opcional `GOOGLE_MAPS_API_KEY` no `.env.example` e cobertura com mocks em `tests/test_v2_maps_fetcher.py`.
+1. **MT 3.2:** Adicionar upload e gerenciamento visual de imagens (Logo, Hero e até 12 fotos de Galeria com miniaturas, reordenação/substituição e exclusão segura em `inputs/<slug>/`) no painel web (`painel_web/routes_midia.py` e `painel_web/templates/cliente.html`), cobrindo com testes em `tests/test_v2_painel_web.py`.

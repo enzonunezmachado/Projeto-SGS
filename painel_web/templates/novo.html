@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}Novo cliente — Painel SGS{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Novo cliente</h1>
+    <p class="page-sub">Estruture dados brutos com o Gemini ou preencha o cadastro manual sem tocar em JSON.</p>
+  </div>
+  <a class="btn" href="/">Voltar para clientes</a>
+</div>
+
+<div style="margin-bottom: 16px;">
+  <div class="filter-tabs" role="tablist" aria-label="Modo de cadastro">
+    <button type="button" class="filter-tab ativo" data-aba="intake">1. Colar texto (Gemini)</button>
+    <button type="button" class="filter-tab" data-aba="manual">2. Cadastro manual</button>
+  </div>
+</div>
+
+<section id="painel-intake" class="panel">
+  <h2 class="panel-title">Extração automática a partir de texto bruto</h2>
+  <p class="panel-sub">Cole a ficha do Google Maps ou mensagens do WhatsApp. Campos ausentes ficam vazios para revisão.</p>
+
+  <div id="intake-feedback" class="alert" style="display: none;"></div>
+  <div id="intake-resultado" style="display: none; margin-bottom: 16px;"></div>
+
+  <form id="form-intake">
+    <div class="grid-2">
+      <div class="field">
+        <label for="intake-nicho">Nicho do comércio</label>
+        <select id="intake-nicho" name="nicho">
+          {% for n in nichos %}
+          <option value="{{ n.slug }}">{{ n.nome_exibicao }} ({{ n.slug }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="intake-slug">Identificador / slug (opcional)</label>
+        <input id="intake-slug" name="slug" type="text" placeholder="Gerado automaticamente pelo nome se ficar vazio">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="intake-texto">Texto bruto do cliente</label>
+      <textarea id="intake-texto" name="texto_bruto" rows="8" placeholder="Ex.: Serralheria Exemplo&#10;Av. Paulista, 1000 - Bela Vista, São Paulo - SP&#10;WhatsApp: (11) 99999-8888&#10;Seg a Sex 8h às 18h&#10;Serviços: portão basculante, cobertura metálica..."></textarea>
+    </div>
+
+    <div class="actions-bar">
+      <span class="field-hint">Salva diretamente como rascunho em inputs/&lt;slug&gt;/.</span>
+      <button id="btn-intake" type="submit" class="btn btn-primary">Extrair e criar rascunho</button>
+    </div>
+  </form>
+</section>
+
+<section id="painel-manual" class="panel" style="display: none;">
+  <h2 class="panel-title">Cadastro manual direto</h2>
+  <p class="panel-sub">Preencha os dados reais do cliente para criar o rascunho inicial.</p>
+
+  <div id="manual-feedback" class="alert" style="display: none;"></div>
+
+  <form id="form-manual">
+    <div class="grid-3">
+      <div class="field">
+        <label for="man-nome">Nome da empresa *</label>
+        <input id="man-nome" name="nome_empresa" type="text" required>
+        <span class="field-error" data-erro="nome_empresa"></span>
+      </div>
+      <div class="field">
+        <label for="man-slug">Slug (pasta do cliente) *</label>
+        <input id="man-slug" name="slug" type="text" placeholder="ex.: serralheria-silva" required>
+        <span class="field-error" data-erro="slug"></span>
+      </div>
+      <div class="field">
+        <label for="man-nicho">Nicho *</label>
+        <select id="man-nicho" name="nicho">
+          {% for n in nichos %}
+          <option value="{{ n.slug }}">{{ n.nome_exibicao }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="man-wpp">WhatsApp (com DDD) *</label>
+        <input id="man-wpp" name="whatsapp_e164" type="text" placeholder="(11) 99999-9999" required>
+        <span class="field-error" data-erro="whatsapp_e164"></span>
+      </div>
+      <div class="field">
+        <label for="man-tel">Telefone para exibição</label>
+        <input id="man-tel" name="telefone_exibicao" type="text" placeholder="(11) 99999-9999">
+        <span class="field-error" data-erro="telefone_exibicao"></span>
+      </div>
+      <div class="field">
+        <label for="man-horario">Horário de funcionamento *</label>
+        <input id="man-horario" name="horario_funcionamento" type="text" placeholder="Seg a Sex: 8h às 18h" required>
+        <span class="field-error" data-erro="horario_funcionamento"></span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="man-cidade">Cidade *</label>
+        <input id="man-cidade" name="cidade" type="text" required>
+        <span class="field-error" data-erro="cidade"></span>
+      </div>
+      <div class="field">
+        <label for="man-uf">UF *</label>
+        <input id="man-uf" name="uf" type="text" maxlength="2" placeholder="SP" required>
+        <span class="field-error" data-erro="uf"></span>
+      </div>
+      <div class="field">
+        <label for="man-bairro">Bairro *</label>
+        <input id="man-bairro" name="bairro" type="text" required>
+        <span class="field-error" data-erro="bairro"></span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="man-endereco">Endereço completo *</label>
+      <input id="man-endereco" name="endereco_completo" type="text" required>
+      <span class="field-error" data-erro="endereco_completo"></span>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="man-servicos">Serviços (um por linha) *</label>
+        <textarea id="man-servicos" name="servicos_brutos" rows="4" required></textarea>
+        <span class="field-error" data-erro="servicos_brutos"></span>
+      </div>
+      <div class="field">
+        <label for="man-obs">Observações do proprietário</label>
+        <textarea id="man-obs" name="observacoes_dono" rows="4"></textarea>
+        <span class="field-error" data-erro="observacoes_dono"></span>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <span class="field-hint">Todos os campos marcados com * são validados pelo contrato ClientFacts.</span>
+      <button id="btn-manual" type="submit" class="btn btn-primary">Criar rascunho manual</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const abas = Array.from(document.querySelectorAll("[data-aba]"));
+  const pIntake = document.getElementById("painel-intake");
+  const pManual = document.getElementById("painel-manual");
+
+  for (const btn of abas) {
+    btn.addEventListener("click", function () {
+      const qual = btn.dataset.aba;
+      for (const b of abas) b.classList.toggle("ativo", b === btn);
+      pIntake.style.display = qual === "intake" ? "" : "none";
+      pManual.style.display = qual === "manual" ? "" : "none";
+    });
+  }
+
+  const formIntake = document.getElementById("form-intake");
+  const btnIntake = document.getElementById("btn-intake");
+  const fbIntake = document.getElementById("intake-feedback");
+  const resIntake = document.getElementById("intake-resultado");
+
+  formIntake.addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    fbIntake.style.display = "none";
+    resIntake.style.display = "none";
+    btnIntake.disabled = true;
+    btnIntake.textContent = "Extraindo dados...";
+
+    try {
+      const resp = await fetch("/api/clientes/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nicho: document.getElementById("intake-nicho").value,
+          slug: document.getElementById("intake-slug").value.trim() || null,
+          texto_bruto: document.getElementById("intake-texto").value,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        fbIntake.className = "alert alert-err";
+        fbIntake.textContent = data.erro || "Não foi possível extrair os dados.";
+        fbIntake.style.display = "";
+        return;
+      }
+
+      fbIntake.className = "alert alert-ok";
+      fbIntake.textContent = "Rascunho '" + data.slug + "' criado com sucesso.";
+      fbIntake.style.display = "";
+
+      resIntake.textContent = "";
+      if (data.campos_faltantes && data.campos_faltantes.length) {
+        const p = document.createElement("p");
+        p.textContent = "Campos ausentes para revisar: " + data.campos_faltantes.join(", ");
+        resIntake.appendChild(p);
+      }
+      if (data.observacoes && data.observacoes.length) {
+        const pObs = document.createElement("p");
+        pObs.textContent = "Alertas: " + data.observacoes.join(" | ");
+        resIntake.appendChild(pObs);
+      }
+      const link = document.createElement("a");
+      link.className = "btn btn-primary btn-sm";
+      link.href = data.redirect_url;
+      link.textContent = "Abrir editor do cliente";
+      resIntake.appendChild(link);
+      resIntake.style.display = "";
+    } catch (err) {
+      fbIntake.className = "alert alert-err";
+      fbIntake.textContent = "Erro de comunicação com o servidor local.";
+      fbIntake.style.display = "";
+    } finally {
+      btnIntake.disabled = false;
+      btnIntake.textContent = "Extrair e criar rascunho";
+    }
+  });
+
+  const nomeInput = document.getElementById("man-nome");
+  const slugInput = document.getElementById("man-slug");
+  let slugEditadoManual = false;
+  slugInput.addEventListener("input", function () { slugEditadoManual = slugInput.value.trim().length > 0; });
+  nomeInput.addEventListener("input", function () {
+    if (slugEditadoManual) return;
+    slugInput.value = nomeInput.value
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  });
+
+  const formManual = document.getElementById("form-manual");
+  const btnManual = document.getElementById("btn-manual");
+  const fbManual = document.getElementById("manual-feedback");
+
+  formManual.addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    fbManual.style.display = "none";
+    for (const el of formManual.querySelectorAll(".field-error")) el.textContent = "";
+    for (const el of formManual.querySelectorAll(".input-erro")) el.classList.remove("input-erro");
+
+    const slugVal = slugInput.value.trim();
+    if (!slugVal) {
+      slugInput.classList.add("input-erro");
+      formManual.querySelector('[data-erro="slug"]').textContent = "Informe um slug válido.";
+      return;
+    }
+
+    btnManual.disabled = true;
+    btnManual.textContent = "Salvando...";
+    const fd = new FormData(formManual);
+    const payload = Object.fromEntries(fd.entries());
+
+    try {
+      const resp = await fetch("/api/clientes/" + encodeURIComponent(slugVal), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        fbManual.className = "alert alert-err";
+        fbManual.textContent = data.erro || "Falha ao salvar cliente.";
+        fbManual.style.display = "";
+        if (Array.isArray(data.erros)) {
+          for (const item of data.erros) {
+            const span = formManual.querySelector('[data-erro="' + item.campo + '"]');
+            if (span) span.textContent = item.mensagem;
+            const inp = formManual.querySelector('[name="' + item.campo + '"]');
+            if (inp) inp.classList.add("input-erro");
+          }
+        }
+        return;
+      }
+      window.location.href = data.redirect_url;
+    } catch (err) {
+      fbManual.className = "alert alert-err";
+      fbManual.textContent = "Erro de comunicação com o servidor local.";
+      fbManual.style.display = "";
+    } finally {
+      btnManual.disabled = false;
+      btnManual.textContent = "Criar rascunho manual";
+    }
+  });
+})();
+</script>
+{% endblock %}

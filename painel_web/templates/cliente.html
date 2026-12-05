@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}{{ facts.nome_empresa }} — Painel SGS{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ facts.nome_empresa }}</h1>
+    <p class="page-sub">
+      <span class="mono">{{ facts.slug }}</span> ·
+      <span class="status-txt status-{{ meta.status }}">{{ status_rotulo }}</span>
+      {% if meta.deploy_url %}· Publicado em {{ meta.deploy_url }}{% endif %}
+    </p>
+  </div>
+  <a class="btn" href="/">Voltar para clientes</a>
+</div>
+
+<section class="stats-strip" aria-label="Metadados e mídias">
+  <div class="stat-card">
+    <div class="stat-label">Situação</div>
+    <div class="stat-value status-{{ meta.status }}" style="font-size: 18px;">{{ status_rotulo }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Último build</div>
+    <div class="stat-value tabular" style="font-size: 16px;">{{ build_info.ultimo_build_em }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Peso do CSS</div>
+    <div class="stat-value tabular" style="font-size: 18px;">{{ build_info.css_kb }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Mídia em inputs/{{ facts.slug }}/</div>
+    <div class="stat-value tabular" style="font-size: 16px;">
+      {% if midia.tem_logo %}Logo ok{% else %}Sem logo{% endif %} · {{ midia.qtd_fotos }} foto(s)
+    </div>
+  </div>
+</section>
+
+<div id="editor-feedback" class="alert" style="display: none;"></div>
+
+<form id="form-cliente">
+  <section class="panel">
+    <h2 class="panel-title">Preset visual</h2>
+    <p class="panel-sub">Escolha a estrutura de cabeçalho, Hero e ordem das seções para este cliente.</p>
+
+    <div class="preset-grid">
+      {% for p in presets %}
+      <label class="preset-card">
+        <div class="preset-head">
+          <input
+            type="radio"
+            name="preset"
+            value="{{ p.nome }}"
+            {% if (facts.preset or meta.preset or preset_efetivo) == p.nome %}checked{% endif %}
+          >
+          <span>{{ p.titulo }}</span>
+        </div>
+        <p class="preset-desc">{{ p.descricao }}</p>
+        <div class="preset-meta">Header: {{ p.header_style }} · Hero: {{ p.hero_variant }}</div>
+      </label>
+      {% endfor %}
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="cor-primaria">Cor primária da marca (#RRGGBB)</label>
+        <div class="color-row">
+          <input id="picker-primaria" type="color" value="{{ facts.cor_primaria or '#1E3A8A' }}" aria-label="Seletor de cor primária">
+          <input id="cor-primaria" name="cor_primaria" type="text" value="{{ facts.cor_primaria or '' }}" placeholder="Automática pela logo se vazio">
+          <button type="button" class="btn btn-sm" data-limpar-cor="cor-primaria">Limpar</button>
+        </div>
+        <span class="field-error" data-erro="cor_primaria"></span>
+      </div>
+      <div class="field">
+        <label for="cor-secundaria">Cor secundária / destaque (#RRGGBB)</label>
+        <div class="color-row">
+          <input id="picker-secundaria" type="color" value="{{ facts.cor_secundaria or '#D97706' }}" aria-label="Seletor de cor secundária">
+          <input id="cor-secundaria" name="cor_secundaria" type="text" value="{{ facts.cor_secundaria or '' }}" placeholder="Automática se vazio">
+          <button type="button" class="btn btn-sm" data-limpar-cor="cor-secundaria">Limpar</button>
+        </div>
+        <span class="field-error" data-erro="cor_secundaria"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">Dados da empresa e contato</h2>
+    <p class="panel-sub">Fatos determinísticos validados pelo schema ClientFacts. Atualizado em {{ build_info.atualizado_em }}.</p>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="ed-nome">Nome da empresa *</label>
+        <input id="ed-nome" name="nome_empresa" type="text" value="{{ facts.nome_empresa }}" required>
+        <span class="field-error" data-erro="nome_empresa"></span>
+      </div>
+      <div class="field">
+        <label for="ed-nicho">Nicho *</label>
+        <select id="ed-nicho" name="nicho">
+          {% for n in nichos %}
+          <option value="{{ n.slug }}" {% if facts.nicho == n.slug %}selected{% endif %}>{{ n.nome_exibicao }} ({{ n.slug }})</option>
+          {% endfor %}
+        </select>
+        <span class="field-error" data-erro="nicho"></span>
+      </div>
+      <div class="field">
+        <label for="ed-horario">Horário de funcionamento *</label>
+        <input id="ed-horario" name="horario_funcionamento" type="text" value="{{ facts.horario_funcionamento }}" required>
+        <span class="field-error" data-erro="horario_funcionamento"></span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="ed-wpp">WhatsApp (55 + DDD + número) *</label>
+        <input id="ed-wpp" name="whatsapp_e164" type="text" value="{{ facts.whatsapp_e164 }}" required>
+        <span class="field-error" data-erro="whatsapp_e164"></span>
+      </div>
+      <div class="field">
+        <label for="ed-tel">Telefone exibido *</label>
+        <input id="ed-tel" name="telefone_exibicao" type="text" value="{{ facts.telefone_exibicao }}" required>
+        <span class="field-error" data-erro="telefone_exibicao"></span>
+      </div>
+      <div class="field">
+        <label for="ed-wm" style="margin-top: 26px; display: flex; align-items: center; gap: 8px; font-weight: 500;">
+          <input id="ed-wm" name="forcar_wordmark" type="checkbox" {% if facts.forcar_wordmark %}checked{% endif %} style="width: auto;">
+          Usar wordmark no cabeçalho (ignorar imagem da logo)
+        </label>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="ed-cidade">Cidade *</label>
+        <input id="ed-cidade" name="cidade" type="text" value="{{ facts.cidade }}" required>
+        <span class="field-error" data-erro="cidade"></span>
+      </div>
+      <div class="field">
+        <label for="ed-uf">UF *</label>
+        <input id="ed-uf" name="uf" type="text" maxlength="2" value="{{ facts.uf }}" required>
+        <span class="field-error" data-erro="uf"></span>
+      </div>
+      <div class="field">
+        <label for="ed-bairro">Bairro *</label>
+        <input id="ed-bairro" name="bairro" type="text" value="{{ facts.bairro }}" required>
+        <span class="field-error" data-erro="bairro"></span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field" style="grid-column: span 2;">
+        <label for="ed-endereco">Endereço completo *</label>
+        <input id="ed-endereco" name="endereco_completo" type="text" value="{{ facts.endereco_completo }}" required>
+        <span class="field-error" data-erro="endereco_completo"></span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="ed-lat">Latitude</label>
+          <input id="ed-lat" name="latitude" type="text" value="{{ facts.latitude if facts.latitude is not none else '' }}">
+          <span class="field-error" data-erro="latitude"></span>
+        </div>
+        <div class="field">
+          <label for="ed-lng">Longitude</label>
+          <input id="ed-lng" name="longitude" type="text" value="{{ facts.longitude if facts.longitude is not none else '' }}">
+          <span class="field-error" data-erro="longitude"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="ed-nota">Nota no Google (1.0 a 5.0)</label>
+        <input id="ed-nota" name="nota_google" type="text" value="{{ facts.nota_google if facts.nota_google is not none else '' }}">
+        <span class="field-error" data-erro="nota_google"></span>
+      </div>
+      <div class="field">
+        <label for="ed-total">Total de avaliações</label>
+        <input id="ed-total" name="total_avaliacoes" type="text" value="{{ facts.total_avaliacoes if facts.total_avaliacoes is not none else '' }}">
+        <span class="field-error" data-erro="total_avaliacoes"></span>
+      </div>
+      <div class="field">
+        <label for="ed-anos">Anos de experiência</label>
+        <input id="ed-anos" name="anos_experiencia" type="text" value="{{ facts.anos_experiencia if facts.anos_experiencia is not none else '' }}">
+        <span class="field-error" data-erro="anos_experiencia"></span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="ed-servicos">Serviços oferecidos (um por linha, máx. 12) *</label>
+        <textarea id="ed-servicos" name="servicos_brutos" rows="6" required>{{ servicos_texto }}</textarea>
+        <span class="field-error" data-erro="servicos_brutos"></span>
+      </div>
+      <div class="field">
+        <label for="ed-obs">Observações e diferenciais reais do proprietário</label>
+        <textarea id="ed-obs" name="observacoes_dono" rows="6">{{ facts.observacoes_dono or '' }}</textarea>
+        <span class="field-error" data-erro="observacoes_dono"></span>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <span class="field-hint">Persistência atômica em inputs/{{ facts.slug }}/dados.json e meta.json.</span>
+      <button id="btn-salvar" type="submit" class="btn btn-primary">Salvar alterações</button>
+    </div>
+  </section>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  function vincularCor(pickerId, inputId) {
+    const picker = document.getElementById(pickerId);
+    const texto = document.getElementById(inputId);
+    if (!picker || !texto) return;
+    picker.addEventListener("input", function () { texto.value = picker.value.toUpperCase(); });
+    texto.addEventListener("input", function () {
+      if (/^#[0-9A-Fa-f]{6}$/.test(texto.value.trim())) picker.value = texto.value.trim();
+    });
+  }
+  vincularCor("picker-primaria", "cor-primaria");
+  vincularCor("picker-secundaria", "cor-secundaria");
+
+  for (const btn of document.querySelectorAll("[data-limpar-cor]")) {
+    btn.addEventListener("click", function () {
+      const alvo = document.getElementById(btn.dataset.limparCor);
+      if (alvo) alvo.value = "";
+    });
+  }
+
+  const form = document.getElementById("form-cliente");
+  const btnSalvar = document.getElementById("btn-salvar");
+  const fb = document.getElementById("editor-feedback");
+
+  form.addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    fb.style.display = "none";
+    for (const el of form.querySelectorAll(".field-error")) el.textContent = "";
+    for (const el of form.querySelectorAll(".input-erro")) el.classList.remove("input-erro");
+
+    const fd = new FormData(form);
+    const payload = Object.fromEntries(fd.entries());
+    payload.forcar_wordmark = document.getElementById("ed-wm").checked;
+
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = "Salvando...";
+
+    try {
+      const resp = await fetch("/api/clientes/{{ facts.slug }}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        fb.className = "alert alert-err";
+        fb.textContent = data.erro || "Corrija os campos inválidos.";
+        fb.style.display = "";
+        if (Array.isArray(data.erros)) {
+          for (const item of data.erros) {
+            const span = form.querySelector('[data-erro="' + item.campo + '"]');
+            if (span) span.textContent = item.mensagem;
+            const inp = form.querySelector('[name="' + item.campo + '"]');
+            if (inp) inp.classList.add("input-erro");
+          }
+        }
+        return;
+      }
+      fb.className = "alert alert-ok";
+      fb.textContent = "Alterações salvas com sucesso em inputs/{{ facts.slug }}/.";
+      fb.style.display = "";
+    } catch (err) {
+      fb.className = "alert alert-err";
+      fb.textContent = "Erro de comunicação com o servidor local.";
+      fb.style.display = "";
+    } finally {
+      btnSalvar.disabled = false;
+      btnSalvar.textContent = "Salvar alterações";
+    }
+  });
+})();
+</script>
+{% endblock %}

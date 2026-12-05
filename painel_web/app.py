@@ -1,0 +1,43 @@
+"""Aplicação FastAPI do Dashboard Web Local (V2 — MT 3.1)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Optional
+
+import uvicorn
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from core.workspace import BASE_DIR
+from painel_web.routes_clientes import router as clientes_router
+
+PAINEL_DIR = Path(__file__).resolve().parent
+TEMPLATES_DIR = PAINEL_DIR / "templates"
+STATIC_DIR = PAINEL_DIR / "static"
+
+
+def criar_app(base_dir: Optional[Path] = None) -> FastAPI:
+    """Cria a instância FastAPI apontando para o workspace informado."""
+    workspace_dir = Path(base_dir).resolve() if base_dir is not None else BASE_DIR
+    templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+
+    application = FastAPI(title="Painel SGS", docs_url=None, redoc_url=None)
+    application.state.base_dir = workspace_dir
+    application.state.templates = templates
+    application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    application.include_router(clientes_router)
+    return application
+
+
+app = criar_app()
+
+
+def main() -> None:
+    """Inicia o servidor local exclusivamente em loopback (127.0.0.1:8000)."""
+    uvicorn.run("painel_web.app:app", host="127.0.0.1", port=8000, reload=False)
+
+
+if __name__ == "__main__":
+    main()

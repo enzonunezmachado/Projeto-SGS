@@ -22,9 +22,9 @@
 - [x] **MT 1.3** — Motor de Presets curados (`header_style`, `section_order` e contraste de logo)
 - [x] **MT 1.4** — Unificação do Workspace (`core/workspace.py`) + metadados (`meta.json`)
 - [x] **MT 2.1** — Estruturador de dados brutos com Gemini (`core/intake_parser.py`)
-- [ ] **MT 2.2** — Coletor oficial do Google Maps opcional (`core/maps_fetcher.py`)
-- [ ] **MT 3.1** — Servidor local FastAPI + Dashboard de clientes (`painel_web/server.py`)
-- [ ] **MT 3.2** — Editor visual sem JSON cru + drag-and-drop de mídia
+- [~] **MT 2.2** — Coletor oficial do Google Maps (`core/maps_fetcher.py`) *(adiada — opcional futuro)*
+- [x] **MT 3.1** — Servidor local FastAPI + Dashboard de clientes (`painel_web/app.py`, `routes_clientes.py`)
+- [ ] **MT 3.2** — Drag-and-drop de mídia com miniaturas e melhorias no editor visual
 - [ ] **MT 3.3** — Build no painel, Preview 390px/1440px e Deploy Cloudflare Pages / ZIP
 
 ---
@@ -94,25 +94,21 @@
   - `tests/test_v2_intake_parser.py`: testes com mock garantindo texto completo, texto mínimo com `campos_faltantes`, sanitização de lixo pós-IA e persistência em `rascunho`.
 - **Critério de pronto:** Suíte 100% verde + teste real estruturando texto colado do Maps.
 
-### MT 2.2 — Coletor Oficial do Google Maps (`core/maps_fetcher.py`, opcional via `.env`)
-- **Objetivo:** Buscar dados oficiais via Google Places API (New) com `X-Goog-FieldMask` enxuto e cache em `cache/maps_<slug>.json` quando `GOOGLE_MAPS_API_KEY` estiver no `.env`.
-- **Arquivos criados/alterados:**
-  - `core/maps_fetcher.py` *(novo)*: `urllib.request`, `FieldMask` mínimo, filtro de reviews `>= 4★`, erro claro orientando o `intake_parser.py` se não houver chave.
-  - `.env.example`: adicionar `GOOGLE_MAPS_API_KEY=""` (opcional).
-  - `tests/test_v2_maps_fetcher.py`: testes mockados (busca, cache hit, filtro de reviews e `FieldMask`).
-- **Critério de pronto:** Suíte 100% verde e zero campos extras no `FieldMask`.
+### MT 2.2 — Coletor Oficial do Google Maps (`core/maps_fetcher.py`, **Adiada — Opcional Futuro**)
+- **Decisão arquitetural:** Adiada deliberadamente como extensão opcional futura, pois o `core/intake_parser.py` já resolve o cadastro completo a partir do texto copiado do Google Maps/WhatsApp sem depender de conta de faturamento na Places API.
 
 ---
 
 ## Fase 3 — Dashboard Web Local para 20+ Clientes
 
-### MT 3.1 — Servidor Local FastAPI + Dashboard de Clientes
-- **Objetivo:** Dashboard web limpo em `http://127.0.0.1:8000` listando clientes, nicho, status (*Rascunho / Gerado / Publicado*), busca e criação rápida.
+### MT 3.1 — Servidor Local FastAPI + Dashboard de Clientes + Edição Base
+- **Objetivo:** Dashboard web local e offline-first em `http://127.0.0.1:8000` listando clientes, cadastro rápido (texto via Gemini ou manual) e edição estruturada de `ClientFacts` + presets sem tocar em JSON cru.
 - **Arquivos criados/alterados:**
-  - `requirements.txt`: adicionar `fastapi`, `uvicorn`, `python-multipart`.
-  - `painel_web/server.py`, `painel_web/templates/base_admin.html`, `painel_web/templates/dashboard.html`.
-  - `tests/test_v2_painel_web.py`: testes com `TestClient` + bloqueio de path traversal em `slug`.
-- **Critério de pronto:** `python -m painel_web.server` abre em `localhost:8000` e suíte 100% verde.
+  - `requirements.txt`: adicionar `fastapi`, `uvicorn[standard]`, `python-multipart` e `httpx`.
+  - `painel_web/__init__.py`, `painel_web/app.py`, `painel_web/routes_clientes.py`: rotas `/`, `/novo`, `/clientes/{slug}`, `POST /api/clientes/intake` e `POST /api/clientes/{slug}` com validação Pydantic e proteção via `validar_slug`.
+  - `painel_web/templates/` (`base.html`, `index.html`, `novo.html`, `cliente.html`) e `painel_web/static/painel.css`.
+  - `tests/test_v2_painel_web.py`: testes com `TestClient` em workspace temporário + bloqueio de path traversal em `slug`.
+- **Critério de pronto:** `python -m painel_web.app` abre em `http://127.0.0.1:8000` e suíte `unittest` 100% verde.
 
 ### MT 3.2 — Editor Visual Sem JSON Cru + Drag-and-Drop de Mídia
 - **Objetivo:** Formulário estruturado, botão *"Estruturar com Gemini"* (e *"Buscar no Maps"*), color pickers, cards clicáveis dos 5 presets e upload drag-and-drop de Logo, Hero e Galeria com miniaturas.

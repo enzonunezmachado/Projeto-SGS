@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Painel SGS{% endblock %}</title>
+  <link rel="stylesheet" href="/static/painel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Painel SGS</a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a class="nav-link {% if pagina_ativa == 'clientes' %}ativa{% endif %}" href="/">Clientes</a>
+        <a class="nav-link {% if pagina_ativa == 'novo' %}ativa{% endif %}" href="/novo">Novo cliente</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="/novo">+ Novo cliente</a>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

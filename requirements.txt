@@ -11,3 +11,9 @@ pytailwindcss>=0.3.0
 pillow>=11.0.0
 rembg>=2.0.60
 onnxruntime>=1.19.0
+
+# Dashboard Web Local (V2 Fase 3)
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+httpx>=0.27.0
