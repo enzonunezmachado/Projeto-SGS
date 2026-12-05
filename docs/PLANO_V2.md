@@ -17,7 +17,7 @@
 ## Painel de Progresso V2
 
 - [x] **MT 0.1** — Correção de bugs silenciosos da V1 + Tailwind escaneando por site
-- [ ] **MT 1.1** — Paleta dupla (`--brand`, `--accent`, `--brand-deep`) e extração pré-`rembg`
+- [x] **MT 1.1** — Paleta dupla (`--brand`, `--accent`, `--brand-deep`) e extração pré-`rembg`
 - [ ] **MT 1.2** — Rótulos, navegação e textos 100% dirigidos pelo `nichos/<nicho>/config.json`
 - [ ] **MT 1.3** — Motor de Presets curados (`header_style`, `section_order` e contraste de logo)
 - [ ] **MT 1.4** — Unificação do Workspace (`core/workspace.py`) + metadados (`meta.json`)

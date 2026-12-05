@@ -22,9 +22,11 @@
     "Estruturas metálicas sob medida",
     "Automação e manutenção de portões"
   ],
-  "observacoes_dono": "Atendimento direto em Embu das Artes e região com fabricação própria, acabamento reforçado e cores da marca #323359 e #D39B4B.",
+  "observacoes_dono": "Atendimento direto em Embu das Artes e região com fabricação própria e acabamento reforçado.",
   "avaliacoes_reais": [],
   "logo_arquivo": null,
   "fotos_arquivos": [],
-  "forcar_wordmark": false
+  "forcar_wordmark": false,
+  "cor_primaria": "#323359",
+  "cor_secundaria": "#D39B4B"
 }

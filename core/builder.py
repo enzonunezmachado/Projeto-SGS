@@ -296,11 +296,20 @@ def construir_site(
             raise BuilderError(str(exc)) from exc
 
     copy = outcome.copy
+    logo_original_path: Optional[Path] = None
+    if not assets.usar_wordmark and facts.logo_arquivo:
+        candidato_logo = client_dir / facts.logo_arquivo
+        if candidato_logo.is_file():
+            logo_original_path = candidato_logo
+
     theme = resolver_tema_cores(
         niche_config=niche_config,
         paleta_preferida=copy.layout.paleta_preferida,
         logo_path=assets.logo_caminho_absoluto,
         forcar_paleta_nicho=forcar_paleta_nicho,
+        logo_original_path=logo_original_path,
+        cor_primaria_manual=facts.cor_primaria,
+        cor_secundaria_manual=facts.cor_secundaria,
     )
 
     hero_template = HERO_TEMPLATES.get(copy.layout.hero_variant, "hero_split.html")

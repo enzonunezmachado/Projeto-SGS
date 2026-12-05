@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 0.1 (Saneamento da V1 + Tailwind por site)** (`docs/PLANO_V2.md`, `blocos/site_completo.html`, `core/builder.py`, `painel.py`, `tests/test_builder.py`).
-- **Microfase atual (próxima a executar):** **V2 — MT 1.1 (Paleta dupla `--brand`/`--accent`/`--brand-deep` e extração pré-`rembg`)** conforme `docs/PLANO_V2.md`.
-- **Último teste rodado:** V1 concluída (52/52 testes OK + Serralheria GL em produção). MT 0.1 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
+- **Última etapa concluída:** **V2 — MT 1.1 (Paleta dupla `--brand`/`--accent`/`--brand-deep` e extração pré-`rembg`)** (`core/schemas.py`, `core/color_engine.py`, `core/builder.py`, `blocos/tokens.css`, `blocos/location_footer.html`, `blocos/hero_dark.html`, `nichos/serralheria/config.json`, `inputs/serralheria-gl/dados.json`, `tests/test_v2_colors.py`).
+- **Microfase atual (próxima a executar):** **V2 — MT 1.2 (Rótulos, navegação e textos 100% dirigidos pelo `nichos/<nicho>/config.json`)** conforme `docs/PLANO_V2.md`.
+- **Último teste rodado:** MT 0.1 validada 53/53 na VM. MT 1.1 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (V2 — MT 1.1)
+## 4. Próxima Ação Exata (V2 — MT 1.2)
 
 Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes e todos os arquivos abaixo de 500 linhas:
-1. **MT 1.1:** Adicionar `cor_primaria`/`cor_secundaria` opcionais em `ClientFacts` (`core/schemas.py`), extrair par primária+secundária da logo original **antes** do `rembg` em `core/color_engine.py`, gerar `--brand`, `--brand-deep` e `--accent` com WCAG AA (`>= 4.5:1`), substituir `bg-[#0B1120]` chumbado em `blocos/location_footer.html` e `blocos/hero_dark.html` por `var(--brand-deep)` e cobrir tudo em `tests/test_v2_colors.py`.
+1. **MT 1.2:** Criar `NicheLabels` opcional em `core/schemas.py` (defaults compatíveis com serralheria), preencher bloco `labels` em `nichos/serralheria/config.json`, atualizar templates em `blocos/` (`header.html`, `gallery.html`, `reviews.html`, `process.html`, `faq.html`, `location_footer.html`, `services_cards_photo.html`) para ler `niche.labels.*` sem vocabulário fixo de serralheria, e cobrir com `tests/test_v2_niche_labels.py`.

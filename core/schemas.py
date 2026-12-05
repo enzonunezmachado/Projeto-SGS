@@ -68,6 +68,20 @@ class ClientFacts(BaseModel):
     logo_arquivo: Optional[str] = Field(default=None, max_length=120)
     fotos_arquivos: list[str] = Field(default_factory=list, max_length=12)
     forcar_wordmark: bool = False
+    cor_primaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    cor_secundaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+
+    @field_validator("cor_primaria", "cor_secundaria", mode="before")
+    @classmethod
+    def _normalizar_cor_hex(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            limpo = value.strip()
+            if not limpo:
+                return None
+            return limpo.upper()
+        return value
 
     @field_validator("uf")
     @classmethod
@@ -91,6 +105,8 @@ class NichePalette(BaseModel):
     nome: str = Field(min_length=3, max_length=40)
     brand: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
     brand_ink: Literal["#FFFFFF", "#111827"]
+    accent: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    accent_ink: Optional[Literal["#FFFFFF", "#111827"]] = None
     surface: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
     surface_alt: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
     ink: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")

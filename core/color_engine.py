@@ -1,15 +1,17 @@
-"""Motor de cores e contraste WCAG AA (Microfase 4).
+"""Motor de cores dupla marca e contraste WCAG AA (V2 MT 1.1).
 
 Regras aplicadas:
-- Extrai cor dominante apenas de logos válidas via Pillow (nunca de fotos de fachada).
+- Prioridade para cores: manual (`dados.json`) -> logo original (pré-`rembg`) -> paleta do nicho.
+- Extrai par `(primária, secundária)` de logos válidas via Pillow sem depender de foto de fachada.
 - Mantém 90% da interface em neutros da paleta pré-aprovada do nicho (regra 60-30-10).
-- Garante contraste mínimo WCAG AA (>= 4.5:1) entre `--brand` e `--brand-ink`,
-  além de separação visual mínima contra o fundo claro (`--surface`).
+- Gera `--brand-deep` derivado da marca para faixas escuras (sem azul-marinho chumbado) e `--accent`/`--accent-ink`.
+- Garante contraste mínimo WCAG AA (>= 4.5:1) para `--brand`/`--brand-ink` e `--accent`/`--accent-ink`.
 """
 
 from __future__ import annotations
 
 import colorsys
+import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass
@@ -24,6 +26,7 @@ HEX_RE = re.compile(r"^#?[0-9A-Fa-f]{6}$")
 BRANCO = "#FFFFFF"
 GRAFITE = "#111827"
 CONTRASTE_MINIMO_WCAG_AA = 4.5
+CONTRASTE_MINIMO_BRAND_DEEP = 7.0
 SEPARACAO_MINIMA_SUPERFICIE = 1.85
 
 
@@ -31,17 +34,21 @@ SEPARACAO_MINIMA_SUPERFICIE = 1.85
 class ResolvedTheme:
     """Tema de cores final pronto para injeção em CSS Variables (`tokens.css`)."""
 
-    origem: Literal["logo", "paleta_nicho"]
+    origem: Literal["manual", "logo", "paleta_nicho"]
     paleta_base: str
     brand: str
     brand_ink: Literal["#FFFFFF", "#111827"]
     brand_hover: str
+    brand_deep: str
+    accent: str
+    accent_ink: Literal["#FFFFFF", "#111827"]
     surface: str
     surface_alt: str
     ink: str
     muted: str
     border: str
     contraste_botao: float
+    contraste_accent: float
 
     def to_css_vars(self) -> dict[str, str]:
         """Retorna mapa de CSS custom properties para o template base."""
@@ -49,6 +56,9 @@ class ResolvedTheme:
             "--brand": self.brand,
             "--brand-ink": self.brand_ink,
             "--brand-hover": self.brand_hover,
+            "--brand-deep": self.brand_deep,
+            "--accent": self.accent,
+            "--accent-ink": self.accent_ink,
             "--surface": self.surface,
             "--surface-alt": self.surface_alt,
             "--ink": self.ink,
@@ -79,7 +89,7 @@ def rgb_para_hex(r: float, g: float, b: float) -> str:
 
 
 def _hls_para_hex(h: float, l: float, s: float) -> str:
-    r, g, b = colorsys.hls_to_rgb(h, max(0.0, min(1.0, l)), max(0.0, min(1.0, s)))
+    r, g, b = colorsys.hls_to_rgb(h % 1.0, max(0.0, min(1.0, l)), max(0.0, min(1.0, s)))
     return rgb_para_hex(r * 255.0, g * 255.0, b * 255.0)
 
 
@@ -116,7 +126,6 @@ def garantir_contraste_wcag(
     r, g, b = (c / 255.0 for c in hex_para_rgb(brand_hex))
     h, l, s = colorsys.rgb_to_hls(r, g, b)
 
-    # Contém saturação neon extrema e evita cores lavadas/invisíveis
     if s > 0.85:
         s = 0.85
     if l > 0.72:
@@ -126,7 +135,6 @@ def garantir_contraste_wcag(
 
     candidata = _hls_para_hex(h, l, s)
 
-    # Garante separação visual contra o fundo claro da página
     passos = 0
     while razao_contraste(candidata, surface_hex) < SEPARACAO_MINIMA_SUPERFICIE and l > 0.18 and passos < 30:
         l = max(0.18, l - 0.03)
@@ -135,7 +143,6 @@ def garantir_contraste_wcag(
 
     ink = escolher_ink_ideal(candidata)
 
-    # Ajusta luminosidade até bater contraste mínimo WCAG AA (4.5:1)
     passos = 0
     while razao_contraste(candidata, ink) < CONTRASTE_MINIMO_WCAG_AA and passos < 40:
         if ink == BRANCO:
@@ -165,15 +172,59 @@ def calcular_brand_hover(
     return brand_hex
 
 
-def extrair_cor_dominante_logo(logo_path: Path | str) -> Optional[str]:
-    """Extrai a cor cromática dominante de uma logo válida via Pillow.
+def calcular_brand_deep(brand_hex: str) -> str:
+    """Deriva fundo escuro harmônico com a marca (WCAG >= 7:1 contra texto branco)."""
+    r, g, b = (c / 255.0 for c in hex_para_rgb(brand_hex))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+
+    # Evita amarelos/olivas turvos mantendo o matiz em faixa profunda elegante
+    cap_sat = 0.28 if 0.11 <= h <= 0.22 else 0.45
+    s_deep = min(s, cap_sat)
+    l_deep = max(0.09, min(0.15, l * 0.48))
+
+    deep_hex = _hls_para_hex(h, l_deep, s_deep)
+    passos = 0
+    while razao_contraste(deep_hex, BRANCO) < CONTRASTE_MINIMO_BRAND_DEEP and l_deep > 0.05 and passos < 15:
+        l_deep = max(0.05, l_deep - 0.015)
+        deep_hex = _hls_para_hex(h, l_deep, s_deep)
+        passos += 1
+    return deep_hex
+
+
+def _cores_distintas(hex_a: str, hex_b: str) -> bool:
+    """Verifica se duas cores são visualmente distintas (evita bordas anti-aliased)."""
+    ra, ga, ba = hex_para_rgb(hex_a)
+    rb, gb, bb = hex_para_rgb(hex_b)
+    distancia_rgb = math.sqrt((ra - rb) ** 2 + (ga - gb) ** 2 + (ba - bb) ** 2)
+    if distancia_rgb >= 65.0:
+        return True
+    ha, _, sa = colorsys.rgb_to_hls(ra / 255.0, ga / 255.0, ba / 255.0)
+    hb, _, sb = colorsys.rgb_to_hls(rb / 255.0, gb / 255.0, bb / 255.0)
+    delta_hue = min(abs(ha - hb), 1.0 - abs(ha - hb))
+    return sa >= 0.16 and sb >= 0.16 and delta_hue >= 0.12
+
+
+def _derivar_accent_complementar(brand_hex: str) -> str:
+    """Gera cor de destaque complementar quando não há cor secundária explícita."""
+    r, g, b = (c / 255.0 for c in hex_para_rgb(brand_hex))
+    h, _, _ = colorsys.rgb_to_hls(r, g, b)
+    # Se a marca já for quente (vermelho/laranja/amarelo), desloca para âmbar/azul-aço;
+    # se for fria (azul/roxo/verde), aquece para dourado/cobre industrial.
+    if h < 0.16 or h > 0.90:
+        h_acc = (h + 0.50) % 1.0
+        return _hls_para_hex(h_acc, 0.45, 0.70)
+    return "#D97706"
+
+
+def extrair_dupla_cores_logo(logo_path: Path | str) -> tuple[Optional[str], Optional[str]]:
+    """Extrai `(primária, secundária)` de uma logo válida via Pillow.
 
     Ignora transparência, brancos, pretos e cinzas neutros.
-    Retorna `None` se o arquivo for inválido ou a logo for monocromática/neutra.
+    Retorna `(None, None)` se o arquivo for inválido ou monocromático.
     """
     caminho = Path(logo_path)
     if not caminho.is_file():
-        return None
+        return None, None
 
     try:
         with Image.open(caminho) as img:
@@ -182,7 +233,7 @@ def extrair_cor_dominante_logo(logo_path: Path | str) -> Optional[str]:
             obter_pixels = getattr(rgba, "get_flattened_data", rgba.getdata)
             pixels = list(obter_pixels())
     except (UnidentifiedImageError, OSError):
-        return None
+        return None, None
 
     total_opacos = 0
     total_cromaticos = 0
@@ -199,21 +250,40 @@ def extrair_cor_dominante_logo(logo_path: Path | str) -> Optional[str]:
         total_cromaticos += 1
         chave = (r // 16, g // 16, b // 16)
         acc = buckets[chave]
-        acc[0] += 1.0  # contagem
+        acc[0] += 1.0
         acc[1] += r
         acc[2] += g
         acc[3] += b
         acc[4] += s
 
     if total_opacos == 0 or (total_cromaticos / total_opacos) < 0.02 or not buckets:
-        return None
+        return None, None
 
-    melhor = max(
+    ordenados = sorted(
         buckets.values(),
         key=lambda acc: acc[0] * (0.6 + 0.4 * (acc[4] / acc[0])),
+        reverse=True,
     )
-    count = melhor[0]
-    return rgb_para_hex(melhor[1] / count, melhor[2] / count, melhor[3] / count)
+    prim = ordenados[0]
+    primaria_hex = rgb_para_hex(prim[1] / prim[0], prim[2] / prim[0], prim[3] / prim[0])
+
+    corte_minimo = max(3.0, total_cromaticos * 0.03)
+    secundaria_hex: Optional[str] = None
+    for acc in ordenados[1:]:
+        if acc[0] < corte_minimo:
+            continue
+        cand_hex = rgb_para_hex(acc[1] / acc[0], acc[2] / acc[0], acc[3] / acc[0])
+        if _cores_distintas(primaria_hex, cand_hex):
+            secundaria_hex = cand_hex
+            break
+
+    return primaria_hex, secundaria_hex
+
+
+def extrair_cor_dominante_logo(logo_path: Path | str) -> Optional[str]:
+    """Extrai a cor cromática dominante de uma logo válida via Pillow."""
+    primaria, _ = extrair_dupla_cores_logo(logo_path)
+    return primaria
 
 
 def _selecionar_paleta_base(
@@ -226,22 +296,64 @@ def _selecionar_paleta_base(
     return chave, niche_config.paletas[chave]
 
 
+def _resolver_accent(
+    *,
+    cor_secundaria_manual: Optional[str],
+    secundaria_logo: Optional[str],
+    paleta: NichePalette,
+    brand: str,
+    forcar_paleta_nicho: bool,
+) -> tuple[str, Literal["#FFFFFF", "#111827"], float]:
+    """Resolve cor de destaque (`--accent`) com prioridade manual -> logo -> nicho -> derivada."""
+    candidata = None
+    if cor_secundaria_manual:
+        candidata = cor_secundaria_manual
+    elif secundaria_logo and not forcar_paleta_nicho and _cores_distintas(secundaria_logo, brand):
+        candidata = secundaria_logo
+
+    if candidata:
+        return garantir_contraste_wcag(candidata, paleta.surface)
+
+    if paleta.accent:
+        if paleta.accent_ink and razao_contraste(paleta.accent, paleta.accent_ink) >= CONTRASTE_MINIMO_WCAG_AA:
+            return paleta.accent.upper(), paleta.accent_ink, round(
+                razao_contraste(paleta.accent, paleta.accent_ink), 2
+            )
+        return garantir_contraste_wcag(paleta.accent, paleta.surface)
+
+    return garantir_contraste_wcag(_derivar_accent_complementar(brand), paleta.surface)
+
+
 def resolver_tema_cores(
     niche_config: NicheConfig,
     paleta_preferida: Optional[str] = None,
     logo_path: Optional[Path | str] = None,
     forcar_paleta_nicho: bool = False,
+    *,
+    logo_original_path: Optional[Path | str] = None,
+    cor_primaria_manual: Optional[str] = None,
+    cor_secundaria_manual: Optional[str] = None,
 ) -> ResolvedTheme:
-    """Resolve o tema final 60-30-10 com fallback automático para a paleta do nicho."""
+    """Resolve tema 60-30-10 com prioridade: manual -> logo original -> paleta do nicho."""
     paleta_chave, paleta = _selecionar_paleta_base(niche_config, paleta_preferida)
 
-    cor_logo: Optional[str] = None
-    if logo_path and not forcar_paleta_nicho:
-        cor_logo = extrair_cor_dominante_logo(logo_path)
+    primaria_logo: Optional[str] = None
+    secundaria_logo: Optional[str] = None
+    if not forcar_paleta_nicho:
+        fonte_logo = None
+        if logo_original_path and Path(logo_original_path).is_file():
+            fonte_logo = logo_original_path
+        elif logo_path:
+            fonte_logo = logo_path
+        if fonte_logo:
+            primaria_logo, secundaria_logo = extrair_dupla_cores_logo(fonte_logo)
 
-    if cor_logo:
-        brand, brand_ink, contraste = garantir_contraste_wcag(cor_logo, paleta.surface)
-        origem: Literal["logo", "paleta_nicho"] = "logo"
+    if cor_primaria_manual:
+        brand, brand_ink, contraste = garantir_contraste_wcag(cor_primaria_manual, paleta.surface)
+        origem: Literal["manual", "logo", "paleta_nicho"] = "manual"
+    elif primaria_logo:
+        brand, brand_ink, contraste = garantir_contraste_wcag(primaria_logo, paleta.surface)
+        origem = "logo"
     else:
         contraste_base = razao_contraste(paleta.brand, paleta.brand_ink)
         if contraste_base >= CONTRASTE_MINIMO_WCAG_AA:
@@ -252,16 +364,29 @@ def resolver_tema_cores(
             brand, brand_ink, contraste = garantir_contraste_wcag(paleta.brand, paleta.surface)
         origem = "paleta_nicho"
 
+    brand_deep = calcular_brand_deep(brand)
+    accent, accent_ink, contraste_accent = _resolver_accent(
+        cor_secundaria_manual=cor_secundaria_manual,
+        secundaria_logo=secundaria_logo,
+        paleta=paleta,
+        brand=brand,
+        forcar_paleta_nicho=forcar_paleta_nicho,
+    )
+
     return ResolvedTheme(
         origem=origem,
         paleta_base=paleta_chave,
         brand=brand,
         brand_ink=brand_ink,
         brand_hover=calcular_brand_hover(brand, brand_ink),
+        brand_deep=brand_deep,
+        accent=accent,
+        accent_ink=accent_ink,
         surface=paleta.surface.upper(),
         surface_alt=paleta.surface_alt.upper(),
         ink=paleta.ink.upper(),
         muted=paleta.muted.upper(),
         border=paleta.border.upper(),
         contraste_botao=contraste,
+        contraste_accent=contraste_accent,
     )

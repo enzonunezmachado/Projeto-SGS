@@ -1,5 +1,5 @@
 {% from "icons.html" import render_icon %}
-<section class="relative overflow-hidden border-b border-slate-800 bg-[#0B1120] text-slate-50">
+<section class="relative overflow-hidden border-b border-white/10 bg-[var(--brand-deep)] text-slate-50">
   {% if assets.hero_rel_path %}
     <img
       src="{{ assets.hero_rel_path }}"
@@ -10,7 +10,7 @@
     />
     <div
       class="absolute inset-0"
-      style="background: linear-gradient(95deg, rgba(11, 17, 32, 0.96) 0%, rgba(11, 17, 32, 0.86) 54%, rgba(11, 17, 32, 0.48) 100%);"
+      style="background: linear-gradient(95deg, color-mix(in srgb, var(--brand-deep) 96%, transparent) 0%, color-mix(in srgb, var(--brand-deep) 86%, transparent) 54%, color-mix(in srgb, var(--brand-deep) 50%, transparent) 100%);"
       aria-hidden="true"
     ></div>
   {% else %}
@@ -23,8 +23,9 @@
 
   <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
     <div class="max-w-2xl">
-      <p class="text-sm font-medium tracking-[0.01em] text-slate-300">
-        {{ copy.hero.eyebrow }}
+      <p class="flex items-center gap-2.5 text-sm font-medium tracking-[0.01em] text-slate-200">
+        <span class="inline-block h-0.5 w-6 shrink-0 bg-[var(--accent)]" aria-hidden="true"></span>
+        <span>{{ copy.hero.eyebrow }}</span>
       </p>
 
       <h1 class="hero-title mt-3 font-bold text-white">
@@ -39,7 +40,7 @@
         <a
           href="#orcamento"
           data-cta="hero"
-          class="btn-brand w-full sm:w-auto ring-1 ring-white/15"
+          class="btn-accent w-full sm:w-auto ring-1 ring-white/15"
         >
           <span>{{ copy.hero.cta_label }}</span>
           {{ render_icon('arrow-right', 'w-4 h-4') }}
