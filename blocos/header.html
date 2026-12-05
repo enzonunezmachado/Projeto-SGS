@@ -28,28 +28,19 @@
       {% endif %}
     </a>
 
-    {# Zona 2: 3 âncoras limpas no desktop #}
-    <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-2 text-sm font-medium text-[var(--muted)]">
-      <a href="#servicos" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-        Serviços
-      </a>
-      <a href="#obras" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-        Obras
-      </a>
-      <a href="#duvidas" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-        Dúvidas
-      </a>
-    </nav>
-
-    {# Zona 3: Telefone pill no desktop + botão hambúrguer no mobile #}
+    {# Zona 2 (direita no desktop): âncoras alinhadas ao canto direito + botão hambúrguer no mobile #}
     <div class="flex items-center gap-4 shrink-0">
-      <a
-        href="tel:+{{ facts.whatsapp_e164 }}"
-        class="hidden md:inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--ink)] shadow-sm transition hover:border-[var(--brand)] hover:text-[var(--brand)] whitespace-nowrap tabular-nums"
-      >
-        {{ render_icon('phone', 'w-4 h-4 text-[var(--brand)]') }}
-        <span>{{ facts.telefone_exibicao }}</span>
-      </a>
+      <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-2 text-sm font-medium text-[var(--muted)]">
+        <a href="#servicos" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+          Serviços
+        </a>
+        <a href="#obras" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+          Obras
+        </a>
+        <a href="#duvidas" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+          Dúvidas
+        </a>
+      </nav>
 
       <button
         type="button"
