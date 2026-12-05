@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 1.4 (Workspace unificado `core/workspace.py` + `meta.json` por cliente)** (`core/schemas.py`, `core/workspace.py`, `gerar.py`, `painel.py`, `tests/test_v2_workspace.py`).
-- **Microfase atual (próxima a executar):** **V2 — MT 2.1 (Estruturador de dados brutos com Gemini: `core/intake_parser.py`)** conforme `docs/PLANO_V2.md`.
-- **Último teste rodado:** MT 1.3 validada na VM (67/67 testes OK, `styles.css` entre 27.6 KB e 28.4 KB). MT 1.4 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
+- **Última etapa concluída:** **V2 — MT 2.1 (Extrator de Intake via Gemini: `core/intake_parser.py`)** (`core/intake_parser.py`, `tests/test_v2_intake_parser.py`).
+- **Microfase atual (próxima a executar):** **V2 — MT 2.2 (Coletor oficial do Google Maps opcional: `core/maps_fetcher.py`)** conforme `docs/PLANO_V2.md`.
+- **Último teste rodado:** MT 1.4 validada na VM (73/73 testes OK). MT 2.1 pronta para validação na VM (`unittest` e `git push`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (V2 — MT 2.1)
+## 4. Próxima Ação Exata (V2 — MT 2.2)
 
 Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes, `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
-1. **MT 2.1:** Criar `core/intake_parser.py` para transformar texto colado do Google Maps ou anotações soltas em `IntakeDraft(facts_dict, campos_faltantes, alertas)` usando normalização determinística em Python (WhatsApp `55`+DDD, UF, `#RRGGBB`) + `google-genai` (`gemini-3.5-flash-lite`) com zero alucinação de fatos ausentes (`null`/`[]`), e cobrir em `tests/test_v2_intake_parser.py`.
+1. **MT 2.2:** Criar `core/maps_fetcher.py` para coleta oficial opcional via Google Places API (New) com `urllib.request`, `X-Goog-FieldMask` mínimo, filtro de avaliações `>= 4★`, cache em `cache/maps_<slug>.json`, chave opcional `GOOGLE_MAPS_API_KEY` no `.env.example` e cobertura com mocks em `tests/test_v2_maps_fetcher.py`.

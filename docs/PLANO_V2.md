@@ -21,7 +21,7 @@
 - [x] **MT 1.2** — Rótulos, navegação e textos 100% dirigidos pelo `nichos/<nicho>/config.json`
 - [x] **MT 1.3** — Motor de Presets curados (`header_style`, `section_order` e contraste de logo)
 - [x] **MT 1.4** — Unificação do Workspace (`core/workspace.py`) + metadados (`meta.json`)
-- [ ] **MT 2.1** — Estruturador de dados brutos com Gemini (`core/intake_parser.py`)
+- [x] **MT 2.1** — Estruturador de dados brutos com Gemini (`core/intake_parser.py`)
 - [ ] **MT 2.2** — Coletor oficial do Google Maps opcional (`core/maps_fetcher.py`)
 - [ ] **MT 3.1** — Servidor local FastAPI + Dashboard de clientes (`painel_web/server.py`)
 - [ ] **MT 3.2** — Editor visual sem JSON cru + drag-and-drop de mídia
@@ -90,8 +90,8 @@
 ### MT 2.1 — Estruturador de Dados Brutos (`core/intake_parser.py`)
 - **Objetivo:** Transformar texto copiado da ficha do Google Maps ou anotações soltas em rascunho de `ClientFacts` válido, sem inventar dados ausentes.
 - **Arquivos criados:**
-  - `core/intake_parser.py` *(novo)*: regex determinístico (WhatsApp `55`+DDD, UF, `#RRGGBB`) + `google-genai` estruturado retornando `IntakeDraft(facts_dict, campos_faltantes, alertas)` e `null`/`[]` para dados não citados.
-  - `tests/test_v2_intake_parser.py`: testes com mock garantindo zero alucinação de anos de experiência/reviews e normalização exata de telefone.
+  - `core/intake_parser.py` *(novo)*: `IntakeResult` + `IntakeDados` compatíveis com `ClientFacts`, regex determinístico (WhatsApp `55`+DDD, UF, `#RRGGBB`, sanitização de `"N/A"`/`"Não informado"`/`""` para `None`), `google-genai` em `temperature=0.0` com trava anti-alucinação, `criar_rascunho_de_texto()` integrado a `core/workspace.py` e CLI (`python -m core.intake_parser`).
+  - `tests/test_v2_intake_parser.py`: testes com mock garantindo texto completo, texto mínimo com `campos_faltantes`, sanitização de lixo pós-IA e persistência em `rascunho`.
 - **Critério de pronto:** Suíte 100% verde + teste real estruturando texto colado do Maps.
 
 ### MT 2.2 — Coletor Oficial do Google Maps (`core/maps_fetcher.py`, opcional via `.env`)
