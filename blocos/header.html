@@ -1,5 +1,5 @@
 {% from "icons.html" import render_icon %}
-<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-white/90 backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-white/90 backdrop-blur-md" data-site-header>
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 md:h-20 lg:px-8">
     {# Zona 1: Marca (Logo processada ou Wordmark limpa em linha única) #}
     <a
@@ -28,7 +28,7 @@
       {% endif %}
     </a>
 
-    {# Zona 2: 3 âncoras limpas (sem botões extras competindo com os 3 CTAs) #}
+    {# Zona 2: 3 âncoras limpas no desktop #}
     <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-2 text-sm font-medium text-[var(--muted)]">
       <a href="#servicos" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
         Serviços
@@ -41,44 +41,95 @@
       </a>
     </nav>
 
-    {# Zona 3: Telefone em destaque (pill) no desktop + menu compacto nativo (<details>) no mobile #}
+    {# Zona 3: Telefone pill no desktop + botão hambúrguer no mobile #}
     <div class="flex items-center gap-4 shrink-0">
       <a
         href="tel:+{{ facts.whatsapp_e164 }}"
-        class="hidden sm:inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--ink)] shadow-sm transition hover:border-[var(--brand)] hover:text-[var(--brand)] whitespace-nowrap tabular-nums"
+        class="hidden md:inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-semibold text-[var(--ink)] shadow-sm transition hover:border-[var(--brand)] hover:text-[var(--brand)] whitespace-nowrap tabular-nums"
       >
         {{ render_icon('phone', 'w-4 h-4 text-[var(--brand)]') }}
         <span>{{ facts.telefone_exibicao }}</span>
       </a>
 
-      <details class="relative md:hidden">
-        <summary
-          class="list-none cursor-pointer inline-flex items-center justify-center h-10 px-3 text-sm font-medium text-[var(--ink)] border border-[var(--border)] rounded-[var(--radius)] hover:bg-[var(--surface)] select-none"
-          aria-label="Abrir menu de navegação"
-        >
-          Menu
-        </summary>
-        <nav
-          aria-label="Menu mobile"
-          class="absolute right-0 mt-2 w-48 card-surface p-2 shadow-lg flex flex-col gap-1 text-sm font-medium"
-        >
-          <a href="#servicos" class="px-3 py-2.5 rounded hover:bg-[var(--surface)] text-[var(--ink)]">
-            Serviços
-          </a>
-          <a href="#obras" class="px-3 py-2.5 rounded hover:bg-[var(--surface)] text-[var(--ink)]">
-            Obras
-          </a>
-          <a href="#duvidas" class="px-3 py-2.5 rounded hover:bg-[var(--surface)] text-[var(--ink)]">
-            Dúvidas
-          </a>
-          <a
-            href="tel:+{{ facts.whatsapp_e164 }}"
-            class="mt-1 border-t border-[var(--border)] px-3 py-2.5 text-[var(--muted)] tabular-nums"
-          >
-            {{ facts.telefone_exibicao }}
-          </a>
-        </nav>
-      </details>
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label="Abrir menu"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] md:hidden"
+      >
+        <svg data-icon-open class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" x2="20" y1="6" y2="6" />
+          <line x1="4" x2="20" y1="12" y2="12" />
+          <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+        <svg data-icon-close class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
     </div>
   </div>
+
+  {# Painel dropdown mobile #}
+  <nav
+    id="mobile-nav-panel"
+    data-menu-panel
+    aria-label="Menu mobile"
+    class="hidden border-t border-[var(--border)] bg-white px-4 py-3 shadow-md md:hidden"
+  >
+    <div class="flex flex-col gap-1 text-sm font-medium">
+      <a href="#servicos" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+        Serviços
+      </a>
+      <a href="#obras" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+        Obras
+      </a>
+      <a href="#duvidas" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
+        Dúvidas
+      </a>
+      <a
+        href="tel:+{{ facts.whatsapp_e164 }}"
+        data-menu-link
+        class="mt-2 inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 font-semibold text-[var(--ink)] tabular-nums"
+      >
+        {{ render_icon('phone', 'w-4 h-4 text-[var(--brand)]') }}
+        <span>{{ facts.telefone_exibicao }}</span>
+      </a>
+    </div>
+  </nav>
 </header>
+
+<script>
+(function () {
+  var header = document.querySelector('[data-site-header]');
+  if (!header) return;
+  var btn = header.querySelector('[data-menu-toggle]');
+  var panel = header.querySelector('[data-menu-panel]');
+  var iconOpen = header.querySelector('[data-icon-open]');
+  var iconClose = header.querySelector('[data-icon-close]');
+  if (!btn || !panel) return;
+
+  function setOpen(open) {
+    panel.classList.toggle('hidden', !open);
+    if (iconOpen) iconOpen.classList.toggle('hidden', open);
+    if (iconClose) iconClose.classList.toggle('hidden', !open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  }
+
+  btn.addEventListener('click', function () {
+    setOpen(panel.classList.contains('hidden'));
+  });
+  header.querySelectorAll('[data-menu-link]').forEach(function (link) {
+    link.addEventListener('click', function () { setOpen(false); });
+  });
+  document.addEventListener('click', function (e) {
+    if (!panel.classList.contains('hidden') && !header.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.classList.contains('hidden')) setOpen(false);
+  });
+})();
+</script>
