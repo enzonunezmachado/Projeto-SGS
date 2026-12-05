@@ -31,11 +31,12 @@
       </div>
 
       {# Coluna Direita: Foto real/fallback ou painel técnico limpo (zero imagem quebrada) #}
+      {% set hero_img = assets.hero_rel_path or (assets.galeria_rel_paths[0] if assets.galeria_rel_paths else None) %}
       <div class="lg:col-span-6">
-        {% if assets.hero_rel_path %}
+        {% if hero_img %}
           <div class="h-full min-h-[260px] overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] aspect-[4/3] lg:aspect-auto lg:min-h-[440px]">
             <img
-              src="{{ assets.hero_rel_path }}"
+              src="{{ hero_img }}"
               alt="{{ facts.nome_empresa }} — {{ copy.hero.eyebrow }}"
               class="h-full w-full object-cover"
               loading="eager"
@@ -54,9 +55,8 @@
             </div>
             <ul class="mt-6 divide-y divide-[var(--border)] border-t border-[var(--border)] text-sm text-[var(--ink)]">
               {% for servico in facts.servicos_brutos[:4] %}
-                <li class="flex items-center justify-between py-3">
+                <li class="py-3">
                   <span>{{ servico }}</span>
-                  <span class="text-xs text-[var(--muted)]">Sob medida</span>
                 </li>
               {% endfor %}
             </ul>

@@ -70,7 +70,7 @@
 
         <div class="pt-1">
           <a
-            href="https://www.google.com/maps/search/?api=1&query={{ facts.latitude }},{{ facts.longitude }}"
+            href="https://www.google.com/maps/search/?api=1&query={% if facts.latitude is not none and facts.longitude is not none %}{{ facts.latitude }},{{ facts.longitude }}{% else %}{{ facts.endereco_completo | urlencode }}{% endif %}"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--brand)] underline underline-offset-4 hover:opacity-80"
