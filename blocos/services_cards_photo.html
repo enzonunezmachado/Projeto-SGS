@@ -39,7 +39,7 @@
       {% set total_servicos = copy.servicos|length %}
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
         {% for servico in copy.servicos %}
-          <article class="group card-surface flex flex-col justify-between p-5 hover:-translate-y-0.5 hover:border-[var(--brand)]/40 sm:p-6 {% if total_servicos % 2 == 1 and loop.last %}sm:col-span-2{% endif %}">
+          <article class="reveal reveal-d{{ (loop.index0 % 3) + 1 }} group card-surface flex flex-col justify-between p-5 hover:-translate-y-0.5 hover:border-[var(--brand)]/40 sm:p-6 {% if total_servicos % 2 == 1 and loop.last %}sm:col-span-2{% endif %}">
             <div>
               <div class="flex items-center justify-between gap-3">
                 <span class="text-xs font-semibold text-[var(--brand)] tabular-nums">

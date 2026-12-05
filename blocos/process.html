@@ -12,7 +12,7 @@
     {% set process_cols = 'md:grid-cols-4' if copy.como_trabalhamos|length == 4 else 'md:grid-cols-3' %}
     <ol class="mt-10 grid grid-cols-1 gap-6 {{ process_cols }}">
       {% for passo in copy.como_trabalhamos %}
-        <li class="flex flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--brand)]/40 hover:shadow-md">
+        <li class="reveal reveal-d{{ (loop.index0 % 3) + 1 }} flex flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--brand)]/40 hover:shadow-md">
           <div>
             <span class="text-xs font-semibold text-[var(--brand)] tabular-nums">
               Etapa {{ '%02d'|format(loop.index) }}
