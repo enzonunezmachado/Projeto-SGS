@@ -4,14 +4,15 @@
     .sgs-step-line { left: 44px; right: 0; top: 20px; bottom: auto; height: 1px; width: auto; }
   }
 </style>
+{% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
 <section class="border-b border-[var(--border)] bg-[var(--surface-alt)] py-14 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl">
       <p class="text-sm font-semibold tracking-tight text-[var(--brand)]">
-        Processo de atendimento
+        {{ lbl.process_eyebrow if lbl else 'Processo de atendimento' }}
       </p>
       <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
-        Do pedido organizado à instalação na obra
+        {{ lbl.process_titulo if lbl else 'Do pedido organizado à instalação na obra' }}
       </h2>
     </div>
 

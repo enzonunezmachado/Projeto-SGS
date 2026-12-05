@@ -29,19 +29,20 @@
     </a>
 
     {# Zona 2 (direita no desktop): âncoras alinhadas ao canto direito + botão hambúrguer no mobile #}
+    {% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
     <div class="flex items-center gap-4 shrink-0">
       <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-2 text-sm font-medium text-[var(--muted)]">
         <a href="#servicos" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-          Serviços
+          {{ lbl.nav_servicos if lbl else 'Serviços' }}
         </a>
         <a href="#obras" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-          Obras
+          {{ lbl.nav_galeria if lbl else 'Obras' }}
         </a>
         <a href="#orcamento" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-          Orçamento
+          {{ lbl.nav_orcamento if lbl else 'Orçamento' }}
         </a>
         <a href="#duvidas" class="whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-          Dúvidas
+          {{ lbl.nav_faq if lbl else 'Dúvidas' }}
         </a>
       </nav>
 
@@ -75,16 +76,16 @@
   >
     <div class="flex flex-col gap-1 text-sm font-medium">
       <a href="#servicos" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-        Serviços
+        {{ lbl.nav_servicos if lbl else 'Serviços' }}
       </a>
       <a href="#obras" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-        Obras
+        {{ lbl.nav_galeria if lbl else 'Obras' }}
       </a>
       <a href="#orcamento" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-        Orçamento
+        {{ lbl.nav_orcamento if lbl else 'Orçamento' }}
       </a>
       <a href="#duvidas" data-menu-link class="rounded-[var(--radius)] px-3 py-2.5 text-[var(--ink)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--brand)]">
-        Dúvidas
+        {{ lbl.nav_faq if lbl else 'Dúvidas' }}
       </a>
       <a
         href="tel:+{{ facts.whatsapp_e164 }}"

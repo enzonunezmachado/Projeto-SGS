@@ -10,15 +10,16 @@
 {% else %}
   {% set review_grid_cols = 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' %}
 {% endif %}
+{% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
 <section aria-label="Avaliações de clientes" class="border-b border-[var(--border)] bg-[var(--surface)] py-14 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div class="max-w-2xl">
         <p class="text-sm font-semibold tracking-tight text-[var(--brand)]">
-          Avaliações verificadas
+          {{ lbl.reviews_eyebrow if lbl else 'Avaliações verificadas' }}
         </p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
-          O que clientes de {{ facts.cidade }} dizem sobre o serviço
+          {{ (lbl.reviews_titulo if lbl else 'O que clientes de {cidade} dizem sobre o serviço') | replace('{cidade}', facts.cidade) }}
         </h2>
       </div>
 

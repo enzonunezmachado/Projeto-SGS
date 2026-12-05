@@ -9,17 +9,18 @@
 {% else %}
   {% set services_grid_cols = 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' %}
 {% endif %}
+{% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
 <section id="servicos" class="border-b border-[var(--border)] bg-[var(--surface)] py-14 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl">
       <p class="text-sm font-semibold tracking-tight text-[var(--brand)]">
-        Especialidades da oficina
+        {{ lbl.servicos_eyebrow if lbl else 'Especialidades da oficina' }}
       </p>
       <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
         {{ copy.servicos_titulo }}
       </h2>
       <p class="mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-        Fabricação própria e instalação técnica para residências, comércios e galpões em {{ facts.cidade }} - {{ facts.uf }}.
+        {{ (lbl.servicos_subtitulo_grid if lbl else 'Fabricação própria e instalação técnica para residências, comércios e galpões em {cidade} - {uf}.') | replace('{cidade}', facts.cidade) | replace('{uf}', facts.uf) }}
       </p>
     </div>
 

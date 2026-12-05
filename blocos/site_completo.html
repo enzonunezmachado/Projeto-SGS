@@ -39,7 +39,9 @@
   {% include "faq.html" %}
   {% include "location_footer.html" %}
 
-  {% set wa_float_msg = copy.cta_whatsapp_texto if (copy.cta_whatsapp_texto is defined and copy.cta_whatsapp_texto) else ("Olá, " ~ facts.nome_empresa ~ "! Vim pelo site e gostaria de solicitar um orçamento.") %}
+  {% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
+  {% set wa_padrao_fallback = (lbl.cta_whatsapp_padrao if lbl else "Olá, {empresa}! Vim pelo site e gostaria de solicitar um orçamento.") | replace('{empresa}', facts.nome_empresa) %}
+  {% set wa_float_msg = copy.cta_whatsapp_texto if (copy.cta_whatsapp_texto is defined and copy.cta_whatsapp_texto) else wa_padrao_fallback %}
   <a
     href="https://wa.me/{{ facts.whatsapp_e164 }}?text={{ wa_float_msg | urlencode }}"
     target="_blank"

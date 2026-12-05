@@ -135,6 +135,73 @@ class NicheQualifierDefaults(BaseModel):
     etapa2_opcao_indeciso: str = Field(min_length=10, max_length=40)
 
 
+class NicheLabels(BaseModel):
+    """Rótulos de navegação e seção dirigidos pelo nicho (retrocompatível)."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    nav_servicos: str = Field(default="Serviços", min_length=2, max_length=24)
+    nav_galeria: str = Field(default="Obras", min_length=2, max_length=24)
+    nav_orcamento: str = Field(default="Orçamento", min_length=2, max_length=24)
+    nav_faq: str = Field(default="Dúvidas", min_length=2, max_length=24)
+
+    servicos_eyebrow: str = Field(default="Especialidades da oficina", min_length=4, max_length=48)
+    servicos_subtitulo_grid: str = Field(
+        default="Fabricação própria e instalação técnica para residências, comércios e galpões em {cidade} - {uf}.",
+        min_length=10,
+        max_length=140,
+    )
+    servicos_subtitulo_editorial: str = Field(
+        default="Projetos sob medida para casas, condomínios e empresas em {cidade} - {uf}, com acabamento reforçado.",
+        min_length=10,
+        max_length=140,
+    )
+    servicos_card_sem_foto_titulo: str = Field(
+        default="Atendimento direto com a oficina", min_length=5, max_length=60
+    )
+    servicos_card_sem_foto_desc: str = Field(
+        default="Medição técnica no local e especificação correta do material antes de fechar o pedido.",
+        min_length=10,
+        max_length=150,
+    )
+
+    process_eyebrow: str = Field(default="Processo de atendimento", min_length=4, max_length=48)
+    process_titulo: str = Field(
+        default="Do pedido organizado à instalação na obra", min_length=8, max_length=80
+    )
+
+    galeria_eyebrow: str = Field(default="Obras realizadas", min_length=3, max_length=48)
+    galeria_titulo: str = Field(
+        default="Serviços entregues em {cidade} e região", min_length=6, max_length=80
+    )
+    galeria_unidade: str = Field(default="da oficina", min_length=3, max_length=40)
+    galeria_alt_prefixo: str = Field(default="Obra executada por", min_length=4, max_length=48)
+
+    reviews_eyebrow: str = Field(default="Avaliações verificadas", min_length=4, max_length=48)
+    reviews_titulo: str = Field(
+        default="O que clientes de {cidade} dizem sobre o serviço", min_length=10, max_length=90
+    )
+
+    faq_eyebrow: str = Field(default="Dúvidas frequentes", min_length=4, max_length=48)
+    faq_titulo: str = Field(default="Antes de pedir seu orçamento", min_length=6, max_length=70)
+    faq_subtitulo: str = Field(
+        default="Respostas diretas sobre prazos, medição no local, garantia e funcionamento do atendimento em {cidade}.",
+        min_length=10,
+        max_length=150,
+    )
+
+    cta_whatsapp_padrao: str = Field(
+        default="Olá, {empresa}! Vim pelo site e gostaria de solicitar um orçamento.",
+        min_length=10,
+        max_length=140,
+    )
+    cta_whatsapp_footer: str = Field(
+        default="Olá, {empresa}! Vim pelo site e gostaria de falar com a oficina.",
+        min_length=10,
+        max_length=140,
+    )
+
+
 class NicheConfig(BaseModel):
     """Configuração plug-and-play em nichos/<nicho>/config.json."""
 
@@ -150,6 +217,7 @@ class NicheConfig(BaseModel):
     radius: str = Field(default="0.5rem", max_length=16)
     blocos_ativos: list[str] = Field(min_length=5, max_length=15)
     qualificador_padrao: NicheQualifierDefaults
+    labels: NicheLabels = Field(default_factory=NicheLabels)
 
     @model_validator(mode="after")
     def _validar_paleta_padrao_existe(self) -> NicheConfig:

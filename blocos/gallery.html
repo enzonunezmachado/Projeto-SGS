@@ -1,5 +1,7 @@
 {% if assets.galeria_rel_paths %}
 {% set total_fotos = assets.galeria_rel_paths|length %}
+{% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
+{% set alt_prefix = lbl.galeria_alt_prefixo if lbl else 'Obra executada por' %}
 <style>
   .sgs-gal-viewport { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; }
   .sgs-gal-track { display: flex; align-items: center; will-change: transform; }
@@ -40,14 +42,14 @@
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div class="max-w-2xl">
         <p class="text-sm font-semibold tracking-tight text-[var(--brand)]">
-          Obras realizadas
+          {{ lbl.galeria_eyebrow if lbl else 'Obras realizadas' }}
         </p>
         <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-3xl">
-          Serviços entregues em {{ facts.cidade }} e região
+          {{ (lbl.galeria_titulo if lbl else 'Serviços entregues em {cidade} e região') | replace('{cidade}', facts.cidade) }}
         </h2>
       </div>
       <p class="text-xs font-medium text-[var(--muted)] tabular-nums sm:text-sm">
-        {{ total_fotos }} {% if total_fotos == 1 %}foto real{% else %}fotos reais{% endif %} da oficina
+        {{ total_fotos }} {% if total_fotos == 1 %}foto real{% else %}fotos reais{% endif %} {{ lbl.galeria_unidade if lbl else 'da oficina' }}
       </p>
     </div>
 
@@ -85,7 +87,7 @@
             <div class="aspect-[4/3] w-full overflow-hidden">
               <img
                 src="{{ assets.galeria_rel_paths[0] }}"
-                alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} (1)"
+                alt="{{ alt_prefix }} {{ facts.nome_empresa }} em {{ facts.cidade }} (1)"
                 class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 loading="lazy"
                 decoding="async"
@@ -107,7 +109,7 @@
                   <div class="aspect-[4/3] w-full overflow-hidden">
                     <img
                       src="{{ foto_path }}"
-                      alt="Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})"
+                      alt="{{ alt_prefix }} {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})"
                       class="h-full w-full object-cover"
                       loading="lazy"
                       decoding="async"
@@ -165,7 +167,7 @@
   var lbNext = lb.querySelector('[data-lb-next]');
   var fotos = [
     {% for foto_path in assets.galeria_rel_paths %}
-      { src: "{{ foto_path }}", alt: "Obra executada por {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})" }{% if not loop.last %},{% endif %}
+      { src: "{{ foto_path }}", alt: "{{ alt_prefix }} {{ facts.nome_empresa }} em {{ facts.cidade }} ({{ loop.index }})" }{% if not loop.last %},{% endif %}
     {% endfor %}
   ];
   var lbIdx = 0;

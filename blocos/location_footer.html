@@ -1,5 +1,6 @@
 {% from "icons.html" import render_icon %}
-{% set wa_final_msg = "Olá, " ~ facts.nome_empresa ~ "! Vim pelo site e gostaria de falar com a oficina." %}
+{% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
+{% set wa_final_msg = (lbl.cta_whatsapp_footer if lbl else "Olá, {empresa}! Vim pelo site e gostaria de falar com a oficina.") | replace('{empresa}', facts.nome_empresa) %}
 <section aria-label="Chamada final para atendimento" class="border-b border-white/10 bg-[var(--brand-deep)] py-14 text-slate-50 sm:py-16">
   <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
     <div class="max-w-2xl border-l-4 border-[var(--accent)] pl-4">
@@ -99,10 +100,10 @@
     <div class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[var(--border)] pt-6 text-xs text-[var(--muted)] sm:flex-row sm:items-center">
       <p>© {{ facts.nome_empresa }} — {{ facts.cidade }} / {{ facts.uf }}</p>
       <nav aria-label="Links do rodapé" class="flex flex-wrap items-center gap-5">
-        <a href="#servicos" class="hover:text-[var(--ink)]">Serviços</a>
-        <a href="#obras" class="hover:text-[var(--ink)]">Obras</a>
-        <a href="#orcamento" class="hover:text-[var(--ink)]">Orçamento</a>
-        <a href="#duvidas" class="hover:text-[var(--ink)]">Dúvidas</a>
+        <a href="#servicos" class="hover:text-[var(--ink)]">{{ lbl.nav_servicos if lbl else 'Serviços' }}</a>
+        <a href="#obras" class="hover:text-[var(--ink)]">{{ lbl.nav_galeria if lbl else 'Obras' }}</a>
+        <a href="#orcamento" class="hover:text-[var(--ink)]">{{ lbl.nav_orcamento if lbl else 'Orçamento' }}</a>
+        <a href="#duvidas" class="hover:text-[var(--ink)]">{{ lbl.nav_faq if lbl else 'Dúvidas' }}</a>
       </nav>
     </div>
   </div>

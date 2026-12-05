@@ -75,5 +75,29 @@
       "Acima de 6 metros"
     ],
     "etapa2_opcao_indeciso": "Não sei a medida exata"
+  },
+  "labels": {
+    "nav_servicos": "Serviços",
+    "nav_galeria": "Obras",
+    "nav_orcamento": "Orçamento",
+    "nav_faq": "Dúvidas",
+    "servicos_eyebrow": "Especialidades da oficina",
+    "servicos_subtitulo_grid": "Fabricação própria e instalação técnica para residências, comércios e galpões em {cidade} - {uf}.",
+    "servicos_subtitulo_editorial": "Projetos sob medida para casas, condomínios e empresas em {cidade} - {uf}, com acabamento reforçado.",
+    "servicos_card_sem_foto_titulo": "Atendimento direto com a oficina",
+    "servicos_card_sem_foto_desc": "Medição técnica no local e especificação correta do material antes de fechar o pedido.",
+    "process_eyebrow": "Processo de atendimento",
+    "process_titulo": "Do pedido organizado à instalação na obra",
+    "galeria_eyebrow": "Obras realizadas",
+    "galeria_titulo": "Serviços entregues em {cidade} e região",
+    "galeria_unidade": "da oficina",
+    "galeria_alt_prefixo": "Obra executada por",
+    "reviews_eyebrow": "Avaliações verificadas",
+    "reviews_titulo": "O que clientes de {cidade} dizem sobre o serviço",
+    "faq_eyebrow": "Dúvidas frequentes",
+    "faq_titulo": "Antes de pedir seu orçamento",
+    "faq_subtitulo": "Respostas diretas sobre prazos, medição no local, garantia e funcionamento do atendimento em {cidade}.",
+    "cta_whatsapp_padrao": "Olá, {empresa}! Vim pelo site e gostaria de solicitar um orçamento.",
+    "cta_whatsapp_footer": "Olá, {empresa}! Vim pelo site e gostaria de falar com a oficina."
   }
 }
