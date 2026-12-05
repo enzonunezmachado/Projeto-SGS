@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
-import shutil
 import sys
 from pathlib import Path
 from typing import Optional
@@ -15,8 +13,12 @@ if str(BASE_DIR) not in sys.path:
 
 from core.builder import BuildResult, BuilderError, construir_site
 from core.presets import PRESETS_CURADOS
-
-MAX_FOTOS_GALERIA = 12
+from core.workspace import (
+    MAX_FOTOS_GALERIA,
+    WorkspaceError,
+    registrar_build,
+    sincronizar_para_entrada,
+)
 
 
 def _criar_parser() -> argparse.ArgumentParser:
@@ -100,61 +102,15 @@ def _imprimir_resumo(res: BuildResult) -> None:
 
 def _sincronizar_inputs_planos(slug: str, base_dir: Path = BASE_DIR) -> None:
     """Se existir `inputs/<slug>/dados.json`, sincroniza para `entrada/<slug>/`."""
-    origem = base_dir / "inputs" / slug
-    dados_origem = origem / "dados.json"
-    if not dados_origem.is_file():
-        return
-
-    destino = base_dir / "entrada" / slug
-    fotos_dest = destino / "fotos"
-    destino.mkdir(parents=True, exist_ok=True)
-    if fotos_dest.exists():
-        shutil.rmtree(fotos_dest)
-    fotos_dest.mkdir(parents=True, exist_ok=True)
-
-    dados = json.loads(dados_origem.read_text(encoding="utf-8"))
-    dados["slug"] = slug
-
-    exts = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
-    logo_arq = next((p for p in sorted(origem.iterdir()) if p.is_file() and p.stem == "logo" and p.suffix.lower() in exts), None)
-    if logo_arq:
-        shutil.copy2(logo_arq, destino / logo_arq.name)
-        dados["logo_arquivo"] = logo_arq.name
-    else:
-        dados["logo_arquivo"] = None
-
-    candidatas: list[Path] = []
-    hero_arq = next((p for p in sorted(origem.iterdir()) if p.is_file() and p.stem == "hero" and p.suffix.lower() in exts), None)
-    if hero_arq:
-        candidatas.append(hero_arq)
-
-    galeria_arqs = sorted(
-        p for p in origem.iterdir()
-        if p.is_file() and p.stem.startswith("galeria_") and p.suffix.lower() in exts
-    )
-    candidatas.extend(galeria_arqs)
-
-    if len(candidatas) > MAX_FOTOS_GALERIA:
-        print(
-            f"[AVISO] {len(candidatas)} fotos encontradas em {origem}; "
-            f"usando as {MAX_FOTOS_GALERIA} primeiras."
-        )
-
-    fotos_lista: list[str] = []
-    for arq in candidatas[:MAX_FOTOS_GALERIA]:
-        shutil.copy2(arq, fotos_dest / arq.name)
-        fotos_lista.append(f"fotos/{arq.name}")
-
-    dados["fotos_arquivos"] = fotos_lista
-    (destino / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+    sincronizar_para_entrada(slug, base_dir=base_dir)
 
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = _criar_parser()
     args = parser.parse_args(argv)
-    _sincronizar_inputs_planos(args.cliente)
 
     try:
+        _sincronizar_inputs_planos(args.cliente)
         resultado = construir_site(
             args.cliente,
             nicho_override=args.nicho,
@@ -164,9 +120,17 @@ def main(argv: Optional[list[str]] = None) -> int:
             usar_rembg=not args.sem_rembg,
             preset_override=args.preset,
         )
-    except BuilderError as exc:
+    except (BuilderError, WorkspaceError) as exc:
         print(f"\n[ERRO] {exc}", file=sys.stderr)
         return 1
+
+    if (BASE_DIR / "inputs" / resultado.slug / "dados.json").is_file():
+        registrar_build(
+            resultado.slug,
+            resultado.preset_nome,
+            resultado.css_bytes,
+            base_dir=BASE_DIR,
+        )
 
     _imprimir_resumo(resultado)
     return 0

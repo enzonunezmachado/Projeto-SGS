@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 1.3 (Motor de Presets curados e proteção de contraste da logo)** (`core/presets.py`, `core/schemas.py`, `core/image_processor.py`, `core/builder.py`, `gerar.py`, `blocos/tokens.css`, `blocos/header.html`, `blocos/site_completo.html`, `blocos/services_grid.html`, `blocos/services_cards_photo.html`, `tests/test_v2_presets.py`).
-- **Microfase atual (próxima a executar):** **V2 — MT 1.4 (Unificação do Workspace `core/workspace.py` + `meta.json`)** conforme `docs/PLANO_V2.md`.
-- **Último teste rodado:** MT 1.2 validada 61/61 na VM (`styles.css` em 28.7 KB). MT 1.3 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
+- **Última etapa concluída:** **V2 — MT 1.4 (Workspace unificado `core/workspace.py` + `meta.json` por cliente)** (`core/schemas.py`, `core/workspace.py`, `gerar.py`, `painel.py`, `tests/test_v2_workspace.py`).
+- **Microfase atual (próxima a executar):** **V2 — MT 2.1 (Estruturador de dados brutos com Gemini: `core/intake_parser.py`)** conforme `docs/PLANO_V2.md`.
+- **Último teste rodado:** MT 1.3 validada na VM (67/67 testes OK, `styles.css` entre 27.6 KB e 28.4 KB). MT 1.4 pronta para validação na VM (`unittest`, rebuild `serralheria-gl` e `git push`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (V2 — MT 1.4)
+## 4. Próxima Ação Exata (V2 — MT 2.1)
 
 Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes, `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
-1. **MT 1.4:** Criar `core/workspace.py` para centralizar listagem/criação de clientes em `inputs/<slug>/`, leitura/escrita de `dados.json` e `meta.json` (`status`, `deploy_url`, `preset`, `atualizado_em`), gestão de imagens e sincronização `inputs/` -> `entrada/`; atualizar `gerar.py` para usar `core/workspace.py` e gravar `status="gerado"` ao concluir; cobrir em `tests/test_v2_workspace.py`.
+1. **MT 2.1:** Criar `core/intake_parser.py` para transformar texto colado do Google Maps ou anotações soltas em `IntakeDraft(facts_dict, campos_faltantes, alertas)` usando normalização determinística em Python (WhatsApp `55`+DDD, UF, `#RRGGBB`) + `google-genai` (`gemini-3.5-flash-lite`) com zero alucinação de fatos ausentes (`null`/`[]`), e cobrir em `tests/test_v2_intake_parser.py`.

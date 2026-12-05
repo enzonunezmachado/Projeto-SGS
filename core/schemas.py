@@ -9,6 +9,7 @@ Separa estritamente:
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -106,6 +107,26 @@ class ClientFacts(BaseModel):
         if not limpos:
             raise ValueError("servicos_brutos deve conter ao menos 1 serviço não vazio.")
         return limpos
+
+
+def _agora_iso_utc() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class ClientMeta(BaseModel):
+    """Metadados operacionais por cliente armazenados em inputs/<slug>/meta.json."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=64)
+    nicho: str = Field(default="serralheria", pattern=r"^[a-z0-9_-]+$", max_length=40)
+    status: Literal["rascunho", "gerado", "publicado"] = "rascunho"
+    preset: Optional[str] = Field(default=None, max_length=40)
+    criado_em: str = Field(default_factory=_agora_iso_utc)
+    atualizado_em: str = Field(default_factory=_agora_iso_utc)
+    ultimo_build_em: Optional[str] = None
+    ultimo_build_css_bytes: Optional[int] = Field(default=None, ge=0)
+    deploy_url: Optional[str] = None
 
 
 class NichePalette(BaseModel):

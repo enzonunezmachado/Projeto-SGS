@@ -20,7 +20,7 @@
 - [x] **MT 1.1** — Paleta dupla (`--brand`, `--accent`, `--brand-deep`) e extração pré-`rembg`
 - [x] **MT 1.2** — Rótulos, navegação e textos 100% dirigidos pelo `nichos/<nicho>/config.json`
 - [x] **MT 1.3** — Motor de Presets curados (`header_style`, `section_order` e contraste de logo)
-- [ ] **MT 1.4** — Unificação do Workspace (`core/workspace.py`) + metadados (`meta.json`)
+- [x] **MT 1.4** — Unificação do Workspace (`core/workspace.py`) + metadados (`meta.json`)
 - [ ] **MT 2.1** — Estruturador de dados brutos com Gemini (`core/intake_parser.py`)
 - [ ] **MT 2.2** — Coletor oficial do Google Maps opcional (`core/maps_fetcher.py`)
 - [ ] **MT 3.1** — Servidor local FastAPI + Dashboard de clientes (`painel_web/server.py`)

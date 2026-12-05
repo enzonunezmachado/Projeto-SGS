@@ -13,10 +13,18 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-BASE_DIR = Path(__file__).resolve().parent
+from core.workspace import (
+    BASE_DIR,
+    EXTS_IMAGEM,
+    WorkspaceError,
+    descobrir_midia_cliente,
+    listar_clientes,
+    resolver_caminhos_cliente,
+    salvar_cliente,
+)
+
 INPUTS_DIR = BASE_DIR / "inputs"
 DIST_DIR = BASE_DIR / "dist"
-EXTS_IMAGEM = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
 
 MODELO_DADOS = {
     "slug": "",
@@ -122,10 +130,15 @@ class PainelSGS(tk.Tk):
 
     def _pasta_cliente(self) -> Path | None:
         slug = self.cliente_var.get().strip()
-        return INPUTS_DIR / slug if slug else None
+        if not slug:
+            return None
+        try:
+            return resolver_caminhos_cliente(slug, base_dir=BASE_DIR).inputs_dir
+        except WorkspaceError:
+            return None
 
     def _atualizar_lista_clientes(self, selecionar: str | None = None) -> None:
-        clientes = sorted(p.name for p in INPUTS_DIR.iterdir() if p.is_dir())
+        clientes = [item.slug for item in listar_clientes(base_dir=BASE_DIR)]
         self.combo["values"] = clientes
         if selecionar and selecionar in clientes:
             self.cliente_var.set(selecionar)
@@ -134,26 +147,27 @@ class PainelSGS(tk.Tk):
         self._carregar_cliente()
 
     def _carregar_cliente(self) -> None:
-        pasta = self._pasta_cliente()
-        if not pasta:
+        slug = self.cliente_var.get().strip()
+        if not slug:
             return
-        dados_path = pasta / "dados.json"
-        if dados_path.is_file():
+        try:
+            paths = resolver_caminhos_cliente(slug, base_dir=BASE_DIR)
+        except WorkspaceError:
+            return
+        if paths.dados_path.is_file():
             self.texto_dados.delete("1.0", "end")
-            self.texto_dados.insert("1.0", dados_path.read_text(encoding="utf-8"))
+            self.texto_dados.insert("1.0", paths.dados_path.read_text(encoding="utf-8"))
         self._atualizar_status_imagens()
-        dist_index = DIST_DIR / pasta.name / "index.html"
-        self.btn_abrir.configure(state="normal" if dist_index.is_file() else "disabled")
+        self.btn_abrir.configure(state="normal" if paths.dist_index_path.is_file() else "disabled")
 
     def _atualizar_status_imagens(self) -> None:
         pasta = self._pasta_cliente()
         if not pasta or not pasta.exists():
             return
-        arquivos = [p for p in pasta.iterdir() if p.is_file() and p.suffix.lower() in EXTS_IMAGEM]
-        tem_logo = any(p.stem == "logo" for p in arquivos)
-        tem_hero = any(p.stem == "hero" for p in arquivos)
-        qtd_gal = sum(1 for p in arquivos if p.stem.startswith("galeria_"))
-        self.logo_status_var.set("Logo: ok" if tem_logo else "Logo: nenhum")
+        logo_arq, fotos = descobrir_midia_cliente(pasta, avisar_truncamento=False)
+        tem_hero = any(p.stem == "hero" for p in fotos)
+        qtd_gal = sum(1 for p in fotos if p.stem.startswith("galeria_"))
+        self.logo_status_var.set("Logo: ok" if logo_arq else "Logo: nenhum")
         self.hero_status_var.set("Hero: ok" if tem_hero else "Hero: nenhum")
         self.galeria_status_var.set(f"Galeria: {qtd_gal} foto(s)")
 
@@ -162,13 +176,11 @@ class PainelSGS(tk.Tk):
         if not nome:
             return
         slug = _normalizar_slug(nome)
-        pasta = INPUTS_DIR / slug
-        pasta.mkdir(parents=True, exist_ok=True)
-        dados_path = pasta / "dados.json"
-        if not dados_path.exists():
+        paths = resolver_caminhos_cliente(slug, base_dir=BASE_DIR)
+        if not paths.dados_path.exists():
             modelo = dict(MODELO_DADOS)
             modelo["slug"] = slug
-            dados_path.write_text(json.dumps(modelo, ensure_ascii=False, indent=2), encoding="utf-8")
+            salvar_cliente(slug, modelo, base_dir=BASE_DIR)
         self._atualizar_lista_clientes(selecionar=slug)
         self._log(f"[OK] Cliente '{slug}' pronto em inputs/{slug}/")
 
@@ -223,11 +235,11 @@ class PainelSGS(tk.Tk):
             return
         conteudo = self.texto_dados.get("1.0", "end").strip()
         try:
-            json.loads(conteudo)
-        except json.JSONDecodeError as exc:
+            payload = json.loads(conteudo)
+            salvar_cliente(pasta.name, payload, base_dir=BASE_DIR)
+        except (json.JSONDecodeError, WorkspaceError) as exc:
             messagebox.showerror("JSON inválido", f"Corrija o dados.json antes de gerar:\n{exc}")
             return
-        (pasta / "dados.json").write_text(conteudo + "\n", encoding="utf-8")
 
         self.btn_gerar.configure(state="disabled")
         self.btn_abrir.configure(state="disabled")
