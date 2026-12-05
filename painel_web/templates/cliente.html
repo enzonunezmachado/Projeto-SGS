@@ -17,22 +17,68 @@
 <section class="stats-strip" aria-label="Metadados e mídias">
   <div class="stat-card">
     <div class="stat-label">Situação</div>
-    <div class="stat-value status-{{ meta.status }}" style="font-size: 18px;">{{ status_rotulo }}</div>
+    <div id="stat-status" class="stat-value status-{{ meta.status }}" style="font-size: 18px;">{{ status_rotulo }}</div>
   </div>
   <div class="stat-card">
     <div class="stat-label">Último build</div>
-    <div class="stat-value tabular" style="font-size: 16px;">{{ build_info.ultimo_build_em }}</div>
+    <div id="stat-ultimo-build" class="stat-value tabular" style="font-size: 16px;">{{ build_info.ultimo_build_em }}</div>
   </div>
   <div class="stat-card">
     <div class="stat-label">Peso do CSS</div>
-    <div class="stat-value tabular" style="font-size: 18px;">{{ build_info.css_kb }}</div>
+    <div id="stat-css-kb" class="stat-value tabular" style="font-size: 18px;">{{ build_info.css_kb }}</div>
   </div>
   <div class="stat-card">
     <div class="stat-label">Mídia em inputs/{{ facts.slug }}/</div>
-    <div class="stat-value tabular" style="font-size: 16px;">
+    <div id="midia-resumo-stat" class="stat-value tabular" style="font-size: 16px;">
       {% if midia.tem_logo %}Logo ok{% else %}Sem logo{% endif %} · {{ midia.qtd_fotos }} foto(s)
     </div>
   </div>
+</section>
+
+<section class="panel" aria-label="Geração do site">
+  <div class="build-bar">
+    <div>
+      <h2 class="panel-title">Gerar site estático</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">Compila HTML + CSS sob medida em dist/{{ facts.slug }}/ usando os dados e mídias salvos.</p>
+    </div>
+    <div class="build-actions">
+      <button id="btn-gerar-sem-ia" type="button" class="btn">Gerar rascunho (sem IA)</button>
+      <button id="btn-gerar-com-ia" type="button" class="btn btn-primary">Gerar com IA</button>
+    </div>
+  </div>
+  <div id="build-feedback" class="alert" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
+</section>
+
+<section id="secao-midia" class="panel" data-slug="{{ facts.slug }}">
+  <div class="toolbar" style="margin-bottom: 12px;">
+    <div>
+      <h2 class="panel-title">Logo e Galeria de Fotos</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">Arraste ou clique para enviar imagens (.jpg, .png, .webp até 10 MB).</p>
+    </div>
+    <span id="galeria-contador" class="mono" style="font-weight: 700;">{{ midia.qtd_fotos }} / 12 fotos</span>
+  </div>
+
+  <div id="midia-feedback" class="alert" style="display: none;"></div>
+
+  <div class="grid-2">
+    <div>
+      <div id="dropzone-logo" class="dropzone" tabindex="0" role="button" aria-label="Enviar logo">
+        <strong>Enviar Logo da Empresa</strong>
+        <span>Arraste uma imagem ou clique para substituir a logo atual</span>
+        <input id="input-logo" type="file" accept=".jpg,.jpeg,.png,.webp" hidden>
+      </div>
+      <div id="logo-preview"></div>
+    </div>
+    <div>
+      <div id="dropzone-fotos" class="dropzone" tabindex="0" role="button" aria-label="Enviar fotos da galeria">
+        <strong>Adicionar Fotos da Galeria (máx. 12)</strong>
+        <span>Arraste uma ou várias fotos ou clique para selecionar</span>
+        <input id="input-fotos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden>
+      </div>
+    </div>
+  </div>
+
+  <div id="galeria-grade" class="thumb-grid"></div>
 </section>
 
 <div id="editor-feedback" class="alert" style="display: none;"></div>
@@ -278,4 +324,5 @@
   });
 })();
 </script>
+<script src="/static/midia.js"></script>
 {% endblock %}

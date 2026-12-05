@@ -321,7 +321,106 @@ input:focus, select:focus, textarea:focus {
   border-top: 1px solid var(--border);
 }
 
+.build-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.build-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dropzone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--surface-alt);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.dropzone:hover, .dropzone-ativa {
+  border-color: var(--primary);
+  background: #eff6ff;
+}
+
+.dropzone strong { display: block; margin-bottom: 4px; }
+.dropzone span { font-size: 12px; color: var(--muted); }
+
+.logo-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.logo-thumb {
+  width: 96px;
+  height: 56px;
+  object-fit: contain;
+  background: var(--surface-alt);
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.thumb-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.thumb-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.thumb-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--surface-alt);
+}
+
+.thumb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+}
+
+.thumb-name {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 900px) {
   .stats-strip, .grid-2, .grid-3, .preset-grid { grid-template-columns: 1fr; }
+  .thumb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topbar-inner { flex-wrap: wrap; }
 }
+

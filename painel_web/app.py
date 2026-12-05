@@ -12,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 
 from core.workspace import BASE_DIR
 from painel_web.routes_clientes import router as clientes_router
+from painel_web.routes_midia import router as midia_router
 
 PAINEL_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = PAINEL_DIR / "templates"
@@ -28,6 +29,7 @@ def criar_app(base_dir: Optional[Path] = None) -> FastAPI:
     application.state.templates = templates
     application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     application.include_router(clientes_router)
+    application.include_router(midia_router)
     return application
 
 

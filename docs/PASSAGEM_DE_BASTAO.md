@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 3.1 (Base do Dashboard Web Local em FastAPI: `painel_web/`)** (`painel_web/app.py`, `painel_web/routes_clientes.py`, templates, CSS e `tests/test_v2_painel_web.py`). *(Nota: MT 2.2 `core/maps_fetcher.py` adiada deliberadamente como extensão opcional futura.)*
-- **Microfase atual (próxima a executar):** **V2 — MT 3.2 (Drag-and-drop de mídia com miniaturas em `painel_web/`)** conforme `docs/PLANO_V2.md`.
-- **Último teste rodado:** MT 2.1 validada na VM (79/79 testes OK). MT 3.1 pronta para validação na VM (`pip install -r requirements.txt` e `python -m unittest discover -s tests`).
+- **Última etapa concluída:** **V2 — MT 3.2 (Gestão de Mídia drag-and-drop com miniaturas e Disparo de Build no Painel Web)** (`painel_web/routes_midia.py`, `painel_web/static/midia.js`, `painel_web/templates/cliente.html`, `tests/test_v2_painel_midia.py`).
+- **Microfase atual (próxima a executar):** **V2 — MT 3.3 (Preview 390px/1440px + Deploy Cloudflare Pages / ZIP)** conforme `docs/PLANO_V2.md`.
+- **Último teste rodado:** MT 3.1 validada na VM (84/84 testes OK). MT 3.2 pronta para validação na VM (`python -m unittest discover -s tests`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (V2 — MT 3.2)
+## 4. Próxima Ação Exata (V2 — MT 3.3)
 
 Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes, `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
-1. **MT 3.2:** Adicionar upload e gerenciamento visual de imagens (Logo, Hero e até 12 fotos de Galeria com miniaturas, reordenação/substituição e exclusão segura em `inputs/<slug>/`) no painel web (`painel_web/routes_midia.py` e `painel_web/templates/cliente.html`), cobrindo com testes em `tests/test_v2_painel_web.py`.
+1. **MT 3.3:** Criar `core/deployer.py` e rotas de preview/deploy no painel web (`painel_web/routes_build.py` ou extensão modular) para inspecionar `dist/<slug>/index.html` em `390px` e `1440px` via `<iframe>` local e publicar em 1 clique via `wrangler pages deploy` (ou exportar `.zip` pronto para Upload Assets se `wrangler` não estiver disponível), cobrindo com `tests/test_v2_deployer.py`.

@@ -24,8 +24,8 @@
 - [x] **MT 2.1** — Estruturador de dados brutos com Gemini (`core/intake_parser.py`)
 - [~] **MT 2.2** — Coletor oficial do Google Maps (`core/maps_fetcher.py`) *(adiada — opcional futuro)*
 - [x] **MT 3.1** — Servidor local FastAPI + Dashboard de clientes (`painel_web/app.py`, `routes_clientes.py`)
-- [ ] **MT 3.2** — Drag-and-drop de mídia com miniaturas e melhorias no editor visual
-- [ ] **MT 3.3** — Build no painel, Preview 390px/1440px e Deploy Cloudflare Pages / ZIP
+- [x] **MT 3.2** — Gestão de mídia drag-and-drop com miniaturas + disparo de build no painel
+- [ ] **MT 3.3** — Preview 390px/1440px e Deploy Cloudflare Pages / ZIP
 
 ---
 
@@ -110,12 +110,13 @@
   - `tests/test_v2_painel_web.py`: testes com `TestClient` em workspace temporário + bloqueio de path traversal em `slug`.
 - **Critério de pronto:** `python -m painel_web.app` abre em `http://127.0.0.1:8000` e suíte `unittest` 100% verde.
 
-### MT 3.2 — Editor Visual Sem JSON Cru + Drag-and-Drop de Mídia
-- **Objetivo:** Formulário estruturado, botão *"Estruturar com Gemini"* (e *"Buscar no Maps"*), color pickers, cards clicáveis dos 5 presets e upload drag-and-drop de Logo, Hero e Galeria com miniaturas.
+### MT 3.2 — Gestão de Mídia (Drag-and-Drop + Miniaturas) e Disparo de Build
+- **Objetivo:** Upload visual com drag-and-drop, grade de miniaturas (`X / 12 fotos`), remoção segura e geração do site direto na tela do cliente (`Gerar rascunho (sem IA)` / `Gerar com IA`).
 - **Arquivos criados/alterados:**
-  - `painel_web/routes_cliente.py` e `painel_web/templates/cliente_editor.html`.
-  - `tests/test_v2_painel_web.py`: salvar formulário, validação amigável e upload multipart.
-- **Critério de pronto:** Configurar cliente do zero no navegador sem tocar em JSON cru.
+  - `painel_web/routes_midia.py` *(novo)*: `GET/POST/DELETE` de mídia com validação de extensão/tamanho (10 MB), trava de 12 fotos, bloqueio de path traversal e `POST /api/clientes/{slug}/gerar`.
+  - `painel_web/app.py`, `painel_web/templates/cliente.html`, `painel_web/static/midia.js`, `painel_web/static/painel.css`: interface de mídia e barra de build sem `innerHTML`.
+  - `tests/test_v2_painel_midia.py`: cobertura completa com `TestClient` em workspace temporário.
+- **Critério de pronto:** Enviar logo/fotos, remover miniaturas e disparar build direto pelo navegador com suíte 100% verde.
 
 ### MT 3.3 — Build no Painel, Preview 390px/1440px e Deploy Cloudflare Pages / ZIP
 - **Objetivo:** Gerar site, inspecionar em `390px` e `1440px` via `<iframe>` local e publicar em 1 clique via `wrangler pages deploy` (ou exportar `.zip` pronto para *Upload Assets* se `wrangler` não estiver configurado).
