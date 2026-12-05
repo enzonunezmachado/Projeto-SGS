@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Optional
@@ -84,9 +86,53 @@ def _imprimir_resumo(res: BuildResult) -> None:
     print(f"  python -m http.server -d dist/{res.slug} 8080\n")
 
 
+def _sincronizar_inputs_planos(slug: str) -> None:
+    """Se existir `inputs/<slug>/dados.json`, sincroniza para `entrada/<slug>/`."""
+    origem = BASE_DIR / "inputs" / slug
+    dados_origem = origem / "dados.json"
+    if not dados_origem.is_file():
+        return
+
+    destino = BASE_DIR / "entrada" / slug
+    fotos_dest = destino / "fotos"
+    destino.mkdir(parents=True, exist_ok=True)
+    if fotos_dest.exists():
+        shutil.rmtree(fotos_dest)
+    fotos_dest.mkdir(parents=True, exist_ok=True)
+
+    dados = json.loads(dados_origem.read_text(encoding="utf-8"))
+    dados["slug"] = slug
+
+    exts = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
+    logo_arq = next((p for p in sorted(origem.iterdir()) if p.is_file() and p.stem == "logo" and p.suffix.lower() in exts), None)
+    if logo_arq:
+        shutil.copy2(logo_arq, destino / logo_arq.name)
+        dados["logo_arquivo"] = logo_arq.name
+    else:
+        dados["logo_arquivo"] = None
+
+    fotos_lista: list[str] = []
+    hero_arq = next((p for p in sorted(origem.iterdir()) if p.is_file() and p.stem == "hero" and p.suffix.lower() in exts), None)
+    if hero_arq:
+        shutil.copy2(hero_arq, fotos_dest / hero_arq.name)
+        fotos_lista.append(f"fotos/{hero_arq.name}")
+
+    galeria_arqs = sorted(
+        p for p in origem.iterdir()
+        if p.is_file() and p.stem.startswith("galeria_") and p.suffix.lower() in exts
+    )
+    for arq in galeria_arqs:
+        shutil.copy2(arq, fotos_dest / arq.name)
+        fotos_lista.append(f"fotos/{arq.name}")
+
+    dados["fotos_arquivos"] = fotos_lista
+    (destino / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     parser = _criar_parser()
     args = parser.parse_args(argv)
+    _sincronizar_inputs_planos(args.cliente)
 
     try:
         resultado = construir_site(

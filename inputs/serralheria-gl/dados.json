@@ -1,0 +1,30 @@
+{
+  "slug": "serralheria-gl",
+  "nicho": "serralheria",
+  "nome_empresa": "Serralheria GL",
+  "whatsapp_e164": "5511968603213",
+  "telefone_exibicao": "(11) 96860-3213",
+  "cidade": "Embu das Artes",
+  "uf": "SP",
+  "bairro": "Parque Luiza",
+  "endereco_completo": "Av. Rotary, 2963 - Parque Luiza, Embu das Artes - SP, 06816-155",
+  "latitude": null,
+  "longitude": null,
+  "horario_funcionamento": "Seg a Sex: 8h às 17h | Sáb: 8h às 12h",
+  "nota_google": 5.0,
+  "total_avaliacoes": 11,
+  "anos_experiencia": 10,
+  "servicos_brutos": [
+    "Portão basculante automático",
+    "Portão deslizante sob medida",
+    "Cobertura metálica e policarbonato",
+    "Grades de proteção e corrimão",
+    "Estruturas metálicas sob medida",
+    "Automação e manutenção de portões"
+  ],
+  "observacoes_dono": "Atendimento direto em Embu das Artes e região com fabricação própria, acabamento reforçado e cores da marca #323359 e #D39B4B.",
+  "avaliacoes_reais": [],
+  "logo_arquivo": null,
+  "fotos_arquivos": [],
+  "forcar_wordmark": false
+}
