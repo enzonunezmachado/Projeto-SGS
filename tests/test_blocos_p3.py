@@ -95,7 +95,7 @@ class TestBlocosParte3(unittest.TestCase):
         ctas = re.findall(r'data-cta="[^"]+"', html)
         self.assertEqual(
             ctas,
-            ['data-cta="hero"', 'data-cta="qualifier"', 'data-cta="footer"'],
+            ['data-cta="hero"', 'data-cta="qualifier"', 'data-cta="footer"', 'data-cta="floating"'],
         )
         self.assertNotIn("cdn.tailwindcss.com", html)
 

@@ -292,9 +292,9 @@ def construir_site(
     )
 
     ctas_count = len(re.findall(r'data-cta="[^"]+"', html))
-    if ctas_count > 3:
+    if ctas_count > 4:
         raise BuilderError(
-            f"Violação de regra anti-spam: foram encontrados {ctas_count} CTAs (máximo permitido: 3)."
+            f"Violação de regra anti-spam: foram encontrados {ctas_count} CTAs (máximo permitido: 4)."
         )
 
     referencias_assets = sorted(set(re.findall(r'(?:src|href)="(assets/[^"]+)"', html)))

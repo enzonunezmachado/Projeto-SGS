@@ -213,8 +213,8 @@ def _auditar_build(res: BuildResult) -> StressAudit:
     html = res.index_path.read_text(encoding="utf-8")
     warnings: list[str] = []
 
-    if res.ctas_count != 3:
-        warnings.append(f"Esperados 3 CTAs, encontrados {res.ctas_count}.")
+    if res.ctas_count != 4:
+        warnings.append(f"Esperados 4 CTAs, encontrados {res.ctas_count}.")
     if res.css_bytes >= CSS_MAX_BYTES:
         warnings.append(f"CSS excedeu 30 KB ({res.css_bytes} bytes).")
     if res.theme.contraste_botao < 4.5:
@@ -296,7 +296,7 @@ def _cli() -> int:
             f"[{status}] {b.slug:18s} | {b.hero_template:15s} | "
             f"wordmark={str(b.assets.usar_wordmark):5s} | galeria={len(b.assets.galeria_rel_paths)} | "
             f"cor={b.theme.brand} ({b.theme.contraste_botao}:1) | "
-            f"css={b.css_bytes / 1024:.1f}KB | ctas={b.ctas_count}/3"
+            f"css={b.css_bytes / 1024:.1f}KB | ctas={b.ctas_count}/4"
         )
         for aviso in item.warnings:
             print(f"       -> AVISO: {aviso}")

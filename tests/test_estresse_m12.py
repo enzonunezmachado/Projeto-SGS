@@ -35,7 +35,7 @@ class TestEstresseMicrofase12(unittest.TestCase):
             for slug, aud in por_slug.items():
                 self.assertEqual(aud.warnings, [], f"{slug} teve avisos: {aud.warnings}")
                 self.assertTrue(aud.arquivos_locais_ok)
-                self.assertEqual(aud.build.ctas_count, 3)
+                self.assertEqual(aud.build.ctas_count, 4)
                 self.assertGreaterEqual(aud.build.theme.contraste_botao, 4.5)
                 self.assertLess(aud.build.css_bytes, 30_720)
 

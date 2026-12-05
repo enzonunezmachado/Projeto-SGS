@@ -98,7 +98,7 @@ class TestBuilderEndToEnd(unittest.TestCase):
             self.assertTrue(res1.index_path.is_file())
             self.assertTrue(res1.css_path.is_file())
             self.assertLess(res1.css_bytes, 30_720)
-            self.assertEqual(res1.ctas_count, 3)
+            self.assertEqual(res1.ctas_count, 4)
             self.assertFalse(res1.assets.usar_wordmark)
             self.assertEqual(res1.assets.hero_origem, "cliente")
             self.assertGreaterEqual(res1.theme.contraste_botao, 4.5)
@@ -112,7 +112,7 @@ class TestBuilderEndToEnd(unittest.TestCase):
             self.assertIn("HomeAndConstructionBusiness", html)
             self.assertEqual(
                 re.findall(r'data-cta="[^"]+"', html),
-                ['data-cta="hero"', 'data-cta="qualifier"', 'data-cta="footer"'],
+                ['data-cta="hero"', 'data-cta="qualifier"', 'data-cta="footer"', 'data-cta="floating"'],
             )
 
             # 2a geração com --sem-ia e forcar_wordmark=True deve limpar logo.webp antigo e usar cache
