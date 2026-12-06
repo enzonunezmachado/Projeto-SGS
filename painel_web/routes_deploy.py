@@ -261,7 +261,21 @@ async def api_deploy_cloudflare(request: Request, slug: str) -> JSONResponse:
 
     if proc.returncode != 0:
         lower = saida_completa.lower()
-        if any(tok in lower for tok in ("login", "auth", "token", "unauthorized", "credentials")):
+        auth_tokens = (
+            "login",
+            "logged in",
+            "not logged",
+            "not authenticated",
+            "authentication",
+            "auth",
+            "token",
+            "api token",
+            "oauth",
+            "unauthorized",
+            "credentials",
+            "autentic",
+        )
+        if any(tok in lower for tok in auth_tokens):
             msg = (
                 "Falha de autenticação no Cloudflare Wrangler. Execute 'wrangler login' na VM "
                 "ou configure CLOUDFLARE_API_TOKEN."
