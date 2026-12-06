@@ -245,5 +245,70 @@
   if (btnSemIa) btnSemIa.addEventListener("click", function () { dispararBuild(false); });
   if (btnComIa) btnComIa.addEventListener("click", function () { dispararBuild(true); });
 
+  let alvoPaste = "galeria";
+  const botoesPaste = Array.from(document.querySelectorAll("[data-paste-alvo]"));
+  for (const btn of botoesPaste) {
+    btn.addEventListener("click", function () {
+      alvoPaste = btn.dataset.pasteAlvo === "logo" ? "logo" : "galeria";
+      for (const b of botoesPaste) {
+        const ativo = b === btn;
+        b.classList.toggle("ativo", ativo);
+        b.setAttribute("aria-pressed", ativo ? "true" : "false");
+      }
+    });
+  }
+
+  function normalizarArquivoColado(file, idx) {
+    if (!file) return null;
+    if (/\.(jpe?g|png|webp)$/i.test(file.name || "")) return file;
+    const extPorMime = {
+      "image/png": ".png",
+      "image/jpeg": ".jpg",
+      "image/jpg": ".jpg",
+      "image/webp": ".webp",
+    };
+    const ext = extPorMime[(file.type || "").toLowerCase()];
+    if (!ext) return file;
+    return new File([file], "colagem_" + (idx + 1) + ext, { type: file.type });
+  }
+
+  function extrairImagensClipboard(clipboardData) {
+    if (!clipboardData) return [];
+    const imagens = [];
+    if (clipboardData.items && clipboardData.items.length) {
+      for (const item of clipboardData.items) {
+        if (item.kind === "file" && item.type && item.type.startsWith("image/")) {
+          const arq = item.getAsFile();
+          if (arq) imagens.push(normalizarArquivoColado(arq, imagens.length));
+        }
+      }
+    } else if (clipboardData.files && clipboardData.files.length) {
+      for (const arq of clipboardData.files) {
+        if (arq.type && arq.type.startsWith("image/")) {
+          imagens.push(normalizarArquivoColado(arq, imagens.length));
+        }
+      }
+    }
+    return imagens.filter(Boolean);
+  }
+
+  document.addEventListener("paste", function (ev) {
+    const imagens = extrairImagensClipboard(ev.clipboardData);
+    const foco = document.activeElement;
+    const emCampoTexto =
+      foco && (foco.tagName === "INPUT" || foco.tagName === "TEXTAREA" || foco.isContentEditable);
+    if (!imagens.length) {
+      if (emCampoTexto) return;
+      return;
+    }
+
+    ev.preventDefault();
+    if (alvoPaste === "logo") {
+      enviarLogo(imagens[0]);
+      return;
+    }
+    enviarFotos(imagens);
+  });
+
   carregarMidia();
 })();

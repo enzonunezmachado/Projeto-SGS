@@ -14,6 +14,7 @@
   <div class="filter-tabs" role="tablist" aria-label="Modo de cadastro">
     <button type="button" class="filter-tab ativo" data-aba="intake">1. Colar texto (Gemini)</button>
     <button type="button" class="filter-tab" data-aba="manual">2. Cadastro manual</button>
+    <button type="button" class="filter-tab" data-aba="json">3. Importar JSON pronto</button>
   </div>
 </div>
 
@@ -141,6 +142,49 @@
     </div>
   </form>
 </section>
+
+<section id="painel-json" class="panel" style="display: none;">
+  <div class="build-bar" style="margin-bottom: 14px;">
+    <div>
+      <h2 class="panel-title">Importar JSON pronto (ChatGPT / Gemini Web)</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">Copie o prompt com o modelo exato, gere o JSON no chat de sua preferência e cole o resultado abaixo.</p>
+    </div>
+    <div class="build-actions" style="align-items: center;">
+      <button id="btn-copiar-prompt" type="button" class="btn">Copiar prompt + modelo JSON</button>
+      <span id="copiar-status" class="field-hint"></span>
+    </div>
+  </div>
+
+  <div id="json-feedback" class="alert" style="display: none;"></div>
+  <ul id="json-erros" class="alert alert-err" style="display: none; padding-left: 28px;"></ul>
+
+  <form id="form-importar-json">
+    <div class="grid-2">
+      <div class="field">
+        <label for="json-nicho">Nicho do comércio</label>
+        <select id="json-nicho" name="nicho">
+          {% for n in nichos %}
+          <option value="{{ n.slug }}">{{ n.nome_exibicao }} ({{ n.slug }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="json-slug">Identificador / slug (opcional)</label>
+        <input id="json-slug" name="slug" type="text" placeholder="Gerado automaticamente pelo nome se ficar vazio">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="json-bruto">Colar JSON pronto</label>
+      <textarea id="json-bruto" name="json_bruto" rows="10" placeholder='Cole aqui o JSON gerado (com ou sem ```json ... ```).'></textarea>
+    </div>
+
+    <div class="actions-bar">
+      <span class="field-hint">Blocos ```json``` e valores como "N/A" ou "Não informado" são limpos automaticamente.</span>
+      <button id="btn-importar-json" type="submit" class="btn btn-primary">Criar rascunho pelo JSON</button>
+    </div>
+  </form>
+</section>
 {% endblock %}
 
 {% block scripts %}
@@ -149,6 +193,7 @@
   const abas = Array.from(document.querySelectorAll("[data-aba]"));
   const pIntake = document.getElementById("painel-intake");
   const pManual = document.getElementById("painel-manual");
+  const pJson = document.getElementById("painel-json");
 
   for (const btn of abas) {
     btn.addEventListener("click", function () {
@@ -156,6 +201,7 @@
       for (const b of abas) b.classList.toggle("ativo", b === btn);
       pIntake.style.display = qual === "intake" ? "" : "none";
       pManual.style.display = qual === "manual" ? "" : "none";
+      if (pJson) pJson.style.display = qual === "json" ? "" : "none";
     });
   }
 
@@ -286,4 +332,5 @@
   });
 })();
 </script>
+<script src="/static/novo_json.js"></script>
 {% endblock %}
