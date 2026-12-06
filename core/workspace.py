@@ -323,6 +323,33 @@ def registrar_build(
     return meta_atualizado
 
 
+def registrar_deploy(
+    slug: str,
+    deploy_url: str,
+    *,
+    base_dir: Path = BASE_DIR,
+) -> ClientMeta:
+    """Atualiza `meta.json` com status `publicado`, `deploy_url` e timestamp."""
+    paths = resolver_caminhos_cliente(slug, base_dir=base_dir)
+    url_limpa = (deploy_url or "").strip()
+    if not url_limpa:
+        raise WorkspaceError("URL de publicação vazia.")
+
+    agora = agora_iso_utc()
+    facts, meta_atual = carregar_cliente(paths.slug, base_dir=base_dir)
+    meta_atualizado = meta_atual.model_copy(
+        update={
+            "slug": paths.slug,
+            "nicho": facts.nicho,
+            "status": "publicado",
+            "deploy_url": url_limpa,
+            "atualizado_em": agora,
+        }
+    )
+    _escrever_json_atomico(paths.meta_path, meta_atualizado.model_dump(mode="json"))
+    return meta_atualizado
+
+
 def listar_clientes(base_dir: Path = BASE_DIR) -> list[ClientSummary]:
     """Lista ordenadamente todos os clientes válidos em `inputs/`."""
     inputs_root = base_dir / "inputs"

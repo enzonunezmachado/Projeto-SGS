@@ -25,7 +25,7 @@
 - [~] **MT 2.2** — Coletor oficial do Google Maps (`core/maps_fetcher.py`) *(adiada — opcional futuro)*
 - [x] **MT 3.1** — Servidor local FastAPI + Dashboard de clientes (`painel_web/app.py`, `routes_clientes.py`)
 - [x] **MT 3.2** — Gestão de mídia drag-and-drop com miniaturas + disparo de build no painel
-- [ ] **MT 3.3** — Preview 390px/1440px e Deploy Cloudflare Pages / ZIP
+- [x] **MT 3.3** — Preview 390px/1440px, Exportação ZIP e Deploy Cloudflare Pages (`wrangler`)
 
 ---
 
@@ -118,9 +118,11 @@
   - `tests/test_v2_painel_midia.py`: cobertura completa com `TestClient` em workspace temporário.
 - **Critério de pronto:** Enviar logo/fotos, remover miniaturas e disparar build direto pelo navegador com suíte 100% verde.
 
-### MT 3.3 — Build no Painel, Preview 390px/1440px e Deploy Cloudflare Pages / ZIP
-- **Objetivo:** Gerar site, inspecionar em `390px` e `1440px` via `<iframe>` local e publicar em 1 clique via `wrangler pages deploy` (ou exportar `.zip` pronto para *Upload Assets* se `wrangler` não estiver configurado).
+### MT 3.3 — Preview 390px/1440px, Exportação ZIP e Deploy Cloudflare Pages
+- **Objetivo:** Inspecionar `dist/<slug>/` em `390px` e `1440px` via `<iframe>` local, baixar `.zip` pronto ou publicar em 1 clique via `wrangler pages deploy`, registrando `status="publicado"` e `deploy_url` no `meta.json`.
 - **Arquivos criados/alterados:**
-  - `core/deployer.py`, `painel_web/routes_build.py`, atualização de `painel_web/templates/cliente_editor.html`.
-  - `tests/test_v2_deployer.py`: mock do `wrangler` (captura URL `*.pages.dev` + `meta.json`) e geração do `.zip`.
-- **Critério de pronto:** Fluxo ponta a ponta no navegador + suíte `unittest` 100% verde.
+  - `core/workspace.py`: helper `registrar_deploy(slug, deploy_url)`.
+  - `painel_web/routes_deploy.py` *(novo)* e `painel_web/app.py`: rotas `/clientes/{slug}/preview`, `/preview/{slug}/...`, `/api/clientes/{slug}/exportar-zip` e `/api/clientes/{slug}/deploy`.
+  - `painel_web/templates/preview.html`, `painel_web/static/preview.css`, `painel_web/static/preview.js` e link em `painel_web/templates/cliente.html`.
+  - `tests/test_v2_painel_deploy.py`: cobertura de preview, bloqueio de path traversal, ZIP em memória e deploy mockado via `subprocess.run`.
+- **Critério de pronto:** Fluxo completo funcionando no navegador local + suíte `unittest` 100% verde *(Fase 3 concluída)*.

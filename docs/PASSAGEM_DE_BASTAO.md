@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 3.2 (Gestão de Mídia drag-and-drop com miniaturas e Disparo de Build no Painel Web)** (`painel_web/routes_midia.py`, `painel_web/static/midia.js`, `painel_web/templates/cliente.html`, `tests/test_v2_painel_midia.py`).
-- **Microfase atual (próxima a executar):** **V2 — MT 3.3 (Preview 390px/1440px + Deploy Cloudflare Pages / ZIP)** conforme `docs/PLANO_V2.md`.
-- **Último teste rodado:** MT 3.1 validada na VM (84/84 testes OK). MT 3.2 pronta para validação na VM (`python -m unittest discover -s tests`).
+- **Última etapa concluída:** **V2 — MT 3.3 / Fase 3 Concluída (Preview 390px/1440px, Exportação ZIP e Deploy Cloudflare Pages)** (`core/workspace.py`, `painel_web/routes_deploy.py`, `painel_web/templates/preview.html`, `painel_web/static/preview.css`, `painel_web/static/preview.js`, `tests/test_v2_painel_deploy.py`). *(Nota: MT 2.2 `core/maps_fetcher.py` segue registrada como extensão opcional futura.)*
+- **Microfase atual (próxima a executar):** **Roadmap V2 (Fases 0, 1, 2.1 e 3) concluído.** Próximos passos opcionais: MT 2.2 (`core/maps_fetcher.py`) ou expansão de novos nichos em `nichos/<nicho>/`.
+- **Último teste rodado:** MT 3.2 validada na VM (89/89 testes OK). MT 3.3 pronta para validação na VM (`python -m unittest discover -s tests`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,7 @@
 
 ---
 
-## 4. Próxima Ação Exata (V2 — MT 3.3)
+## 4. Próxima Ação Exata (Pós-V2 Fase 3)
 
-Seguir `docs/PLANO_V2.md` na ordem exata, mantendo os testes 100% verdes, `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
-1. **MT 3.3:** Criar `core/deployer.py` e rotas de preview/deploy no painel web (`painel_web/routes_build.py` ou extensão modular) para inspecionar `dist/<slug>/index.html` em `390px` e `1440px` via `<iframe>` local e publicar em 1 clique via `wrangler pages deploy` (ou exportar `.zip` pronto para Upload Assets se `wrangler` não estiver disponível), cobrindo com `tests/test_v2_deployer.py`.
+Todas as micro-tarefas planejadas das Fases 0, 1, 2.1 e 3 da V2 estão entregues, mantendo `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
+1. **Expansão opcional:** Adicionar novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML) ou implementar a extensão opcional MT 2.2 (`core/maps_fetcher.py`) se desejar coleta automática via Google Places API.

@@ -1,0 +1,287 @@
+"""Rotas de preview responsivo, exportação ZIP e deploy Cloudflare Pages (V2 — MT 3.3)."""
+
+from __future__ import annotations
+
+import io
+import mimetypes
+import re
+import shutil
+import subprocess
+import zipfile
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+
+from core.presets import PRESETS_CURADOS
+from core.workspace import (
+    WorkspaceError,
+    carregar_cliente,
+    registrar_deploy,
+    resolver_caminhos_cliente,
+    validar_slug,
+)
+
+router = APIRouter()
+
+_PROJECT_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+_PAGES_DEV_URL_RE = re.compile(r"https://[a-zA-Z0-9.-]+\.pages\.dev(?:/[^\s\"'<>)]*)?")
+
+
+def _base_dir(request: Request) -> Path:
+    return Path(request.app.state.base_dir)
+
+
+def _templates(request: Request):
+    return request.app.state.templates
+
+
+def _formatar_css_kb(css_bytes: Optional[int]) -> str:
+    if css_bytes is None:
+        return "—"
+    return f"{css_bytes / 1024:.1f} KB".replace(".", ",")
+
+
+def _resolver_arquivo_dist(dist_dir: Path, caminho: str) -> Path:
+    bruto = (caminho or "").strip()
+    if "\\" in bruto or "\x00" in bruto:
+        raise HTTPException(status_code=400, detail="Caminho inválido.")
+
+    rel = bruto.lstrip("/")
+    partes = [p for p in rel.split("/") if p]
+    if any(p in (".", "..") for p in partes):
+        raise HTTPException(status_code=400, detail="Caminho inválido (travessia bloqueada).")
+
+    if not dist_dir.is_dir() or not (dist_dir / "index.html").is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Site ainda não gerado para este cliente. Gere o build primeiro.",
+        )
+
+    dist_resolvida = dist_dir.resolve()
+    alvo = (dist_resolvida / (rel or "index.html")).resolve()
+    if not alvo.is_relative_to(dist_resolvida):
+        raise HTTPException(status_code=400, detail="Caminho fora do diretório do site.")
+    if alvo.is_dir():
+        alvo = (alvo / "index.html").resolve()
+        if not alvo.is_relative_to(dist_resolvida):
+            raise HTTPException(status_code=400, detail="Caminho fora do diretório do site.")
+    if not alvo.is_file():
+        raise HTTPException(status_code=404, detail="Arquivo não encontrado no site gerado.")
+    return alvo
+
+
+def _localizar_comando_wrangler(dist_dir: Path, project_name: str) -> Optional[list[str]]:
+    wrangler_bin = shutil.which("wrangler")
+    if wrangler_bin:
+        return [wrangler_bin, "pages", "deploy", str(dist_dir), "--project-name", project_name]
+    npx_bin = shutil.which("npx")
+    if npx_bin:
+        return [npx_bin, "wrangler", "pages", "deploy", str(dist_dir), "--project-name", project_name]
+    return None
+
+
+def _resumir_saida(texto: str, limite: int = 600) -> str:
+    linhas = [ln.strip() for ln in texto.splitlines() if ln.strip()]
+    junto = "\n".join(linhas[-8:])
+    return junto[-limite:] if len(junto) > limite else junto
+
+
+@router.get("/clientes/{slug}/preview", response_class=HTMLResponse)
+async def pagina_preview(request: Request, slug: str) -> HTMLResponse:
+    base_dir = _base_dir(request)
+    try:
+        slug_limpo = validar_slug(slug)
+    except WorkspaceError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    try:
+        facts, meta = carregar_cliente(slug_limpo, base_dir=base_dir)
+    except WorkspaceError as exc:
+        raise HTTPException(status_code=404, detail=f"Cliente '{slug_limpo}' não encontrado.") from exc
+
+    paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
+    preset_key = meta.preset or facts.preset
+    preset_titulo = (
+        PRESETS_CURADOS[preset_key].titulo
+        if preset_key and preset_key in PRESETS_CURADOS
+        else (preset_key or "Padrão do nicho")
+    )
+    return _templates(request).TemplateResponse(
+        request,
+        "preview.html",
+        {
+            "facts": facts,
+            "meta": meta,
+            "tem_dist": paths.dist_index_path.is_file(),
+            "preset_titulo": preset_titulo,
+            "css_kb": _formatar_css_kb(meta.ultimo_build_css_bytes),
+            "pagina_ativa": "clientes",
+        },
+    )
+
+
+@router.get("/preview/{slug}")
+async def servir_preview_raiz(request: Request, slug: str) -> FileResponse:
+    return await servir_preview_arquivo(request, slug, "")
+
+
+@router.get("/preview/{slug}/{caminho:path}")
+async def servir_preview_arquivo(request: Request, slug: str, caminho: str) -> FileResponse:
+    base_dir = _base_dir(request)
+    try:
+        slug_limpo = validar_slug(slug)
+    except WorkspaceError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
+    alvo = _resolver_arquivo_dist(paths.dist_dir, caminho)
+    media_type, _ = mimetypes.guess_type(str(alvo))
+    if alvo.suffix.lower() == ".html":
+        media_type = "text/html; charset=utf-8"
+    return FileResponse(path=alvo, media_type=media_type or "application/octet-stream")
+
+
+@router.get("/api/clientes/{slug}/exportar-zip")
+async def api_exportar_zip(request: Request, slug: str) -> Response:
+    base_dir = _base_dir(request)
+    try:
+        slug_limpo = validar_slug(slug)
+    except WorkspaceError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    try:
+        carregar_cliente(slug_limpo, base_dir=base_dir)
+    except WorkspaceError as exc:
+        raise HTTPException(status_code=404, detail=f"Cliente '{slug_limpo}' não encontrado.") from exc
+
+    paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
+    if not paths.dist_index_path.is_file():
+        return JSONResponse(
+            status_code=404,
+            content={"ok": False, "erro": "Site ainda não gerado. Gere o build antes de baixar o ZIP."},
+        )
+
+    dist_resolvida = paths.dist_dir.resolve()
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for arq in sorted(dist_resolvida.rglob("*")):
+            if not arq.is_file():
+                continue
+            arq_res = arq.resolve()
+            if not arq_res.is_relative_to(dist_resolvida):
+                continue
+            rel_posix = arq_res.relative_to(dist_resolvida).as_posix()
+            zf.write(arq_res, arcname=rel_posix)
+
+    return Response(
+        content=buffer.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{slug_limpo}-site.zip"'},
+    )
+
+
+@router.post("/api/clientes/{slug}/deploy")
+async def api_deploy_cloudflare(request: Request, slug: str) -> JSONResponse:
+    base_dir = _base_dir(request)
+    try:
+        slug_limpo = validar_slug(slug)
+    except WorkspaceError as exc:
+        return JSONResponse(status_code=400, content={"ok": False, "erro": str(exc)})
+
+    try:
+        carregar_cliente(slug_limpo, base_dir=base_dir)
+    except WorkspaceError:
+        return JSONResponse(status_code=404, content={"ok": False, "erro": f"Cliente '{slug_limpo}' não encontrado."})
+
+    paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
+    if not paths.dist_index_path.is_file():
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "erro": "Site ainda não gerado. Gere o build antes de publicar."},
+        )
+
+    project_name = slug_limpo
+    try:
+        body = await request.json()
+        if isinstance(body, dict) and body.get("project_name") is not None:
+            cand = str(body.get("project_name")).strip().lower()
+            if cand:
+                project_name = cand
+    except Exception:
+        pass
+
+    if not _PROJECT_NAME_RE.match(project_name):
+        return JSONResponse(
+            status_code=400,
+            content={
+                "ok": False,
+                "erro": "Nome do projeto Cloudflare inválido. Use apenas letras minúsculas, números e hífens.",
+            },
+        )
+
+    cmd = _localizar_comando_wrangler(paths.dist_dir, project_name)
+    if cmd is None:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "ok": False,
+                "erro": (
+                    "CLI 'wrangler' não encontrada no ambiente. Instale o Wrangler ('npm i -g wrangler') "
+                    "ou use o botão 'Baixar ZIP' para subir manualmente no Cloudflare Pages."
+                ),
+            },
+        )
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(base_dir),
+            shell=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+        )
+    except subprocess.TimeoutExpired:
+        return JSONResponse(
+            status_code=504,
+            content={"ok": False, "erro": "Tempo limite excedido ao executar o deploy no Cloudflare Pages."},
+        )
+    except OSError as exc:
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "erro": f"Falha ao iniciar o Wrangler: {exc}"},
+        )
+
+    saida_completa = "\n".join(part for part in (proc.stdout, proc.stderr) if part)
+    saida_resumo = _resumir_saida(saida_completa)
+
+    if proc.returncode != 0:
+        lower = saida_completa.lower()
+        if any(tok in lower for tok in ("login", "auth", "token", "unauthorized", "credentials")):
+            msg = (
+                "Falha de autenticação no Cloudflare Wrangler. Execute 'wrangler login' na VM "
+                "ou configure CLOUDFLARE_API_TOKEN."
+            )
+        else:
+            msg = f"Falha ao publicar no Cloudflare Pages (código {proc.returncode})."
+        return JSONResponse(status_code=400, content={"ok": False, "erro": msg, "saida": saida_resumo})
+
+    match_url = _PAGES_DEV_URL_RE.search(saida_completa)
+    deploy_url = match_url.group(0).rstrip("/") if match_url else f"https://{project_name}.pages.dev"
+    meta = registrar_deploy(slug_limpo, deploy_url, base_dir=base_dir)
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            "ok": True,
+            "slug": slug_limpo,
+            "status": meta.status,
+            "project_name": project_name,
+            "deploy_url": meta.deploy_url,
+            "saida": saida_resumo,
+        },
+    )

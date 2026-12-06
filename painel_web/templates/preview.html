@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Preview — {{ facts.nome_empresa }} — Painel SGS{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/preview.css">
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Preview e Publicação — {{ facts.nome_empresa }}</h1>
+    <p class="page-sub">
+      <span class="mono">{{ facts.slug }}</span> ·
+      <span>Preset: {{ preset_titulo }}</span> ·
+      <span class="tabular">CSS: {{ css_kb }}</span>
+      {% if meta.deploy_url %}
+      · Publicado em <a id="deploy-link-cabecalho" href="{{ meta.deploy_url }}" target="_blank" rel="noopener noreferrer">{{ meta.deploy_url }}</a>
+      {% endif %}
+    </p>
+  </div>
+  <div class="build-actions">
+    <a class="btn" href="/clientes/{{ facts.slug }}">Voltar ao editor</a>
+    {% if tem_dist %}
+    <a class="btn" href="/preview/{{ facts.slug }}/" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
+    <a class="btn" href="/api/clientes/{{ facts.slug }}/exportar-zip">Baixar ZIP</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if tem_dist %}
+<section id="painel-deploy" class="panel" data-slug="{{ facts.slug }}">
+  <div class="deploy-row">
+    <div class="field" style="margin-bottom: 0; min-width: 240px; flex: 1 1 280px; max-width: 380px;">
+      <label for="deploy-project-name">Nome do projeto no Cloudflare Pages</label>
+      <input id="deploy-project-name" type="text" value="{{ facts.slug }}" placeholder="ex.: serralheria-gl">
+    </div>
+    <div class="deploy-actions">
+      <button id="btn-deploy" type="button" class="btn btn-primary">Publicar no Cloudflare Pages</button>
+    </div>
+  </div>
+  <div id="deploy-feedback" class="alert" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
+  <pre id="deploy-log" class="deploy-log mono" style="display: none;"></pre>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="filter-tabs" role="group" aria-label="Alternar largura do preview">
+      <button type="button" class="filter-tab ativo" data-viewport="desktop">Desktop (1440px)</button>
+      <button type="button" class="filter-tab" data-viewport="mobile">Celular (390px)</button>
+    </div>
+    <span id="viewport-indicador" class="mono" style="color: var(--muted);">Largura ativa: 1440px</span>
+  </div>
+
+  <div class="preview-stage">
+    <iframe
+      id="preview-frame"
+      class="preview-frame viewport-desktop"
+      src="/preview/{{ facts.slug }}/"
+      title="Preview de {{ facts.nome_empresa }}"
+    ></iframe>
+  </div>
+</section>
+{% else %}
+<section class="panel">
+  <div class="empty-state">
+    <p><strong>Este site ainda não foi gerado em dist/{{ facts.slug }}/.</strong></p>
+    <p>Volte ao editor do cliente e clique em "Gerar rascunho (sem IA)" ou "Gerar com IA" antes de visualizar ou publicar.</p>
+    <a class="btn btn-primary" href="/clientes/{{ facts.slug }}">Voltar ao editor para gerar</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/preview.js"></script>
+{% endblock %}
