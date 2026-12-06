@@ -115,13 +115,18 @@ class TestV2PainelWeb(unittest.TestCase):
     def test_pagina_cliente_200_404_e_bloqueio_path_traversal_400(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            salvar_cliente("beta-serralheria", _dados_exemplo("beta-serralheria", "Beta Serralheria"), base_dir=root)
+            dados_beta = _dados_exemplo("beta-serralheria", "Beta Serralheria")
+            dados_beta["cor_primaria"] = "#323359"
+            dados_beta["cor_secundaria"] = "#D39B4B"
+            salvar_cliente("beta-serralheria", dados_beta, base_dir=root)
             client = TestClient(criar_app(base_dir=root))
 
             resp_ok = client.get("/clientes/beta-serralheria")
             self.assertEqual(resp_ok.status_code, 200)
             self.assertIn("Beta Serralheria", resp_ok.text)
             self.assertIn("industrial_forte", resp_ok.text)
+            self.assertIn('name="cor_primaria" type="text" value="#323359"', resp_ok.text)
+            self.assertIn('name="cor_secundaria" type="text" value="#D39B4B"', resp_ok.text)
 
             resp_404 = client.get("/clientes/cliente-que-nao-existe")
             self.assertEqual(resp_404.status_code, 404)
@@ -169,9 +174,20 @@ class TestV2PainelWeb(unittest.TestCase):
             self.assertEqual(facts_lido.nome_empresa, "Oficina Beta Atualizada")
             self.assertEqual(facts_lido.preset, "tecnico_direto")
             self.assertEqual(facts_lido.cor_primaria, "#323359")
+            self.assertEqual(facts_lido.cor_secundaria, "#D39B4B")
             self.assertEqual(facts_lido.servicos_brutos, ["Portão basculante", "Cobertura metálica"])
             self.assertEqual(len(facts_lido.avaliacoes_reais), 3)
             self.assertEqual(meta_lido.preset, "tecnico_direto")
+
+            # Salvar outro campo sem enviar ou mexer nas cores preserva cor_primaria/cor_secundaria
+            resp_parcial = client.post(
+                "/api/clientes/oficina-beta",
+                json={"nome_empresa": "Oficina Beta Final"},
+            )
+            self.assertEqual(resp_parcial.status_code, 200)
+            facts_pos, _ = carregar_cliente("oficina-beta", base_dir=root)
+            self.assertEqual(facts_pos.cor_primaria, "#323359")
+            self.assertEqual(facts_pos.cor_secundaria, "#D39B4B")
 
             # Bloqueio de path traversal / slug inválido na API de salvamento e intake
             resp_trav = client.post("/api/clientes/a..b", json={"nome_empresa": "X"})

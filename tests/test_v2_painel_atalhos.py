@@ -141,7 +141,7 @@ class TestV2PainelAtalhos(unittest.TestCase):
             self.assertEqual(resp_imp.status_code, 200)
             resp_cli = client.get(resp_imp.json()["redirect_url"])
             self.assertEqual(resp_cli.status_code, 200)
-            self.assertIn("Ao apertar Ctrl+V, enviar para:", resp_cli.text)
+            self.assertIn("Atalho Ctrl+V envia para:", resp_cli.text)
             self.assertIn("Arraste, clique ou aperte Ctrl+V", resp_cli.text)
 
         for rel in (
