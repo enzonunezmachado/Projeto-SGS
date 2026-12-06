@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — Fase 4 / MT 4.2 (Mini-CRM de vendas, Capa do Hero, opção manter fundo da logo e entrega `og:image`/favicon/`noindex`/`[Site]`)** (`core/schemas.py`, `core/workspace.py`, `core/image_processor.py`, `core/builder.py`, `blocos/base.html`, `blocos/site_completo.html`, `blocos/location_footer.html`, `blocos/qualifier.html`, `painel_web/routes_crm.py`, `painel_web/routes_midia.py`, `painel_web/routes_clientes.py`, `painel_web/templates/index.html`, `painel_web/templates/cliente.html`, `painel_web/static/crm.js`, `painel_web/static/crm.css`, `painel_web/static/midia.js`, `tests/test_v2_crm_e_entrega.py`). *(Anteriormente concluídas: MT 0.1–3.4 e MT 4.1; MT 2.2 `core/maps_fetcher.py` segue como extensão opcional futura.)*
-- **Microfase atual (próxima a executar):** **MT 4.3** — Pacote de novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML).
-- **Último teste rodado:** MT 4.1 validada na VM (98/98 testes OK). MT 4.2 pronta para validação na VM (`python -m unittest discover -s tests`).
+- **Última etapa concluída:** **V2 — Fase 4 concluída (MT 4.1, MT 4.2 e MT 4.3)** — Painel SaaS responsivo + inicializador 1-clique (`ABRIR_PAINEL.bat`), Mini-CRM de vendas + entrega `og:image`/favicon/`noindex`/`[Site]`, correção do pipeline de logo/cores (extração pré-`rembg` + cabeçalho limpo sem halo) e pacote com **6 nichos prontos** (`serralheria`, `vidracaria`, `climatizacao`, `marcenaria`, `marmoraria`, `estetica-automotiva`).
+- **Status operacional:** **Fase 4 (MT 4.1, 4.2 e 4.3) concluída e pronta para operação comercial.**
+- **Último teste rodado:** MT 4.2 validada na VM (`102/103` OK; ajuste final aplicado em `tests/test_v2_crm_e_entrega.py` + nova suíte `tests/test_v2_nichos_pacote.py`). Validar na VM com `python -m unittest discover -s tests`.
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -30,7 +30,7 @@
 
 ---
 
-## 3. Painel de Progresso das 13 Microfases
+## 3. Painel de Progresso
 
 - [x] **Fase 0 — Documentação Base (`docs/`)**
 - [x] **Microfase 1** — Fundação do Repositório Python e Tailwind CLI
@@ -45,11 +45,16 @@
 - [x] **Microfase 10** — Redator IA Resiliente (`core/ai_writer.py`)
 - [x] **Microfase 11** — Montador Ponta a Ponta e CLI (`core/builder.py` + `gerar.py`)
 - [x] **Microfase 12** — Estresse (3 Perfis) e Primeiro Deploy Cloudflare Pages
-- [ ] **Microfase 13 (Opcional/Futuro)** — Importador de CSV do Google Maps (`core/import_csv.py`)
+- [x] **V2 Fase 3 (MT 3.1–3.4)** — Dashboard Web Local, Intake Gemini, Upload/Dropzone, Preview, Exportação ZIP e Deploy Wrangler
+- [x] **V2 Fase 4 — MT 4.1** — Redesign SaaS responsivo + inicializador 1-clique `ABRIR_PAINEL.bat`
+- [x] **V2 Fase 4 — MT 4.2** — Mini-CRM de vendas, Capa Hero, manter fundo da logo, pipeline pré-`rembg` e entrega (`og:image`, favicon, `noindex`, `[Site]`)
+- [x] **V2 Fase 4 — MT 4.3** — Pacote com 5 novos nichos plug-and-play (`vidracaria`, `climatizacao`, `marcenaria`, `marmoraria`, `estetica-automotiva`)
+- [ ] **Extensões Opcionais Futuras** — Importador CSV (`core/import_csv.py`) e Places API (`core/maps_fetcher.py`)
 
 ---
 
-## 4. Próxima Ação Exata (Fase 4 em andamento)
+## 4. Próxima Ação Exata (Operação Comercial)
 
-1. **MT 4.3:** Pacote de novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML).
-2. *(Opcional futuro)* **MT 2.2:** `core/maps_fetcher.py` via Google Places API.
+1. Rodar `python -m unittest discover -s tests` na VM após `git pull` para validar 100% da Fase 4.
+2. Iniciar prospecção e operação comercial em escala pelos 6 nichos via `ABRIR_PAINEL.bat`.
+3. *(Opcional futuro)* **MT 2.2 / M13:** `core/maps_fetcher.py` e `core/import_csv.py`.

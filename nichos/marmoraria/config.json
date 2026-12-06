@@ -1,0 +1,104 @@
+{
+  "nicho": "marmoraria",
+  "nome_exibicao": "Marmoraria e Granitos",
+  "schema_org_type": "HomeAndConstructionBusiness",
+  "icone_wordmark": "building-2",
+  "paleta_padrao": "ardosia_bronze",
+  "preset_padrao": "marca_forte",
+  "paletas": {
+    "ardosia_bronze": {
+      "nome": "Ardósia Escura e Bronze",
+      "brand": "#1E293B",
+      "brand_ink": "#FFFFFF",
+      "accent": "#92400E",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
+    },
+    "onix_esmeralda": {
+      "nome": "Ônix Preto e Verde Pedra",
+      "brand": "#18181B",
+      "brand_ink": "#FFFFFF",
+      "accent": "#065F46",
+      "accent_ink": "#FFFFFF",
+      "surface": "#FAFAFA",
+      "surface_alt": "#FFFFFF",
+      "ink": "#18181B",
+      "muted": "#52525B",
+      "border": "#E4E4E7"
+    },
+    "travertino_cafe": {
+      "nome": "Travertino e Café Escuro",
+      "brand": "#57361C",
+      "brand_ink": "#FFFFFF",
+      "accent": "#1F2937",
+      "accent_ink": "#FFFFFF",
+      "surface": "#FAF8F5",
+      "surface_alt": "#FFFFFF",
+      "ink": "#1C1917",
+      "muted": "#57534E",
+      "border": "#E7E5E4"
+    }
+  },
+  "fontes": {
+    "display": "Sora",
+    "body": "Plus Jakarta Sans",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
+  },
+  "radius": "0.375rem",
+  "blocos_ativos": [
+    "header",
+    "hero",
+    "trust_bar",
+    "services",
+    "process",
+    "gallery",
+    "qualifier",
+    "reviews",
+    "faq",
+    "location_footer"
+  ],
+  "qualificador_padrao": {
+    "etapa1_opcoes": [
+      "Bancada / Pia de Cozinha",
+      "Lavatório de Banheiro",
+      "Área Gourmet / Ilha",
+      "Escada / Soleiras",
+      "Revestimentos / Nichos"
+    ],
+    "etapa1_opcao_indeciso": "Não sei qual pedra escolher",
+    "etapa2_opcoes": [
+      "Peça única (até 2,5m)",
+      "2 a 3 bancadas/peças",
+      "Obra completa / vários vãos"
+    ],
+    "etapa2_opcao_indeciso": "Preciso de medição no local"
+  },
+  "labels": {
+    "nav_servicos": "Peças",
+    "nav_galeria": "Obras",
+    "nav_orcamento": "Orçamento",
+    "nav_faq": "Dúvidas",
+    "servicos_eyebrow": "Pedras naturais e quartzo",
+    "servicos_subtitulo_grid": "Corte preciso em mármores, granitos e quartzos com acabamento em meia-esquadria e instalação em {cidade} - {uf}.",
+    "servicos_subtitulo_editorial": "Bancadas, lavatórios, escadas e áreas gourmet executadas sob medida para obras em {cidade} - {uf}.",
+    "servicos_card_sem_foto_titulo": "Atendimento direto com a marmoraria",
+    "servicos_card_sem_foto_desc": "Orientação na escolha entre granito, mármore e quartzo, conferência de cuba e medição na obra.",
+    "process_eyebrow": "Da chapa à instalação",
+    "process_titulo": "Corte de precisão e assentamento limpo",
+    "galeria_eyebrow": "Obras entregues",
+    "galeria_titulo": "Bancadas e acabamentos em {cidade}",
+    "galeria_unidade": "da marmoraria",
+    "galeria_alt_prefixo": "Peça executada por",
+    "reviews_eyebrow": "Avaliações verificadas",
+    "reviews_titulo": "O que clientes de {cidade} dizem sobre o acabamento",
+    "faq_eyebrow": "Dúvidas frequentes",
+    "faq_titulo": "Antes de encomendar sua bancada",
+    "faq_subtitulo": "Respostas sobre escolha da pedra, impermeabilização, prazo de corte e instalação em {cidade}.",
+    "cta_whatsapp_padrao": "Olá, {empresa}! Vim pelo site e gostaria de solicitar um orçamento de marmoraria.",
+    "cta_whatsapp_footer": "Olá, {empresa}! Vim pelo site e quero falar com a marmoraria."
+  }
+}

@@ -369,6 +369,7 @@ class TestV2CrmEEntrega(unittest.TestCase):
 
             entrada = root / "entrada" / "oficina-ordem"
             entrada.mkdir(parents=True, exist_ok=True)
+            img.save(entrada / "logo.png", format="PNG")
             dados = _dados_exemplo("oficina-ordem", "Oficina Ordem")
             dados["logo_arquivo"] = "logo.png"
             dados["cor_primaria"] = None

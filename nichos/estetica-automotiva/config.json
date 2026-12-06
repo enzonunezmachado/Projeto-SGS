@@ -1,0 +1,104 @@
+{
+  "nicho": "estetica-automotiva",
+  "nome_exibicao": "Estética Automotiva e Detalhamento",
+  "schema_org_type": "AutoRepair",
+  "icone_wordmark": "sparkles",
+  "paleta_padrao": "carbono_vermelho",
+  "preset_padrao": "industrial_forte",
+  "paletas": {
+    "carbono_vermelho": {
+      "nome": "Carbono e Vermelho Corsa",
+      "brand": "#B91C1C",
+      "brand_ink": "#FFFFFF",
+      "accent": "#1F2937",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
+    },
+    "asfalto_laranja": {
+      "nome": "Asfalto e Laranja Pista",
+      "brand": "#C2410C",
+      "brand_ink": "#FFFFFF",
+      "accent": "#F59E0B",
+      "accent_ink": "#111827",
+      "surface": "#F4F4F5",
+      "surface_alt": "#FFFFFF",
+      "ink": "#18181B",
+      "muted": "#52525B",
+      "border": "#E4E4E7"
+    },
+    "cobalto_metal": {
+      "nome": "Azul Cobalto e Grafite",
+      "brand": "#1D4ED8",
+      "brand_ink": "#FFFFFF",
+      "accent": "#0F172A",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#CBD5E1"
+    }
+  },
+  "fontes": {
+    "display": "Barlow",
+    "body": "Inter",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+  },
+  "radius": "0.5rem",
+  "blocos_ativos": [
+    "header",
+    "hero",
+    "trust_bar",
+    "services",
+    "process",
+    "gallery",
+    "qualifier",
+    "reviews",
+    "faq",
+    "location_footer"
+  ],
+  "qualificador_padrao": {
+    "etapa1_opcoes": [
+      "Polimento Técnico",
+      "Vitrificação de Pintura",
+      "Higienização Interna",
+      "Lavagem Detalhada",
+      "PPF / Insulfilm"
+    ],
+    "etapa1_opcao_indeciso": "Quero recomendação pro carro",
+    "etapa2_opcoes": [
+      "Hatch / Sedan compacto",
+      "SUV / Pickup / Caminhonete",
+      "Frota ou mais de 1 veículo"
+    ],
+    "etapa2_opcao_indeciso": "Quero avaliação presencial"
+  },
+  "labels": {
+    "nav_servicos": "Serviços",
+    "nav_galeria": "Resultados",
+    "nav_orcamento": "Agendar",
+    "nav_faq": "Dúvidas",
+    "servicos_eyebrow": "Cuidado automotivo premium",
+    "servicos_subtitulo_grid": "Polimento técnico, proteção cerâmica e higienização com produtos profissionais em {cidade} - {uf}.",
+    "servicos_subtitulo_editorial": "Tratamento completo de pintura, faróis e interior para preservar o brilho e valor do seu veículo em {cidade} - {uf}.",
+    "servicos_card_sem_foto_titulo": "Atendimento direto com o estúdio",
+    "servicos_card_sem_foto_desc": "Avaliação da pintura sob iluminação técnica para indicar o pacote certo sem serviços desnecessários.",
+    "process_eyebrow": "Como cuidamos do carro",
+    "process_titulo": "Inspeção técnica e entrega sem surpresas",
+    "galeria_eyebrow": "Carros finalizados",
+    "galeria_titulo": "Resultados entregues em {cidade}",
+    "galeria_unidade": "do estúdio",
+    "galeria_alt_prefixo": "Detalhamento feito por",
+    "reviews_eyebrow": "Avaliações verificadas",
+    "reviews_titulo": "O que motoristas de {cidade} dizem do trabalho",
+    "faq_eyebrow": "Dúvidas frequentes",
+    "faq_titulo": "Antes de agendar seu horário",
+    "faq_subtitulo": "Detalhes sobre tempo de serviço, durabilidade da vitrificação, produtos usados e agendamento em {cidade}.",
+    "cta_whatsapp_padrao": "Olá, {empresa}! Vim pelo site e gostaria de agendar um serviço para meu veículo.",
+    "cta_whatsapp_footer": "Olá, {empresa}! Vim pelo site e quero falar com o estúdio automotivo."
+  }
+}

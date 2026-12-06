@@ -1,0 +1,104 @@
+{
+  "nicho": "vidracaria",
+  "nome_exibicao": "Vidraçaria e Espelhos",
+  "schema_org_type": "HomeAndConstructionBusiness",
+  "icone_wordmark": "sparkles",
+  "paleta_padrao": "cristal_petroleo",
+  "preset_padrao": "editorial_claro",
+  "paletas": {
+    "cristal_petroleo": {
+      "nome": "Cristal e Azul Petróleo",
+      "brand": "#0F5257",
+      "brand_ink": "#FFFFFF",
+      "accent": "#0369A1",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
+    },
+    "grafite_fume": {
+      "nome": "Grafite e Vidro Fumê",
+      "brand": "#1E293B",
+      "brand_ink": "#FFFFFF",
+      "accent": "#0F766E",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#CBD5E1"
+    },
+    "marinho_cromo": {
+      "nome": "Azul Marinho e Cromo",
+      "brand": "#1D4ED8",
+      "brand_ink": "#FFFFFF",
+      "accent": "#0F766E",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
+    }
+  },
+  "fontes": {
+    "display": "Plus Jakarta Sans",
+    "body": "Inter",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+  },
+  "radius": "0.5rem",
+  "blocos_ativos": [
+    "header",
+    "hero",
+    "trust_bar",
+    "services",
+    "process",
+    "gallery",
+    "qualifier",
+    "reviews",
+    "faq",
+    "location_footer"
+  ],
+  "qualificador_padrao": {
+    "etapa1_opcoes": [
+      "Box de Banheiro",
+      "Espelho Sob Medida",
+      "Envidraçamento de Sacada",
+      "Porta ou Janela de Vidro",
+      "Guarda-Corpo de Vidro"
+    ],
+    "etapa1_opcao_indeciso": "Não sei qual vidro escolher",
+    "etapa2_opcoes": [
+      "1 vão ou banheiro",
+      "2 a 4 vãos/ambientes",
+      "Projeto completo / fachada"
+    ],
+    "etapa2_opcao_indeciso": "Não sei a medida exata"
+  },
+  "labels": {
+    "nav_servicos": "Serviços",
+    "nav_galeria": "Projetos",
+    "nav_orcamento": "Orçamento",
+    "nav_faq": "Dúvidas",
+    "servicos_eyebrow": "Especialidades da vidraçaria",
+    "servicos_subtitulo_grid": "Vidro temperado certificado, espelhos e esquadrias sob medida para residências e comércios em {cidade} - {uf}.",
+    "servicos_subtitulo_editorial": "Instalação limpa, ferragens resistentes e acabamento preciso para casas, apartamentos e lojas em {cidade} - {uf}.",
+    "servicos_card_sem_foto_titulo": "Atendimento técnico sob medida",
+    "servicos_card_sem_foto_desc": "Medição precisa no local e indicação da espessura e ferragem ideais antes de aprovar o orçamento.",
+    "process_eyebrow": "Como atendemos",
+    "process_titulo": "Da medição exata à instalação sem bagunça",
+    "galeria_eyebrow": "Instalações realizadas",
+    "galeria_titulo": "Projetos entregues em {cidade} e região",
+    "galeria_unidade": "da vidraçaria",
+    "galeria_alt_prefixo": "Instalação feita por",
+    "reviews_eyebrow": "Avaliações verificadas",
+    "reviews_titulo": "O que clientes de {cidade} dizem sobre o acabamento",
+    "faq_eyebrow": "Dúvidas frequentes",
+    "faq_titulo": "Antes de agendar sua medição",
+    "faq_subtitulo": "Respostas objetivas sobre prazo de entrega, vidro temperado, garantia e atendimento em {cidade}.",
+    "cta_whatsapp_padrao": "Olá, {empresa}! Vim pelo site e gostaria de solicitar um orçamento de vidraçaria.",
+    "cta_whatsapp_footer": "Olá, {empresa}! Vim pelo site e quero falar com a vidraçaria."
+  }
+}

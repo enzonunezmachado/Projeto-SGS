@@ -1,0 +1,104 @@
+{
+  "nicho": "marcenaria",
+  "nome_exibicao": "Marcenaria e Móveis Planejados",
+  "schema_org_type": "HomeAndConstructionBusiness",
+  "icone_wordmark": "ruler",
+  "paleta_padrao": "nogueira_carvalho",
+  "preset_padrao": "editorial_claro",
+  "paletas": {
+    "nogueira_carvalho": {
+      "nome": "Nogueira e Linho Quente",
+      "brand": "#78350F",
+      "brand_ink": "#FFFFFF",
+      "accent": "#B45309",
+      "accent_ink": "#FFFFFF",
+      "surface": "#FAF8F5",
+      "surface_alt": "#FFFFFF",
+      "ink": "#1C1917",
+      "muted": "#57534E",
+      "border": "#E7E5E4"
+    },
+    "grafite_amendoa": {
+      "nome": "Grafite e Amêndoa Natural",
+      "brand": "#292524",
+      "brand_ink": "#FFFFFF",
+      "accent": "#9A3412",
+      "accent_ink": "#FFFFFF",
+      "surface": "#FAFAF9",
+      "surface_alt": "#FFFFFF",
+      "ink": "#1C1917",
+      "muted": "#57534E",
+      "border": "#E7E5E4"
+    },
+    "oliva_carvalho": {
+      "nome": "Verde Oliva e Carvalho",
+      "brand": "#365314",
+      "brand_ink": "#FFFFFF",
+      "accent": "#92400E",
+      "accent_ink": "#FFFFFF",
+      "surface": "#FAF8F5",
+      "surface_alt": "#FFFFFF",
+      "ink": "#1C1917",
+      "muted": "#57534E",
+      "border": "#E7E5E4"
+    }
+  },
+  "fontes": {
+    "display": "DM Sans",
+    "body": "Plus Jakarta Sans",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  },
+  "radius": "0.5rem",
+  "blocos_ativos": [
+    "header",
+    "hero",
+    "trust_bar",
+    "services",
+    "process",
+    "gallery",
+    "qualifier",
+    "reviews",
+    "faq",
+    "location_footer"
+  ],
+  "qualificador_padrao": {
+    "etapa1_opcoes": [
+      "Cozinha Planejada",
+      "Guarda-Roupa / Closet",
+      "Painel e Rack de Sala",
+      "Móveis de Banheiro",
+      "Escritório / Loja"
+    ],
+    "etapa1_opcao_indeciso": "Quero ajuda para planejar",
+    "etapa2_opcoes": [
+      "1 ambiente sob medida",
+      "2 a 3 ambientes",
+      "Apartamento / casa inteira"
+    ],
+    "etapa2_opcao_indeciso": "Ainda não tenho as medidas"
+  },
+  "labels": {
+    "nav_servicos": "Ambientes",
+    "nav_galeria": "Projetos",
+    "nav_orcamento": "Orçamento",
+    "nav_faq": "Dúvidas",
+    "servicos_eyebrow": "Móveis sob medida",
+    "servicos_subtitulo_grid": "Marcenaria própria com MDF de alta densidade, ferragens com amortecimento e montagem cuidadosa em {cidade} - {uf}.",
+    "servicos_subtitulo_editorial": "Projetos personalizados para cozinhas, dormitórios e escritórios em {cidade} - {uf}, com prazo combinado em contrato.",
+    "servicos_card_sem_foto_titulo": "Atendimento direto com o marceneiro",
+    "servicos_card_sem_foto_desc": "Conferência de medidas no imóvel, escolha de padrões de MDF e alinhamento detalhado do projeto.",
+    "process_eyebrow": "Etapas do projeto",
+    "process_titulo": "Da medição no imóvel à montagem final",
+    "galeria_eyebrow": "Projetos entregues",
+    "galeria_titulo": "Ambientes planejados em {cidade} e região",
+    "galeria_unidade": "da marcenaria",
+    "galeria_alt_prefixo": "Projeto de marcenaria por",
+    "reviews_eyebrow": "Avaliações verificadas",
+    "reviews_titulo": "O que clientes de {cidade} dizem sobre os móveis",
+    "faq_eyebrow": "Dúvidas frequentes",
+    "faq_titulo": "Antes de fechar seus planejados",
+    "faq_subtitulo": "Respostas objetivas sobre chapas de MDF, ferragens, prazos de entrega e montagem em {cidade}.",
+    "cta_whatsapp_padrao": "Olá, {empresa}! Vim pelo site e gostaria de orçar móveis sob medida.",
+    "cta_whatsapp_footer": "Olá, {empresa}! Vim pelo site e quero conversar com a marcenaria."
+  }
+}

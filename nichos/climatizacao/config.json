@@ -1,0 +1,104 @@
+{
+  "nicho": "climatizacao",
+  "nome_exibicao": "Climatização e Ar-Condicionado",
+  "schema_org_type": "HVACBusiness",
+  "icone_wordmark": "wrench",
+  "paleta_padrao": "azul_climatizacao",
+  "preset_padrao": "tecnico_direto",
+  "paletas": {
+    "azul_climatizacao": {
+      "nome": "Azul Técnico e Gelo",
+      "brand": "#0369A1",
+      "brand_ink": "#FFFFFF",
+      "accent": "#0F766E",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
+    },
+    "marinho_alerta": {
+      "nome": "Azul Marinho e Âmbar Técnico",
+      "brand": "#1E3A8A",
+      "brand_ink": "#FFFFFF",
+      "accent": "#D97706",
+      "accent_ink": "#111827",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#CBD5E1"
+    },
+    "petroleo_menta": {
+      "nome": "Petróleo e Ar Puro",
+      "brand": "#0F4C5C",
+      "brand_ink": "#FFFFFF",
+      "accent": "#047857",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
+    }
+  },
+  "fontes": {
+    "display": "Outfit",
+    "body": "Plus Jakarta Sans",
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  },
+  "radius": "0.5rem",
+  "blocos_ativos": [
+    "header",
+    "hero",
+    "trust_bar",
+    "services",
+    "process",
+    "gallery",
+    "qualifier",
+    "reviews",
+    "faq",
+    "location_footer"
+  ],
+  "qualificador_padrao": {
+    "etapa1_opcoes": [
+      "Instalação de Split",
+      "Limpeza e Higienização",
+      "Manutenção / Conserto",
+      "Infraestrutura / Dreno",
+      "Contrato PMOC Empresa"
+    ],
+    "etapa1_opcao_indeciso": "Preciso de diagnóstico técnico",
+    "etapa2_opcoes": [
+      "1 aparelho (residencial)",
+      "2 a 4 aparelhos",
+      "5+ aparelhos ou comercial"
+    ],
+    "etapa2_opcao_indeciso": "Não sei os BTUs ideais"
+  },
+  "labels": {
+    "nav_servicos": "Serviços",
+    "nav_galeria": "Instalações",
+    "nav_orcamento": "Agendar",
+    "nav_faq": "Dúvidas",
+    "servicos_eyebrow": "Assistência e instalação técnica",
+    "servicos_subtitulo_grid": "Instalação com vácuo no sistema, higienização completa e manutenção preventiva em {cidade} - {uf}.",
+    "servicos_subtitulo_editorial": "Atendimento técnico pontual para casas, consultórios e empresas em {cidade} - {uf}, com garantia de serviço.",
+    "servicos_card_sem_foto_titulo": "Atendimento direto com técnico",
+    "servicos_card_sem_foto_desc": "Avaliação de carga térmica, tubulação e ponto elétrico antes da instalação ou manutenção.",
+    "process_eyebrow": "Atendimento organizado",
+    "process_titulo": "Do chamado rápido ao ambiente climatizado",
+    "galeria_eyebrow": "Serviços executados",
+    "galeria_titulo": "Instalações e manutenções em {cidade}",
+    "galeria_unidade": "da equipe técnica",
+    "galeria_alt_prefixo": "Instalação técnica por",
+    "reviews_eyebrow": "Avaliações verificadas",
+    "reviews_titulo": "O que clientes de {cidade} dizem sobre o atendimento",
+    "faq_eyebrow": "Dúvidas frequentes",
+    "faq_titulo": "Antes de agendar sua visita técnica",
+    "faq_subtitulo": "Informações claras sobre garantia de instalação, higienização sem sujeira, BTUs e atendimento em {cidade}.",
+    "cta_whatsapp_padrao": "Olá, {empresa}! Vim pelo site e gostaria de agendar atendimento de climatização.",
+    "cta_whatsapp_footer": "Olá, {empresa}! Vim pelo site e quero falar com a equipe técnica."
+  }
+}
