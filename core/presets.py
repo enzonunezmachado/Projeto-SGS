@@ -273,10 +273,7 @@ def proteger_contraste_logo(
     contraste_claro = razao_contraste(theme.surface_alt, cor_avaliada)
     contraste_escuro = razao_contraste(theme.brand_deep, cor_avaliada)
     badge_bg = "bg-[var(--surface-alt)]" if contraste_claro >= contraste_escuro else "bg-[var(--brand-deep)]"
-    container_cls = (
-        f"inline-flex items-center rounded-[var(--radius)] {badge_bg} "
-        "border border-[var(--border)] px-2.5 py-1 shadow-sm"
-    )
+    container_cls = f"inline-flex items-center rounded-lg {badge_bg} px-3.5 py-1.5"
     return LogoProtection(
         precisa_protecao=True,
         container_class=container_cls,

@@ -25,8 +25,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pydantic import ValidationError
 
 from core.ai_writer import AIWriterError, WriterOutcome, gerar_copy_site
-from core.color_engine import ResolvedTheme, resolver_tema_cores
-from core.image_processor import ProcessedAssets, processar_midia_cliente
+from core.color_engine import ResolvedTheme, extrair_dupla_cores_logo, resolver_tema_cores
+from core.image_processor import EXTENSOES_IMAGEM, ProcessedAssets, processar_midia_cliente
 from core.presets import preset_foi_solicitado, proteger_contraste_logo, resolver_preset
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
 
@@ -225,6 +225,31 @@ def _limpar_assets_antigos(assets_dir: Path) -> None:
     assets_dir.mkdir(parents=True, exist_ok=True)
 
 
+def _localizar_logo_original(
+    slug: str,
+    logo_arquivo: Optional[str],
+    pasta_entrada: Path,
+    client_dir: Path,
+    base_dir: Path,
+) -> Optional[Path]:
+    """Localiza o arquivo bruto da logo em `inputs/<slug>/` antes de qualquer remoção de fundo."""
+    pastas = [pasta_entrada.parent / "inputs" / slug, base_dir / "inputs" / slug, client_dir]
+    for pasta in pastas:
+        if not pasta.is_dir():
+            continue
+        if logo_arquivo:
+            cand = pasta / Path(logo_arquivo).name
+            if cand.is_file():
+                return cand
+            cand_rel = pasta / logo_arquivo
+            if cand_rel.is_file():
+                return cand_rel
+        for item in sorted(pasta.iterdir(), key=lambda p: p.name.lower()):
+            if item.is_file() and item.stem == "logo" and item.suffix.lower() in EXTENSOES_IMAGEM:
+                return item
+    return None
+
+
 def _ler_deploy_url_meta(slug: str, pasta_entrada: Path, base_dir: Path) -> Optional[str]:
     """Lê `deploy_url` em `inputs/<slug>/meta.json` se existir e for URL válida."""
     candidatos = [
@@ -281,6 +306,15 @@ def construir_site(
     nicho_nome = (nicho_override or facts.nicho).strip()
     niche_config, niche_dir = carregar_config_nicho(nicho_nome, pasta_nichos)
 
+    # Passo 1: Extrair paleta da logo original bruta (inputs/<slug>/logo.*) ANTES do rembg
+    logo_original_path = _localizar_logo_original(
+        facts.slug, facts.logo_arquivo, pasta_entrada, client_dir, base_dir
+    )
+    cores_logo_bruta: Optional[tuple[Optional[str], Optional[str]]] = None
+    if logo_original_path and not facts.forcar_wordmark and not forcar_paleta_nicho:
+        cores_logo_bruta = extrair_dupla_cores_logo(logo_original_path)
+
+    # Passo 2: Processar mídia (rembg/floodfill + trim limpo de margens transparentes)
     dist_dir = pasta_dist / facts.slug
     assets_dir = dist_dir / "assets"
     _limpar_assets_antigos(assets_dir)
@@ -321,12 +355,8 @@ def construir_site(
             raise BuilderError(str(exc)) from exc
 
     copy = outcome.copy
-    logo_original_path: Optional[Path] = None
-    if not assets.usar_wordmark and facts.logo_arquivo:
-        candidato_logo = client_dir / facts.logo_arquivo
-        if candidato_logo.is_file():
-            logo_original_path = candidato_logo
 
+    # Passo 3: Aplicar cores extraídas da logo original (ou manuais) nas variáveis CSS
     theme = resolver_tema_cores(
         niche_config=niche_config,
         paleta_preferida=copy.layout.paleta_preferida,
@@ -335,6 +365,7 @@ def construir_site(
         logo_original_path=logo_original_path,
         cor_primaria_manual=facts.cor_primaria,
         cor_secundaria_manual=facts.cor_secundaria,
+        cores_extraidas_logo=cores_logo_bruta,
     )
 
     preset = resolver_preset(facts, niche_config, preset_override=preset_override)

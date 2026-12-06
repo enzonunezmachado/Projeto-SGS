@@ -13,8 +13,10 @@ from fastapi.testclient import TestClient
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image
 
+from core.builder import construir_site
 from core.color_engine import resolver_tema_cores
-from core.image_processor import ProcessedAssets, processar_midia_cliente
+from core.image_processor import ProcessedAssets, processar_logo, processar_midia_cliente
+from core.presets import proteger_contraste_logo
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
 from core.workspace import carregar_cliente, salvar_cliente
 from painel_web.app import criar_app
@@ -320,13 +322,102 @@ class TestV2CrmEEntrega(unittest.TestCase):
         self.assertIn('<meta property="og:image" content="assets/hero.webp" />', html_prod)
         self.assertIn('<link rel="icon" type="image/webp" href="assets/logo.webp" />', html_prod)
 
+    def test_ordem_extracao_pre_rembg_limpeza_halo_e_header_limpo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Logo RGBA com franja esbranquiçada e pixel alfa residual longe do centro
+            img = Image.new("RGBA", (400, 220), (0, 0, 0, 0))
+            for y in range(60, 160):
+                for x in range(100, 300):
+                    img.putpixel((x, y), (30, 64, 175, 255))
+            # Franja clara semitransparente simulando resto de fundo branco do rembg
+            for x in range(99, 301):
+                img.putpixel((x, 59), (242, 244, 248, 170))
+                img.putpixel((x, 160), (242, 244, 248, 170))
+            # Sujeira alfa residual distante (não deve impedir o crop justo)
+            img.putpixel((5, 5), (255, 255, 255, 5))
+
+            raw_logo = root / "inputs" / "oficina-ordem" / "logo.png"
+            raw_logo.parent.mkdir(parents=True, exist_ok=True)
+            img.save(raw_logo, format="PNG")
+
+            with patch("core.image_processor._remover_fundo_com_rembg", return_value=img):
+                rgb_bg = Image.new("RGB", (400, 220), (245, 245, 245))
+                rgb_bg.paste(img, (0, 0), img)
+                rgb_path = root / "logo_complexa.jpg"
+                rgb_bg.save(rgb_path, format="JPEG")
+                usar_wm, _, origem, out_logo = processar_logo(
+                    rgb_path, root / "out_assets", usar_rembg=True, manter_fundo_logo=False
+                )
+
+            self.assertFalse(usar_wm)
+            self.assertEqual(origem, "rembg")
+            self.assertIsNotNone(out_logo)
+            with Image.open(out_logo) as saved:
+                # Trim removeu as margens largas (ficou próximo de 200x100, nunca ~400x220)
+                self.assertLess(saved.width, 230)
+                self.assertLess(saved.height, 130)
+
+            # Ordem no builder: extrai cores da logo bruta ANTES de chamar processar_midia_cliente
+            niche = _niche_serralheria()
+            tema = resolver_tema_cores(niche, cor_primaria_manual="#1E3A8A")
+            prot = proteger_contraste_logo("escuro", tema, logo_cor="#1E293B", logo_clara=False)
+            self.assertTrue(prot.precisa_protecao)
+            self.assertNotIn("border ", prot.container_class)
+            self.assertNotIn("shadow-sm", prot.container_class)
+            self.assertIn("px-3.5 py-1.5", prot.container_class)
+
+            entrada = root / "entrada" / "oficina-ordem"
+            entrada.mkdir(parents=True, exist_ok=True)
+            dados = _dados_exemplo("oficina-ordem", "Oficina Ordem")
+            dados["logo_arquivo"] = "logo.png"
+            dados["cor_primaria"] = None
+            dados["cor_secundaria"] = None
+            (entrada / "dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+
+            ordem_chamadas: list[str] = []
+            orig_extrair = __import__("core.builder", fromlist=["extrair_dupla_cores_logo"]).extrair_dupla_cores_logo
+            orig_midia = __import__("core.builder", fromlist=["processar_midia_cliente"]).processar_midia_cliente
+
+            def _spy_extrair(path):
+                ordem_chamadas.append("extrair")
+                return orig_extrair(path)
+
+            def _spy_midia(*args, **kwargs):
+                ordem_chamadas.append("midia")
+                return orig_midia(*args, **kwargs)
+
+            with (
+                patch("core.builder.extrair_dupla_cores_logo", side_effect=_spy_extrair),
+                patch("core.builder.processar_midia_cliente", side_effect=_spy_midia),
+            ):
+                res = construir_site(
+                    "oficina-ordem",
+                    usar_rembg=False,
+                    copy_override=_copy_minima(),
+                    base_dir=BASE_DIR,
+                    entrada_dir=root / "entrada",
+                    nichos_dir=BASE_DIR / "nichos",
+                    cache_dir=root / "cache",
+                    dist_root=root / "dist",
+                    blocos_dir=BASE_DIR / "blocos",
+                )
+
+            self.assertEqual(ordem_chamadas, ["extrair", "midia"])
+            self.assertEqual(res.theme.origem, "logo")
+            html = res.index_path.read_text(encoding="utf-8")
+            self.assertIn("h-10 md:h-12 w-auto", html)
+
     def test_arquivos_mt42_abaixo_de_500_linhas(self) -> None:
         for rel in (
             "core/schemas.py",
             "core/workspace.py",
             "core/image_processor.py",
+            "core/color_engine.py",
+            "core/presets.py",
             "core/builder.py",
             "blocos/base.html",
+            "blocos/header.html",
             "blocos/site_completo.html",
             "blocos/location_footer.html",
             "blocos/qualifier.html",

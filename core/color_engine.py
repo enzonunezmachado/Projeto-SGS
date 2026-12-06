@@ -333,6 +333,7 @@ def resolver_tema_cores(
     logo_original_path: Optional[Path | str] = None,
     cor_primaria_manual: Optional[str] = None,
     cor_secundaria_manual: Optional[str] = None,
+    cores_extraidas_logo: Optional[tuple[Optional[str], Optional[str]]] = None,
 ) -> ResolvedTheme:
     """Resolve tema 60-30-10 com prioridade: manual -> logo original -> paleta do nicho."""
     paleta_chave, paleta = _selecionar_paleta_base(niche_config, paleta_preferida)
@@ -340,13 +341,16 @@ def resolver_tema_cores(
     primaria_logo: Optional[str] = None
     secundaria_logo: Optional[str] = None
     if not forcar_paleta_nicho:
-        fonte_logo = None
-        if logo_original_path and Path(logo_original_path).is_file():
-            fonte_logo = logo_original_path
-        elif logo_path:
-            fonte_logo = logo_path
-        if fonte_logo:
-            primaria_logo, secundaria_logo = extrair_dupla_cores_logo(fonte_logo)
+        if cores_extraidas_logo is not None:
+            primaria_logo, secundaria_logo = cores_extraidas_logo
+        else:
+            fonte_logo = None
+            if logo_original_path and Path(logo_original_path).is_file():
+                fonte_logo = logo_original_path
+            elif logo_path:
+                fonte_logo = logo_path
+            if fonte_logo:
+                primaria_logo, secundaria_logo = extrair_dupla_cores_logo(fonte_logo)
 
     if cor_primaria_manual:
         brand, brand_ink, contraste = garantir_contraste_wcag(cor_primaria_manual, paleta.surface)

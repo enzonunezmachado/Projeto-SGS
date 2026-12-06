@@ -118,7 +118,7 @@ def _remover_fundo_branco_floodfill(rgba: Image.Image) -> Image.Image:
 
     def eh_branco_fundo(x: int, y: int) -> bool:
         r, g, b, a = acesso[x, y]
-        return a >= 200 and r >= 235 and g >= 235 and b >= 235
+        return a >= 200 and min(r, g, b) >= 228 and (max(r, g, b) - min(r, g, b)) <= 22
 
     visitado = bytearray(w * h)
     fila: deque[tuple[int, int]] = deque()
@@ -161,17 +161,64 @@ def _remover_fundo_com_rembg(rgba: Image.Image) -> Image.Image:
         rgba,
         session=_REMBG_SESSION,
         alpha_matting=True,
-        alpha_matting_foreground_threshold=240,
-        alpha_matting_background_threshold=10,
-        alpha_matting_erode_size=10,
+        alpha_matting_foreground_threshold=245,
+        alpha_matting_background_threshold=15,
+        alpha_matting_erode_size=5,
     )
 
 
+def _limpar_halo_borda(rgba: Image.Image) -> Image.Image:
+    """Remove pixels semitransparentes ou franja clara colada na borda externa após recorte."""
+    resultado = rgba.copy()
+    w, h = resultado.size
+    acesso = resultado.load()
+    if acesso is None:
+        return resultado
+
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = acesso[x, y]
+            if a < 24:
+                acesso[x, y] = (0, 0, 0, 0)
+
+    for _ in range(2):
+        remover: list[tuple[int, int]] = []
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = acesso[x, y]
+                if a == 0:
+                    continue
+                toca_transp = any(
+                    not (0 <= nx < w and 0 <= ny < h) or acesso[nx, ny][3] == 0
+                    for nx in range(x - 1, x + 2)
+                    for ny in range(y - 1, y + 2)
+                    if (nx, ny) != (x, y)
+                )
+                if not toca_transp:
+                    continue
+                delta = max(r, g, b) - min(r, g, b)
+                if (a < 230 and min(r, g, b) >= 165 and delta <= 45) or (
+                    min(r, g, b) >= 210 and delta <= 28
+                ):
+                    remover.append((x, y))
+        for rx, ry in remover:
+            acesso[rx, ry] = (0, 0, 0, 0)
+    return resultado
+
+
 def _recortar_e_salvar_logo(rgba: Image.Image, destino: Path) -> bool:
-    bbox = rgba.getbbox()
+    limpa = rgba.copy()
+    acesso = limpa.load()
+    if acesso is not None:
+        w, h = limpa.size
+        for y in range(h):
+            for x in range(w):
+                if acesso[x, y][3] < 20:
+                    acesso[x, y] = (0, 0, 0, 0)
+    bbox = limpa.getbbox()
     if not bbox:
         return False
-    recortada = rgba.crop(bbox)
+    recortada = limpa.crop(bbox)
     if recortada.width < 60 or recortada.height < 20:
         return False
 
@@ -232,7 +279,7 @@ def processar_logo(
 
     # Estágio 2: fundo branco uniforme conectado às bordas
     if _borda_eh_branco_solido(rgba):
-        limpa = _remover_fundo_branco_floodfill(rgba)
+        limpa = _limpar_halo_borda(_remover_fundo_branco_floodfill(rgba))
         if _recortar_e_salvar_logo(limpa, destino):
             return False, "assets/logo.webp", "pillow_branco", destino
         return True, None, "wordmark", None
@@ -240,7 +287,7 @@ def processar_logo(
     # Estágio 3: fundo complexo via rembg (isnet-general-use)
     if usar_rembg:
         try:
-            limpa = _remover_fundo_com_rembg(rgba).convert("RGBA")
+            limpa = _limpar_halo_borda(_remover_fundo_com_rembg(rgba).convert("RGBA"))
             if _recortar_e_salvar_logo(limpa, destino):
                 return False, "assets/logo.webp", "rembg", destino
         except Exception:
@@ -268,15 +315,22 @@ def analisar_contraste_logo_arquivo(logo_abs: Optional[Path]) -> tuple[Optional[
         return None, None
 
     total = float(len(opacos))
-    r_med = sum(p[0] for p in opacos) / total
-    g_med = sum(p[1] for p in opacos) / total
-    b_med = sum(p[2] for p in opacos) / total
-    lum_media = sum(
+    lums = [
         0.2126 * _srgb_linear(p[0] / 255.0)
         + 0.7152 * _srgb_linear(p[1] / 255.0)
         + 0.0722 * _srgb_linear(p[2] / 255.0)
         for p in opacos
-    ) / total
+    ]
+    lum_media = sum(lums) / total
+    escuras = [p for p, lum in zip(opacos, lums) if lum < 0.14]
+    if len(escuras) / total >= 0.20 and lum_media < 0.55:
+        amostra = escuras
+    else:
+        amostra = opacos
+    n_amostra = float(len(amostra))
+    r_med = sum(p[0] for p in amostra) / n_amostra
+    g_med = sum(p[1] for p in amostra) / n_amostra
+    b_med = sum(p[2] for p in amostra) / n_amostra
     cor_hex = f"#{round(r_med):02X}{round(g_med):02X}{round(b_med):02X}"
     return lum_media >= 0.45, cor_hex
 
