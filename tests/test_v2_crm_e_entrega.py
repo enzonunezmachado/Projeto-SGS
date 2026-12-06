@@ -162,7 +162,9 @@ class TestV2CrmEEntrega(unittest.TestCase):
                 client.patch("/api/clientes/cliente-a/venda", json={"valor_venda": -10}).status_code,
                 422,
             )
-            self.assertEqual(client.delete("/api/clientes/../fora").status_code, 400)
+            self.assertEqual(client.delete("/api/clientes/a..b").status_code, 400)
+            self.assertEqual(client.delete("/api/clientes/SLUG_RUIM").status_code, 400)
+            self.assertIn(client.delete("/api/clientes/..%2Ffora").status_code, (400, 404))
             self.assertEqual(client.delete("/api/clientes/nao-existe").status_code, 404)
 
             # Exclusão limpa cliente-a sem afetar cliente-b
