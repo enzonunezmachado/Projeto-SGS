@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — MT 3.3 / Fase 3 Concluída (Preview 390px/1440px, Exportação ZIP e Deploy Cloudflare Pages)** (`core/workspace.py`, `painel_web/routes_deploy.py`, `painel_web/templates/preview.html`, `painel_web/static/preview.css`, `painel_web/static/preview.js`, `tests/test_v2_painel_deploy.py`). *(Nota: MT 2.2 `core/maps_fetcher.py` segue registrada como extensão opcional futura.)*
-- **Microfase atual (próxima a executar):** **Roadmap V2 (Fases 0, 1, 2.1 e 3) concluído.** Próximos passos opcionais: MT 2.2 (`core/maps_fetcher.py`) ou expansão de novos nichos em `nichos/<nicho>/`.
-- **Último teste rodado:** MT 3.2 validada na VM (89/89 testes OK). MT 3.3 pronta para validação na VM (`python -m unittest discover -s tests`).
+- **Última etapa concluída:** **V2 — Fase 4 / MT 4.1 (Inicializador 1-clique `ABRIR_PAINEL.bat`, Redesign Visual Responsivo + UX de Preview/Build)** (`ABRIR_PAINEL.bat`, `painel_web/static/painel.css`, `painel_web/static/painel_mobile.css`, `painel_web/templates/base.html`, `painel_web/templates/index.html`, `painel_web/templates/cliente.html`, `painel_web/static/midia.js`). *(Anteriormente concluídas na Fase 3: MT 3.1–3.4; MT 2.2 `core/maps_fetcher.py` segue como extensão opcional futura.)*
+- **Microfase atual (próxima a executar):** **MT 4.2** — Mini-CRM de vendas + Capa Hero/`rembg` + `og:image`/favicon/`noindex`/`[Site]` no WhatsApp (seguida pela **MT 4.3** — Pacote de novos nichos).
+- **Último teste rodado:** MT 3.4 validada na VM (98/98 testes OK). MT 4.1 pronta para validação na VM (`python -m unittest discover -s tests`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -49,7 +49,8 @@
 
 ---
 
-## 4. Próxima Ação Exata (Pós-V2 Fase 3)
+## 4. Próxima Ação Exata (Fase 4 em andamento)
 
-Todas as micro-tarefas planejadas das Fases 0, 1, 2.1 e 3 da V2 estão entregues, mantendo `styles.css < 30 KB` por site e todos os arquivos abaixo de 500 linhas:
-1. **Expansão opcional:** Adicionar novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML) ou implementar a extensão opcional MT 2.2 (`core/maps_fetcher.py`) se desejar coleta automática via Google Places API.
+1. **MT 4.2:** Mini-CRM de vendas + Capa Hero/controle de `rembg` + `og:image`/favicon/`noindex`/`[Site]` no WhatsApp.
+2. **MT 4.3:** Pacote de novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML).
+3. *(Opcional futuro)* **MT 2.2:** `core/maps_fetcher.py` via Google Places API.

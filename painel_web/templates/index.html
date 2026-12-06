@@ -68,14 +68,22 @@
             <strong>{{ c.nome_empresa }}</strong><br>
             <span class="mono" style="color: var(--muted); font-size: 12px;">{{ c.slug }}</span>
           </td>
-          <td>{{ c.nicho }}</td>
-          <td><span class="status-txt status-{{ c.status }}">{{ c.status_rotulo }}</span></td>
-          <td>{{ c.preset_titulo }}</td>
-          <td class="tabular">{{ c.ultimo_build_fmt }}</td>
-          <td class="num-col tabular">{{ c.css_kb_fmt }}</td>
-          <td class="num-col tabular">{{ c.qtd_fotos }}</td>
+          <td data-label="Nicho">{{ c.nicho }}</td>
+          <td data-label="Situação"><span class="status-txt status-{{ c.status }}">{{ c.status_rotulo }}</span></td>
+          <td data-label="Preset">{{ c.preset_titulo }}</td>
+          <td data-label="Último build" class="tabular">{{ c.ultimo_build_fmt }}</td>
+          <td data-label="CSS" class="num-col tabular">{{ c.css_kb_fmt }}</td>
+          <td data-label="Fotos" class="num-col tabular">{{ c.qtd_fotos }}</td>
           <td class="num-col">
-            <a class="btn btn-sm" href="/clientes/{{ c.slug }}">Editar</a>
+            <div class="row-actions">
+              <a class="btn btn-sm" href="/clientes/{{ c.slug }}">Editar</a>
+              {% if c.status in ('gerado', 'publicado') %}
+              <a class="btn btn-sm btn-primary" href="/clientes/{{ c.slug }}/preview">Preview</a>
+              {% endif %}
+              {% if c.status == 'publicado' and c.deploy_url and (c.deploy_url.startswith('https://') or c.deploy_url.startswith('http://')) %}
+              <a class="btn btn-sm btn-accent" href="{{ c.deploy_url }}" target="_blank" rel="noopener noreferrer">Abrir site</a>
+              {% endif %}
+            </div>
           </td>
         </tr>
         {% endfor %}

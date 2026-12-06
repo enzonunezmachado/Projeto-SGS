@@ -11,7 +11,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from core.intake_parser import IntakeDados, IntakeParserError, IntakeResult
-from core.workspace import carregar_cliente, registrar_build, salvar_cliente
+from core.workspace import carregar_cliente, registrar_build, registrar_deploy, salvar_cliente
 from painel_web.app import criar_app
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,8 +37,12 @@ class TestV2PainelWeb(unittest.TestCase):
             self.assertEqual(resp_vazio.status_code, 200)
             self.assertIn("Nenhum cliente cadastrado", resp_vazio.text)
 
+            salvar_cliente("oficina-rascunho", _dados_exemplo("oficina-rascunho", "Oficina Rascunho"), base_dir=root)
             salvar_cliente("oficina-alpha", _dados_exemplo("oficina-alpha", "Oficina Alpha"), base_dir=root)
             registrar_build("oficina-alpha", "industrial_forte", 27_950, base_dir=root)
+            salvar_cliente("oficina-pub", _dados_exemplo("oficina-pub", "Oficina Publicada"), base_dir=root)
+            registrar_build("oficina-pub", "editorial_claro", 26_100, base_dir=root)
+            registrar_deploy("oficina-pub", "https://oficina-pub.pages.dev", base_dir=root)
 
             resp = client.get("/")
             self.assertEqual(resp.status_code, 200)
@@ -47,6 +51,11 @@ class TestV2PainelWeb(unittest.TestCase):
             self.assertIn("Industrial Forte", resp.text)
             self.assertIn("27,3 KB", resp.text)
             self.assertIn("Gerado", resp.text)
+            self.assertIn("/clientes/oficina-alpha/preview", resp.text)
+            self.assertNotIn("/clientes/oficina-rascunho/preview", resp.text)
+            self.assertIn("/clientes/oficina-pub/preview", resp.text)
+            self.assertIn("https://oficina-pub.pages.dev", resp.text)
+            self.assertIn("Abrir site", resp.text)
 
     def test_api_intake_com_mock_cria_rascunho_e_trata_falta_de_chave(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -175,10 +184,12 @@ class TestV2PainelWeb(unittest.TestCase):
 
     def test_arquivos_mt31_abaixo_de_500_linhas(self) -> None:
         for rel in (
+            "ABRIR_PAINEL.bat",
             "painel_web/__init__.py",
             "painel_web/app.py",
             "painel_web/routes_clientes.py",
             "painel_web/static/painel.css",
+            "painel_web/static/painel_mobile.css",
             "painel_web/templates/base.html",
             "painel_web/templates/index.html",
             "painel_web/templates/novo.html",

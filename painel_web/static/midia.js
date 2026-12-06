@@ -222,11 +222,36 @@
         mostrarAlerta(buildFeedback, "alert-err", data.erro || data.detail || "Falha ao gerar site.");
         return;
       }
-      mostrarAlerta(
-        buildFeedback,
-        "alert-ok",
-        "Site gerado! Preset: " + data.preset + " · styles.css: " + data.css_kb + " (" + data.css_bytes + " bytes) · " + data.duracao_ms + " ms."
-      );
+      buildFeedback.className = "alert alert-ok";
+      buildFeedback.textContent = "";
+
+      const msgBuild = document.createElement("div");
+      msgBuild.textContent =
+        "Site gerado! Preset: " + data.preset +
+        " · styles.css: " + data.css_kb +
+        " (" + data.css_bytes + " bytes) · " + data.duracao_ms + " ms.";
+
+      const acoesBuild = document.createElement("div");
+      acoesBuild.className = "feedback-actions";
+
+      const btnPreview = document.createElement("a");
+      btnPreview.className = "btn btn-primary btn-sm";
+      btnPreview.href = "/clientes/" + encodeURIComponent(slug) + "/preview";
+      btnPreview.textContent = "Abrir Preview agora";
+
+      const btnNovaAba = document.createElement("a");
+      btnNovaAba.className = "btn btn-sm";
+      btnNovaAba.href = "/preview/" + encodeURIComponent(slug) + "/";
+      btnNovaAba.target = "_blank";
+      btnNovaAba.rel = "noopener noreferrer";
+      btnNovaAba.textContent = "Abrir site em nova aba";
+
+      acoesBuild.appendChild(btnPreview);
+      acoesBuild.appendChild(btnNovaAba);
+      buildFeedback.appendChild(msgBuild);
+      buildFeedback.appendChild(acoesBuild);
+      buildFeedback.style.display = "";
+
       if (statStatus) {
         statStatus.textContent = "Gerado";
         statStatus.className = "stat-value status-gerado";

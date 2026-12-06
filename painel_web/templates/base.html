@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Painel SGS{% endblock %}</title>
   <link rel="stylesheet" href="/static/painel.css">
+  <link rel="stylesheet" href="/static/painel_mobile.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/">Painel SGS</a>
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">SG</span>
+        <span>Painel SGS</span>
+      </a>
       <nav class="nav-links" aria-label="Navegação principal">
         <a class="nav-link {% if pagina_ativa == 'clientes' %}ativa{% endif %}" href="/">Clientes</a>
         <a class="nav-link {% if pagina_ativa == 'novo' %}ativa{% endif %}" href="/novo">Novo cliente</a>
