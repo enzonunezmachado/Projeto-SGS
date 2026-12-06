@@ -193,7 +193,7 @@ class TestPacoteNichosMT43(unittest.TestCase):
                 "bairro": "Cambuí",
                 "servicos_brutos": ["Polimento Técnico", "Vitrificação", "Higienização"],
                 "schema_esperado": "AutoRepair",
-                "label_esperada": "do estúdio",
+                "label_esperada": "Resultados",
             },
         ]
 
@@ -253,7 +253,7 @@ class TestPacoteNichosMT43(unittest.TestCase):
                 self.assertTrue(res.index_path.is_file())
                 self.assertTrue(res.css_path.is_file())
                 self.assertLess(res.css_bytes, 30 * 1024)
-                self.assertGreaterEqual(res.theme.contraste, CONTRASTE_MINIMO_WCAG_AA)
+                self.assertGreaterEqual(res.theme.contraste_botao, CONTRASTE_MINIMO_WCAG_AA)
 
                 html = res.index_path.read_text(encoding="utf-8")
                 self.assertNotIn("{{", html)
