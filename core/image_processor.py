@@ -42,7 +42,9 @@ class ProcessedAssets:
 
     usar_wordmark: bool
     logo_rel_path: Optional[str]
-    logo_origem: Literal["wordmark", "rgba_original", "pillow_branco", "rembg"]
+    logo_origem: Literal[
+        "wordmark", "rgba_original", "pillow_branco", "rembg", "original_sem_recorte"
+    ]
     logo_caminho_absoluto: Optional[Path]
     hero_rel_path: Optional[str]
     hero_origem: Literal["cliente", "fallback_nicho", "nenhuma"]
@@ -189,7 +191,13 @@ def processar_logo(
     output_assets_dir: Path,
     forcar_wordmark: bool = False,
     usar_rembg: bool = True,
-) -> tuple[bool, Optional[str], Literal["wordmark", "rgba_original", "pillow_branco", "rembg"], Optional[Path]]:
+    manter_fundo_logo: bool = False,
+) -> tuple[
+    bool,
+    Optional[str],
+    Literal["wordmark", "rgba_original", "pillow_branco", "rembg", "original_sem_recorte"],
+    Optional[Path],
+]:
     """Valida e processa a logo nos 3 estágios, ativando Wordmark em caso de baixa qualidade."""
     if forcar_wordmark or logo_path is None:
         return True, None, "wordmark", None
@@ -207,6 +215,14 @@ def processar_logo(
 
     rgba = img.convert("RGBA")
     destino = output_assets_dir / "logo.webp"
+
+    if manter_fundo_logo:
+        final = _redimensionar_largura(rgba, LOGO_MAX_WIDTH)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        final.save(destino, format="WEBP", lossless=True, quality=92)
+        if destino.is_file() and destino.stat().st_size > 0:
+            return False, "assets/logo.webp", "original_sem_recorte", destino
+        return True, None, "wordmark", None
 
     # Estágio 1: já possui transparência real
     if _possui_transparencia_real(rgba):
@@ -289,12 +305,19 @@ def selecionar_e_processar_hero(
 ) -> tuple[Optional[str], Literal["cliente", "fallback_nicho", "nenhuma"], Optional[Path]]:
     """Seleciona a melhor foto horizontal para o Hero ou cai no fallback do nicho."""
     melhor_cliente: Optional[tuple[int, Path, Image.Image]] = None
-    for foto in fotos_cliente:
-        img = _abrir_imagem_segura(foto)
-        if img and _eh_foto_hero_valida(img, HERO_MIN_WIDTH):
-            area = img.width * img.height
-            if melhor_cliente is None or area > melhor_cliente[0]:
-                melhor_cliente = (area, foto, img)
+    capa_explicita = next((f for f in fotos_cliente if f.stem == "hero"), None)
+    if capa_explicita is not None:
+        img_capa = _abrir_imagem_segura(capa_explicita)
+        if img_capa and min(img_capa.width, img_capa.height) >= GALLERY_MIN_SIDE:
+            melhor_cliente = (img_capa.width * img_capa.height, capa_explicita, img_capa)
+
+    if melhor_cliente is None:
+        for foto in fotos_cliente:
+            img = _abrir_imagem_segura(foto)
+            if img and _eh_foto_hero_valida(img, HERO_MIN_WIDTH):
+                area = img.width * img.height
+                if melhor_cliente is None or area > melhor_cliente[0]:
+                    melhor_cliente = (area, foto, img)
 
     destino = output_assets_dir / "hero.webp"
     output_assets_dir.mkdir(parents=True, exist_ok=True)
@@ -367,6 +390,7 @@ def processar_midia_cliente(
     fotos_arquivos: Optional[list[str]] = None,
     forcar_wordmark: bool = False,
     usar_rembg: bool = True,
+    manter_fundo_logo: bool = False,
 ) -> ProcessedAssets:
     """Executa todo o pipeline de mídia do cliente e retorna os caminhos prontos."""
     logo_path = _resolver_caminho_arquivo(client_dir, logo_arquivo) if logo_arquivo else None
@@ -381,6 +405,7 @@ def processar_midia_cliente(
         output_assets_dir=output_assets_dir,
         forcar_wordmark=forcar_wordmark,
         usar_rembg=usar_rembg,
+        manter_fundo_logo=manter_fundo_logo,
     )
     hero_rel, hero_origem, hero_path_usado = selecionar_e_processar_hero(
         fotos_cliente=fotos,

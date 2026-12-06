@@ -25,6 +25,11 @@ from core.workspace import (
     salvar_cliente,
     validar_slug,
 )
+from painel_web.routes_crm import (
+    STATUS_VENDA_OPCOES,
+    STATUS_VENDA_ROTULOS,
+    calcular_resumo_crm,
+)
 
 router = APIRouter()
 
@@ -199,9 +204,10 @@ def _normalizar_payload_edicao(
         else:
             dados["servicos_brutos"] = []
 
-    if "forcar_wordmark" in raw:
-        val_wm = raw.get("forcar_wordmark")
-        dados["forcar_wordmark"] = val_wm in (True, "true", "True", "1", "on")
+    for campo_bool in ("forcar_wordmark", "manter_fundo_logo", "modo_demonstracao"):
+        if campo_bool in raw:
+            val_bool = raw.get(campo_bool)
+            dados[campo_bool] = val_bool in (True, "true", "True", "1", "on")
 
     dados["slug"] = slug
     return dados
@@ -238,19 +244,31 @@ async def dashboard(request: Request) -> HTMLResponse:
             "qtd_fotos": c.qtd_fotos,
             "tem_logo": c.tem_logo,
             "deploy_url": c.deploy_url,
+            "status_venda": c.status_venda,
+            "status_venda_rotulo": STATUS_VENDA_ROTULOS.get(c.status_venda, c.status_venda),
+            "valor_venda": c.valor_venda,
+            "valor_venda_input": f"{c.valor_venda:.2f}" if c.valor_venda is not None else "",
+            "notas_comerciais": c.notas_comerciais or "",
         }
         for c in clientes_raw
     ]
+    resumo_crm = calcular_resumo_crm(clientes_raw)
     contagem = {
         "total": len(clientes),
         "rascunho": sum(1 for c in clientes if c["status"] == "rascunho"),
         "gerado": sum(1 for c in clientes if c["status"] == "gerado"),
         "publicado": sum(1 for c in clientes if c["status"] == "publicado"),
+        **resumo_crm,
     }
     return _templates(request).TemplateResponse(
         request,
         "index.html",
-        {"clientes": clientes, "contagem": contagem, "pagina_ativa": "clientes"},
+        {
+            "clientes": clientes,
+            "contagem": contagem,
+            "status_venda_opcoes": STATUS_VENDA_OPCOES,
+            "pagina_ativa": "clientes",
+        },
     )
 
 

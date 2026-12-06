@@ -87,6 +87,7 @@
     </div>
   </div>
 
+  <div id="hero-atual-box"></div>
   <div id="galeria-grade" class="thumb-grid"></div>
 </section>
 
@@ -163,7 +164,7 @@
       </div>
     </div>
 
-    <div class="grid-3">
+    <div class="grid-2">
       <div class="field">
         <label for="ed-wpp">WhatsApp (55 + DDD + número) *</label>
         <input id="ed-wpp" name="whatsapp_e164" type="text" value="{{ facts.whatsapp_e164 }}" required>
@@ -174,12 +175,21 @@
         <input id="ed-tel" name="telefone_exibicao" type="text" value="{{ facts.telefone_exibicao }}" required>
         <span class="field-error" data-erro="telefone_exibicao"></span>
       </div>
-      <div class="field">
-        <label for="ed-wm" style="margin-top: 26px; display: flex; align-items: center; gap: 8px; font-weight: 500;">
-          <input id="ed-wm" name="forcar_wordmark" type="checkbox" {% if facts.forcar_wordmark %}checked{% endif %} style="width: auto;">
-          Usar wordmark no cabeçalho (ignorar imagem da logo)
-        </label>
-      </div>
+    </div>
+
+    <div class="checks-grid">
+      <label class="check-tile" for="ed-wm">
+        <input id="ed-wm" name="forcar_wordmark" type="checkbox" {% if facts.forcar_wordmark %}checked{% endif %}>
+        <span>Usar wordmark no cabeçalho (ignorar imagem da logo)</span>
+      </label>
+      <label class="check-tile" for="ed-manter-fundo">
+        <input id="ed-manter-fundo" name="manter_fundo_logo" type="checkbox" {% if facts.manter_fundo_logo %}checked{% endif %}>
+        <span>Não remover fundo da logo</span>
+      </label>
+      <label class="check-tile" for="ed-demo">
+        <input id="ed-demo" name="modo_demonstracao" type="checkbox" {% if facts.modo_demonstracao %}checked{% endif %}>
+        <span>Modo demonstração (noindex no Google)</span>
+      </label>
     </div>
 
     <div class="grid-3">
@@ -294,6 +304,8 @@
     const fd = new FormData(form);
     const payload = Object.fromEntries(fd.entries());
     payload.forcar_wordmark = document.getElementById("ed-wm").checked;
+    payload.manter_fundo_logo = document.getElementById("ed-manter-fundo").checked;
+    payload.modo_demonstracao = document.getElementById("ed-demo").checked;
 
     btnSalvar.disabled = true;
     btnSalvar.textContent = "Salvando...";

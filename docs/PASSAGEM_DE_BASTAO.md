@@ -6,9 +6,9 @@
 
 ## 1. Estado Atual do Projeto
 
-- **Última etapa concluída:** **V2 — Fase 4 / MT 4.1 (Inicializador 1-clique `ABRIR_PAINEL.bat`, Redesign Visual Responsivo + UX de Preview/Build)** (`ABRIR_PAINEL.bat`, `painel_web/static/painel.css`, `painel_web/static/painel_mobile.css`, `painel_web/templates/base.html`, `painel_web/templates/index.html`, `painel_web/templates/cliente.html`, `painel_web/static/midia.js`). *(Anteriormente concluídas na Fase 3: MT 3.1–3.4; MT 2.2 `core/maps_fetcher.py` segue como extensão opcional futura.)*
-- **Microfase atual (próxima a executar):** **MT 4.2** — Mini-CRM de vendas + Capa Hero/`rembg` + `og:image`/favicon/`noindex`/`[Site]` no WhatsApp (seguida pela **MT 4.3** — Pacote de novos nichos).
-- **Último teste rodado:** MT 3.4 validada na VM (98/98 testes OK). MT 4.1 pronta para validação na VM (`python -m unittest discover -s tests`).
+- **Última etapa concluída:** **V2 — Fase 4 / MT 4.2 (Mini-CRM de vendas, Capa do Hero, opção manter fundo da logo e entrega `og:image`/favicon/`noindex`/`[Site]`)** (`core/schemas.py`, `core/workspace.py`, `core/image_processor.py`, `core/builder.py`, `blocos/base.html`, `blocos/site_completo.html`, `blocos/location_footer.html`, `blocos/qualifier.html`, `painel_web/routes_crm.py`, `painel_web/routes_midia.py`, `painel_web/routes_clientes.py`, `painel_web/templates/index.html`, `painel_web/templates/cliente.html`, `painel_web/static/crm.js`, `painel_web/static/crm.css`, `painel_web/static/midia.js`, `tests/test_v2_crm_e_entrega.py`). *(Anteriormente concluídas: MT 0.1–3.4 e MT 4.1; MT 2.2 `core/maps_fetcher.py` segue como extensão opcional futura.)*
+- **Microfase atual (próxima a executar):** **MT 4.3** — Pacote de novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML).
+- **Último teste rodado:** MT 4.1 validada na VM (98/98 testes OK). MT 4.2 pronta para validação na VM (`python -m unittest discover -s tests`).
 - **Bloqueios / pendências:** Nenhum.
 
 ---
@@ -51,6 +51,5 @@
 
 ## 4. Próxima Ação Exata (Fase 4 em andamento)
 
-1. **MT 4.2:** Mini-CRM de vendas + Capa Hero/controle de `rembg` + `og:image`/favicon/`noindex`/`[Site]` no WhatsApp.
-2. **MT 4.3:** Pacote de novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML).
-3. *(Opcional futuro)* **MT 2.2:** `core/maps_fetcher.py` via Google Places API.
+1. **MT 4.3:** Pacote de novos nichos plug-and-play em `nichos/<nicho>/config.json` (sem alterar templates HTML).
+2. *(Opcional futuro)* **MT 2.2:** `core/maps_fetcher.py` via Google Places API.

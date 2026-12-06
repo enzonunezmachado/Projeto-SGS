@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import mimetypes
 import re
+import shutil
 import time
 from pathlib import Path
 from typing import Any, Optional
@@ -87,17 +89,34 @@ def _serializar_item_midia(slug: str, arquivo: Path) -> dict[str, Any]:
     }
 
 
+def _sha256_arquivo(caminho: Path) -> str:
+    return hashlib.sha256(caminho.read_bytes()).hexdigest()
+
+
 def _estado_midia(slug: str, pasta_cliente: Path) -> dict[str, Any]:
     logo_arq, fotos = descobrir_midia_cliente(pasta_cliente, avisar_truncamento=False)
     logo_ok = logo_arq if (logo_arq and logo_arq.suffix.lower() in EXTS_MIDIA_PERMITIDAS) else None
     galeria = [f for f in fotos if f.stem.startswith("galeria_") and f.suffix.lower() in EXTS_MIDIA_PERMITIDAS]
     hero = next((f for f in fotos if f.stem == "hero" and f.suffix.lower() in EXTS_MIDIA_PERMITIDAS), None)
+    hero_origem_nome: Optional[str] = None
+    if hero is not None and hero.is_file():
+        hero_hash = _sha256_arquivo(hero)
+        for item in galeria:
+            if _sha256_arquivo(item) == hero_hash:
+                hero_origem_nome = item.name
+                break
+    fotos_json = []
+    for f in galeria:
+        info = _serializar_item_midia(slug, f)
+        info["eh_capa"] = f.name == hero_origem_nome
+        fotos_json.append(info)
     return {
         "ok": True,
         "slug": slug,
         "logo": _serializar_item_midia(slug, logo_ok) if logo_ok else None,
         "hero": _serializar_item_midia(slug, hero) if hero else None,
-        "fotos": [_serializar_item_midia(slug, f) for f in galeria],
+        "hero_origem_nome": hero_origem_nome,
+        "fotos": fotos_json,
         "total": len(galeria),
         "total_com_hero": len(fotos),
         "limite": MAX_FOTOS_GALERIA,
@@ -237,6 +256,36 @@ async def api_remover_midia(request: Request, slug: str, nome_arquivo: str) -> J
         raise HTTPException(status_code=404, detail="Imagem não encontrada.")
 
     alvo.unlink()
+    _sincronizar_refs_dados(slug_limpo, pasta, base_dir)
+    return JSONResponse(status_code=200, content=_estado_midia(slug_limpo, pasta))
+
+
+@router.post("/api/clientes/{slug}/midia/hero/{nome_arquivo}")
+async def api_definir_capa_hero(request: Request, slug: str, nome_arquivo: str) -> JSONResponse:
+    base_dir = _base_dir(request)
+    pasta = _validar_cliente_existente(slug, base_dir)
+    slug_limpo = validar_slug(slug)
+    alvo = _validar_nome_arquivo_seguro(nome_arquivo, pasta)
+
+    if not alvo.stem.startswith("galeria_"):
+        raise HTTPException(
+            status_code=400,
+            detail="Escolha uma foto da galeria para definir como capa do Hero.",
+        )
+    if not alvo.is_file():
+        raise HTTPException(status_code=404, detail="Foto não encontrada na galeria.")
+
+    for antigo in list(pasta.iterdir()):
+        if antigo.is_file() and antigo.stem == "hero":
+            antigo.unlink(missing_ok=True)
+
+    _, fotos_restantes = descobrir_midia_cliente(pasta, avisar_truncamento=False)
+    destino_hero = pasta / f"hero{alvo.suffix.lower()}"
+    if len(fotos_restantes) >= MAX_FOTOS_GALERIA:
+        shutil.move(str(alvo), str(destino_hero))
+    else:
+        shutil.copy2(alvo, destino_hero)
+
     _sincronizar_refs_dados(slug_limpo, pasta, base_dir)
     return JSONResponse(status_code=200, content=_estado_midia(slug_limpo, pasta))
 

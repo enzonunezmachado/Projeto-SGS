@@ -9,6 +9,7 @@
   const dzFotos = document.getElementById("dropzone-fotos");
   const inputFotos = document.getElementById("input-fotos");
   const grade = document.getElementById("galeria-grade");
+  const heroBox = document.getElementById("hero-atual-box");
   const contador = document.getElementById("galeria-contador");
   const midiaFeedback = document.getElementById("midia-feedback");
   const midiaResumoStat = document.getElementById("midia-resumo-stat");
@@ -66,6 +67,41 @@
       midiaResumoStat.textContent = (estado.logo ? "Logo ok" : "Sem logo") + " · " + estado.total + " foto(s)";
     }
 
+    if (heroBox) {
+      heroBox.textContent = "";
+      if (estado.hero) {
+        const banner = document.createElement("div");
+        banner.className = "hero-banner-card";
+        const esq = document.createElement("div");
+        esq.style.display = "flex";
+        esq.style.alignItems = "center";
+        esq.style.gap = "10px";
+        const thumb = document.createElement("img");
+        thumb.src = estado.hero.url + "?t=" + Date.now();
+        thumb.alt = "Capa do Hero";
+        thumb.style.width = "64px";
+        thumb.style.height = "44px";
+        thumb.style.objectFit = "cover";
+        thumb.style.borderRadius = "6px";
+        const txt = document.createElement("span");
+        txt.style.fontSize = "13px";
+        txt.style.fontWeight = "600";
+        txt.textContent = estado.hero_origem_nome
+          ? "Capa do Hero definida: " + estado.hero_origem_nome
+          : "Capa do Hero definida: " + estado.hero.nome;
+        esq.appendChild(thumb);
+        esq.appendChild(txt);
+        const btnDelHero = document.createElement("button");
+        btnDelHero.type = "button";
+        btnDelHero.className = "btn btn-sm";
+        btnDelHero.textContent = "Remover capa";
+        btnDelHero.addEventListener("click", function () { removerArquivo(estado.hero.nome); });
+        banner.appendChild(esq);
+        banner.appendChild(btnDelHero);
+        heroBox.appendChild(banner);
+      }
+    }
+
     grade.textContent = "";
     if (!estado.fotos.length) {
       const p = document.createElement("p");
@@ -77,25 +113,45 @@
 
     for (const foto of estado.fotos) {
       const card = document.createElement("div");
-      card.className = "thumb-card";
+      card.className = foto.eh_capa ? "thumb-card thumb-card-capa" : "thumb-card";
       const img = document.createElement("img");
       img.src = foto.url + "?t=" + Date.now();
       img.alt = foto.nome;
       img.className = "thumb-img";
+      card.appendChild(img);
+
+      if (foto.eh_capa) {
+        const badge = document.createElement("span");
+        badge.className = "thumb-badge-capa";
+        badge.textContent = "Capa do Hero";
+        card.appendChild(badge);
+      }
+
       const rodape = document.createElement("div");
       rodape.className = "thumb-foot";
       const label = document.createElement("span");
       label.className = "mono thumb-name";
       label.textContent = foto.nome;
+      rodape.appendChild(label);
+      card.appendChild(rodape);
+
+      const acoes = document.createElement("div");
+      acoes.className = "thumb-actions";
+      const btnCapa = document.createElement("button");
+      btnCapa.type = "button";
+      btnCapa.className = foto.eh_capa ? "btn btn-sm btn-primary" : "btn btn-sm";
+      btnCapa.textContent = foto.eh_capa ? "Capa atual" : "Usar como capa";
+      btnCapa.disabled = Boolean(foto.eh_capa);
+      btnCapa.addEventListener("click", function () { definirCapaHero(foto.nome); });
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-sm";
       btn.textContent = "Remover";
       btn.addEventListener("click", function () { removerArquivo(foto.nome); });
-      rodape.appendChild(label);
-      rodape.appendChild(btn);
-      card.appendChild(img);
-      card.appendChild(rodape);
+      acoes.appendChild(btnCapa);
+      acoes.appendChild(btn);
+      card.appendChild(acoes);
       grade.appendChild(card);
     }
   }
@@ -170,6 +226,25 @@
       mostrarAlerta(midiaFeedback, "alert-ok", "Arquivo '" + nomeArquivo + "' removido.");
     } catch (_err) {
       mostrarAlerta(midiaFeedback, "alert-err", "Erro ao remover arquivo.");
+    }
+  }
+
+  async function definirCapaHero(nomeArquivo) {
+    midiaFeedback.style.display = "none";
+    try {
+      const resp = await fetch(
+        "/api/clientes/" + encodeURIComponent(slug) + "/midia/hero/" + encodeURIComponent(nomeArquivo),
+        { method: "POST" }
+      );
+      const data = await resp.json();
+      if (!resp.ok) {
+        mostrarAlerta(midiaFeedback, "alert-err", data.detail || data.erro || "Não foi possível definir capa.");
+        return;
+      }
+      renderizarEstado(data);
+      mostrarAlerta(midiaFeedback, "alert-ok", "Foto '" + nomeArquivo + "' definida como capa do Hero.");
+    } catch (_err) {
+      mostrarAlerta(midiaFeedback, "alert-err", "Erro ao definir capa do Hero.");
     }
   }
 

@@ -63,6 +63,9 @@ class ClientSummary:
     tem_dist: bool
     qtd_fotos: int
     tem_logo: bool
+    status_venda: str = "a_prospectar"
+    valor_venda: Optional[float] = None
+    notas_comerciais: Optional[str] = None
 
 
 def agora_iso_utc() -> str:
@@ -350,6 +353,59 @@ def registrar_deploy(
     return meta_atualizado
 
 
+_NAO_ALTERADO = object()
+
+
+def atualizar_venda(
+    slug: str,
+    *,
+    status_venda: Any = _NAO_ALTERADO,
+    valor_venda: Any = _NAO_ALTERADO,
+    notas_comerciais: Any = _NAO_ALTERADO,
+    base_dir: Path = BASE_DIR,
+) -> ClientMeta:
+    """Atualiza status comercial, valor e notas no `meta.json` com validação Pydantic."""
+    paths = resolver_caminhos_cliente(slug, base_dir=base_dir)
+    facts, meta_atual = carregar_cliente(paths.slug, base_dir=base_dir)
+    dados = meta_atual.model_dump(mode="json")
+    if status_venda is not _NAO_ALTERADO:
+        dados["status_venda"] = status_venda
+    if valor_venda is not _NAO_ALTERADO:
+        dados["valor_venda"] = valor_venda
+    if notas_comerciais is not _NAO_ALTERADO:
+        limpo = (str(notas_comerciais).strip() if notas_comerciais is not None else "") or None
+        dados["notas_comerciais"] = limpo
+    dados["slug"] = paths.slug
+    dados["nicho"] = facts.nicho
+    dados["atualizado_em"] = agora_iso_utc()
+    try:
+        meta_atualizado = ClientMeta.model_validate(dados)
+    except ValidationError as exc:
+        raise WorkspaceError(f"Dados comerciais inválidos para '{paths.slug}': {exc}") from exc
+    _escrever_json_atomico(paths.meta_path, meta_atualizado.model_dump(mode="json"))
+    return meta_atualizado
+
+
+def excluir_cliente(slug: str, *, base_dir: Path = BASE_DIR) -> list[str]:
+    """Remove pastas do cliente (`inputs/`, `entrada/`, `dist/`) com travas de confinamento."""
+    paths = resolver_caminhos_cliente(slug, base_dir=base_dir)
+    alvos = (("inputs", paths.inputs_dir), ("entrada", paths.entrada_dir), ("dist", paths.dist_dir))
+    if not any(pasta.exists() for _, pasta in alvos):
+        raise WorkspaceError(f"Cliente '{paths.slug}' não encontrado para exclusão.")
+
+    removidos: list[str] = []
+    for raiz_nome, pasta in alvos:
+        if not pasta.exists():
+            continue
+        raiz_resolvida = (base_dir / raiz_nome).resolve()
+        pasta_resolvida = pasta.resolve()
+        if pasta_resolvida == raiz_resolvida or not pasta_resolvida.is_relative_to(raiz_resolvida):
+            raise WorkspaceError(f"Caminho fora da pasta permitida '{raiz_nome}/'.")
+        shutil.rmtree(pasta_resolvida)
+        removidos.append(raiz_nome)
+    return removidos
+
+
 def listar_clientes(base_dir: Path = BASE_DIR) -> list[ClientSummary]:
     """Lista ordenadamente todos os clientes válidos em `inputs/`."""
     inputs_root = base_dir / "inputs"
@@ -385,6 +441,9 @@ def listar_clientes(base_dir: Path = BASE_DIR) -> list[ClientSummary]:
                 tem_dist=paths.dist_index_path.is_file(),
                 qtd_fotos=len(fotos),
                 tem_logo=logo_arq is not None,
+                status_venda=meta.status_venda,
+                valor_venda=meta.valor_venda,
+                notas_comerciais=meta.notas_comerciais,
             )
         )
     return resumos

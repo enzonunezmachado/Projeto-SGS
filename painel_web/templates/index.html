@@ -5,29 +5,35 @@
 <div class="page-head">
   <div>
     <h1 class="page-title">Clientes cadastrados</h1>
-    <p class="page-sub">Gerencie dados, presets visuais e o estado de geração de cada site.</p>
+    <p class="page-sub">Gerencie prospecção, presets visuais, build e faturamento dos sites.</p>
   </div>
   <a class="btn btn-primary" href="/novo">+ Novo cliente</a>
 </div>
 
-<section class="stats-strip" aria-label="Resumo da carteira">
+<section class="stats-strip stats-strip-5" aria-label="Resumo comercial e carteira">
   <div class="stat-card">
-    <div class="stat-label">Total de clientes</div>
-    <div class="stat-value tabular">{{ contagem.total }}</div>
+    <div class="stat-label">Total</div>
+    <div id="crm-total" class="stat-value tabular">{{ contagem.total }}</div>
   </div>
   <div class="stat-card">
-    <div class="stat-label">Em rascunho</div>
-    <div class="stat-value tabular">{{ contagem.rascunho }}</div>
+    <div class="stat-label">Enviados</div>
+    <div id="crm-enviados" class="stat-value tabular">{{ contagem.enviado }}</div>
   </div>
   <div class="stat-card">
-    <div class="stat-label">Sites gerados</div>
-    <div class="stat-value tabular">{{ contagem.gerado }}</div>
+    <div class="stat-label">Responderam bem</div>
+    <div id="crm-respondeu-bem" class="stat-value tabular">{{ contagem.respondeu_bem }}</div>
   </div>
   <div class="stat-card">
-    <div class="stat-label">Publicados</div>
-    <div class="stat-value tabular">{{ contagem.publicado }}</div>
+    <div class="stat-label">Vendidos</div>
+    <div id="crm-vendidos" class="stat-value tabular">{{ contagem.vendido }}</div>
+  </div>
+  <div class="stat-card stat-card-wide">
+    <div class="stat-label">Faturamento fechado (R$)</div>
+    <div id="crm-faturamento" class="stat-value tabular">{{ contagem.faturamento_fechado_fmt }}</div>
   </div>
 </section>
+
+<div id="crm-feedback" class="alert" style="display: none;"></div>
 
 <section class="panel">
   {% if clientes %}
@@ -39,12 +45,18 @@
       placeholder="Buscar por nome, slug ou nicho..."
       aria-label="Buscar clientes"
     >
-    <div class="filter-tabs" role="group" aria-label="Filtrar por situação">
-      <button type="button" class="filter-tab ativo" data-filtro="todos">Todos</button>
-      <button type="button" class="filter-tab" data-filtro="rascunho">Rascunho</button>
-      <button type="button" class="filter-tab" data-filtro="gerado">Gerado</button>
-      <button type="button" class="filter-tab" data-filtro="publicado">Publicado</button>
+    <div class="filter-tabs" role="group" aria-label="Filtrar por situação do build">
+      <button type="button" class="filter-tab ativo" data-filtro="todos">Todos ({{ contagem.total }})</button>
+      <button type="button" class="filter-tab" data-filtro="rascunho">Rascunho ({{ contagem.rascunho }})</button>
+      <button type="button" class="filter-tab" data-filtro="gerado">Gerado ({{ contagem.gerado }})</button>
+      <button type="button" class="filter-tab" data-filtro="publicado">Publicado ({{ contagem.publicado }})</button>
     </div>
+    <select id="filtro-venda" class="filter-select" aria-label="Filtrar por etapa comercial">
+      <option value="todos">Etapa: Todas</option>
+      {% for chave, rotulo in status_venda_opcoes %}
+      <option value="{{ chave }}">{{ rotulo }}</option>
+      {% endfor %}
+    </select>
   </div>
 
   <div class="table-wrap">
@@ -53,8 +65,8 @@
         <tr>
           <th>Empresa / Slug</th>
           <th>Nicho</th>
-          <th>Situação</th>
-          <th>Preset ativo</th>
+          <th>Site</th>
+          <th>Etapa comercial / R$</th>
           <th>Último build</th>
           <th class="num-col">CSS</th>
           <th class="num-col">Fotos</th>
@@ -63,14 +75,41 @@
       </thead>
       <tbody id="lista-clientes">
         {% for c in clientes %}
-        <tr data-busca="{{ (c.nome_empresa ~ ' ' ~ c.slug ~ ' ' ~ c.nicho)|lower }}" data-status="{{ c.status }}">
+        <tr
+          data-busca="{{ (c.nome_empresa ~ ' ' ~ c.slug ~ ' ' ~ c.nicho)|lower }}"
+          data-status="{{ c.status }}"
+          data-venda="{{ c.status_venda }}"
+        >
           <td>
             <strong>{{ c.nome_empresa }}</strong><br>
             <span class="mono" style="color: var(--muted); font-size: 12px;">{{ c.slug }}</span>
           </td>
           <td data-label="Nicho">{{ c.nicho }}</td>
           <td data-label="Situação"><span class="status-txt status-{{ c.status }}">{{ c.status_rotulo }}</span></td>
-          <td data-label="Preset">{{ c.preset_titulo }}</td>
+          <td data-label="Venda">
+            <div class="crm-cell">
+              <select
+                class="crm-status-select"
+                data-slug="{{ c.slug }}"
+                aria-label="Etapa comercial de {{ c.nome_empresa }}"
+              >
+                {% for chave, rotulo in status_venda_opcoes %}
+                <option value="{{ chave }}" {% if c.status_venda == chave %}selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
+              </select>
+              <div class="crm-val-wrap">
+                <span class="crm-val-prefix">R$</span>
+                <input
+                  type="text"
+                  class="crm-val-input tabular"
+                  data-slug="{{ c.slug }}"
+                  value="{{ c.valor_venda_input }}"
+                  placeholder="0,00"
+                  aria-label="Valor da venda de {{ c.nome_empresa }}"
+                >
+              </div>
+            </div>
+          </td>
           <td data-label="Último build" class="tabular">{{ c.ultimo_build_fmt }}</td>
           <td data-label="CSS" class="num-col tabular">{{ c.css_kb_fmt }}</td>
           <td data-label="Fotos" class="num-col tabular">{{ c.qtd_fotos }}</td>
@@ -83,6 +122,12 @@
               {% if c.status == 'publicado' and c.deploy_url and (c.deploy_url.startswith('https://') or c.deploy_url.startswith('http://')) %}
               <a class="btn btn-sm btn-accent" href="{{ c.deploy_url }}" target="_blank" rel="noopener noreferrer">Abrir site</a>
               {% endif %}
+              <button
+                type="button"
+                class="btn btn-sm btn-danger"
+                data-excluir-slug="{{ c.slug }}"
+                data-nome="{{ c.nome_empresa }}"
+              >Excluir</button>
             </div>
           </td>
         </tr>
@@ -101,32 +146,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-(function () {
-  const busca = document.getElementById("busca-clientes");
-  const linhas = Array.from(document.querySelectorAll("#lista-clientes tr"));
-  const botoes = Array.from(document.querySelectorAll(".filter-tab"));
-  if (!busca || !linhas.length) return;
-
-  let filtroStatus = "todos";
-
-  function aplicarFiltros() {
-    const termo = busca.value.trim().toLowerCase();
-    for (const tr of linhas) {
-      const bateTexto = !termo || (tr.dataset.busca || "").includes(termo);
-      const bateStatus = filtroStatus === "todos" || tr.dataset.status === filtroStatus;
-      tr.style.display = bateTexto && bateStatus ? "" : "none";
-    }
-  }
-
-  busca.addEventListener("input", aplicarFiltros);
-  for (const btn of botoes) {
-    btn.addEventListener("click", function () {
-      filtroStatus = btn.dataset.filtro || "todos";
-      for (const b of botoes) b.classList.toggle("ativo", b === btn);
-      aplicarFiltros();
-    });
-  }
-})();
-</script>
+<script src="/static/crm.js"></script>
 {% endblock %}

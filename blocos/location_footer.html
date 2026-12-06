@@ -1,6 +1,7 @@
 {% from "icons.html" import render_icon %}
 {% set lbl = niche.labels if (niche is defined and niche and niche.labels is defined and niche.labels) else none %}
-{% set wa_final_msg = (lbl.cta_whatsapp_footer if lbl else "Olá, {empresa}! Vim pelo site e gostaria de falar com a oficina.") | replace('{empresa}', facts.nome_empresa) %}
+{% set wa_final_base = (lbl.cta_whatsapp_footer if lbl else "Olá, {empresa}! Vim pelo site e gostaria de falar com a oficina.") | replace('{empresa}', facts.nome_empresa) %}
+{% set wa_final_msg = wa_final_base if wa_final_base.startswith('[Site]') else ('[Site] ' ~ wa_final_base) %}
 <section aria-label="Chamada final para atendimento" class="border-b border-white/10 bg-[var(--brand-deep)] py-14 text-slate-50 sm:py-16">
   <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
     <div class="max-w-2xl border-l-4 border-[var(--accent)] pl-4">

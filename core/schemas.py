@@ -69,6 +69,8 @@ class ClientFacts(BaseModel):
     logo_arquivo: Optional[str] = Field(default=None, max_length=120)
     fotos_arquivos: list[str] = Field(default_factory=list, max_length=12)
     forcar_wordmark: bool = False
+    manter_fundo_logo: bool = False
+    modo_demonstracao: bool = False
     cor_primaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     cor_secundaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     preset: Optional[str] = Field(default=None, max_length=40)
@@ -127,6 +129,16 @@ class ClientMeta(BaseModel):
     ultimo_build_em: Optional[str] = None
     ultimo_build_css_bytes: Optional[int] = Field(default=None, ge=0)
     deploy_url: Optional[str] = None
+    status_venda: Literal[
+        "a_prospectar",
+        "enviado",
+        "respondeu_bem",
+        "negociando",
+        "vendido",
+        "sem_resposta",
+    ] = "a_prospectar"
+    valor_venda: Optional[float] = Field(default=None, ge=0.0)
+    notas_comerciais: Optional[str] = Field(default=None, max_length=600)
 
 
 class NichePalette(BaseModel):

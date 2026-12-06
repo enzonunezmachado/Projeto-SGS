@@ -225,6 +225,25 @@ def _limpar_assets_antigos(assets_dir: Path) -> None:
     assets_dir.mkdir(parents=True, exist_ok=True)
 
 
+def _ler_deploy_url_meta(slug: str, pasta_entrada: Path, base_dir: Path) -> Optional[str]:
+    """Lê `deploy_url` em `inputs/<slug>/meta.json` se existir e for URL válida."""
+    candidatos = [
+        pasta_entrada.parent / "inputs" / slug / "meta.json",
+        base_dir / "inputs" / slug / "meta.json",
+    ]
+    for meta_path in candidatos:
+        if not meta_path.is_file():
+            continue
+        try:
+            raw = json.loads(meta_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        url = str(raw.get("deploy_url") or "").strip()
+        if url.startswith(("https://", "http://")):
+            return url
+    return None
+
+
 def construir_site(
     slug: str,
     *,
@@ -243,6 +262,7 @@ def construir_site(
     tailwind_bin: Optional[str] = None,
     copy_override: Optional[SiteCopyAI] = None,
     preset_override: Optional[str] = None,
+    deploy_url_override: Optional[str] = None,
 ) -> BuildResult:
     """Executa a fabricação completa e grava o site estático pronto em `dist/<slug>/`."""
     if sem_ia and forcar_ia:
@@ -274,6 +294,7 @@ def construir_site(
         fotos_arquivos=facts.fotos_arquivos,
         forcar_wordmark=facts.forcar_wordmark,
         usar_rembg=usar_rembg,
+        manter_fundo_logo=facts.manter_fundo_logo,
     )
 
     if copy_override is not None:
@@ -330,6 +351,9 @@ def construir_site(
         usar_wordmark=assets.usar_wordmark,
     )
     json_ld_str = montar_json_ld(facts, niche_config)
+    deploy_url = (deploy_url_override or "").strip() or _ler_deploy_url_meta(
+        facts.slug, pasta_entrada, base_dir
+    )
 
     env = Environment(
         loader=FileSystemLoader(str(pasta_blocos)),
@@ -348,6 +372,7 @@ def construir_site(
         services_template=services_template,
         preset=preset,
         logo_protection=logo_protection,
+        deploy_url=deploy_url,
     )
 
     ctas_count = len(re.findall(r'data-cta="[^"]+"', html))
