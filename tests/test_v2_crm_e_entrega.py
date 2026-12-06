@@ -342,7 +342,7 @@ class TestV2CrmEEntrega(unittest.TestCase):
             img.save(raw_logo, format="PNG")
 
             with patch("core.image_processor._remover_fundo_com_rembg", return_value=img):
-                rgb_bg = Image.new("RGB", (400, 220), (245, 245, 245))
+                rgb_bg = Image.new("RGB", (400, 220), (140, 155, 175))
                 rgb_bg.paste(img, (0, 0), img)
                 rgb_path = root / "logo_complexa.jpg"
                 rgb_bg.save(rgb_path, format="JPEG")

@@ -357,15 +357,16 @@ def construir_site(
     copy = outcome.copy
 
     # Passo 3: Aplicar cores extraídas da logo original (ou manuais) nas variáveis CSS
+    usar_logo_no_tema = bool(not facts.forcar_wordmark and not assets.usar_wordmark)
     theme = resolver_tema_cores(
         niche_config=niche_config,
         paleta_preferida=copy.layout.paleta_preferida,
-        logo_path=assets.logo_caminho_absoluto,
+        logo_path=assets.logo_caminho_absoluto if usar_logo_no_tema else None,
         forcar_paleta_nicho=forcar_paleta_nicho,
-        logo_original_path=logo_original_path,
+        logo_original_path=logo_original_path if usar_logo_no_tema else None,
         cor_primaria_manual=facts.cor_primaria,
         cor_secundaria_manual=facts.cor_secundaria,
-        cores_extraidas_logo=cores_logo_bruta,
+        cores_extraidas_logo=cores_logo_bruta if usar_logo_no_tema else (None, None),
     )
 
     preset = resolver_preset(facts, niche_config, preset_override=preset_override)
