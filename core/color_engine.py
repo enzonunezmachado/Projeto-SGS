@@ -286,6 +286,37 @@ def extrair_cor_dominante_logo(logo_path: Path | str) -> Optional[str]:
     return primaria
 
 
+def extrair_paleta_neutra_logo(logo_path: Path | str) -> tuple[Optional[str], Optional[str]]:
+    """Deriva par aço/grafite harmônico para logos brancas, cinzas, prateadas ou P&B válidas."""
+    caminho = Path(logo_path)
+    if not caminho.is_file():
+        return None, None
+    try:
+        with Image.open(caminho) as img:
+            rgba = img.convert("RGBA")
+            rgba.thumbnail((120, 120))
+            obter_pixels = getattr(rgba, "get_flattened_data", rgba.getdata)
+            opacos = [p for p in obter_pixels() if p[3] >= 180]
+    except (UnidentifiedImageError, OSError):
+        return None, None
+
+    if not opacos:
+        return None, None
+
+    nao_brancos = [p for p in opacos if min(p[0], p[1], p[2]) < 242]
+    amostra = nao_brancos if len(nao_brancos) >= max(3, int(len(opacos) * 0.02)) else opacos
+    total = float(len(amostra))
+    r_med = sum(p[0] for p in amostra) / total
+    g_med = sum(p[1] for p in amostra) / total
+    b_med = sum(p[2] for p in amostra) / total
+
+    if b_med - r_med >= 4.0 and b_med - g_med >= 1.5:
+        return "#334155", "#64748B"
+    if r_med - b_med >= 6.0:
+        return "#3F3F46", "#71717A"
+    return "#27272A", "#52525B"
+
+
 def _selecionar_paleta_base(
     niche_config: NicheConfig,
     paleta_preferida: Optional[str],

@@ -182,7 +182,11 @@
         return;
       }
       renderizarEstado(data);
-      mostrarAlerta(midiaFeedback, "alert-ok", "Logo atualizada com sucesso.");
+      if (data.aviso) {
+        mostrarAlerta(midiaFeedback, "alert-warn", data.aviso);
+      } else {
+        mostrarAlerta(midiaFeedback, "alert-ok", "Logo atualizada com sucesso.");
+      }
     } catch (_err) {
       mostrarAlerta(midiaFeedback, "alert-err", "Erro de comunicação ao enviar logo.");
     }
@@ -297,14 +301,38 @@
         mostrarAlerta(buildFeedback, "alert-err", data.erro || data.detail || "Falha ao gerar site.");
         return;
       }
-      buildFeedback.className = "alert alert-ok";
+      const temLogoEnviada = Boolean(logoPreview.querySelector("img"));
+      const caiuWordmarkComLogo = Boolean(data.usar_wordmark && temLogoEnviada);
+      buildFeedback.className = caiuWordmarkComLogo ? "alert alert-warn" : "alert alert-ok";
       buildFeedback.textContent = "";
+
+      const origemTexto = {
+        manual: "manual",
+        logo: "extraída da logo",
+        paleta_nicho: "paleta do nicho",
+      };
+      const resumoDiag = [];
+      if (data.tema_brand) {
+        const orig = origemTexto[data.tema_origem] || data.tema_origem || "";
+        resumoDiag.push("Cor: " + data.tema_brand + (orig ? " (" + orig + ")" : ""));
+      }
+      if (typeof data.fotos_galeria === "number") {
+        resumoDiag.push("Galeria: " + data.fotos_galeria + " foto(s)");
+      }
+      resumoDiag.push(data.usar_wordmark ? "Cabeçalho: Wordmark" : "Cabeçalho: Logo aplicada");
 
       const msgBuild = document.createElement("div");
       msgBuild.textContent =
         "Site gerado! Preset: " + data.preset +
         " · styles.css: " + data.css_kb +
         " (" + data.css_bytes + " bytes) · " + data.duracao_ms + " ms.";
+
+      const msgDiag = document.createElement("div");
+      msgDiag.style.marginTop = "4px";
+      msgDiag.style.fontSize = "13px";
+      msgDiag.textContent = caiuWordmarkComLogo
+        ? "Aviso: a logo enviada não pôde ser aplicada (resolução baixa ou recorte falhou) e virou wordmark. Tente reenviar PNG maior ou marcar 'Não remover fundo da logo'. · " + resumoDiag.join(" · ")
+        : resumoDiag.join(" · ");
 
       const acoesBuild = document.createElement("div");
       acoesBuild.className = "feedback-actions";
@@ -324,6 +352,7 @@
       acoesBuild.appendChild(btnPreview);
       acoesBuild.appendChild(btnNovaAba);
       buildFeedback.appendChild(msgBuild);
+      buildFeedback.appendChild(msgDiag);
       buildFeedback.appendChild(acoesBuild);
       buildFeedback.style.display = "";
 

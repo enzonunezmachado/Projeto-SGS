@@ -20,10 +20,13 @@
     <a class="btn" href="/clientes/{{ facts.slug }}">Voltar ao editor</a>
     {% if tem_dist %}
     <a class="btn" href="/preview/{{ facts.slug }}/" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
-    <a class="btn" href="/api/clientes/{{ facts.slug }}/exportar-zip">Baixar ZIP</a>
+    <a class="btn" href="/api/clientes/{{ facts.slug }}/exportar-zip" title="Extraia o ZIP antes de abrir o index.html para carregar imagens e CSS">Baixar ZIP</a>
     {% endif %}
   </div>
 </div>
+{% if tem_dist %}
+<p class="field-hint" style="margin: -8px 0 14px;">Ao baixar o ZIP no Windows, extraia a pasta antes de abrir o <span class="mono">index.html</span> para carregar estilos e fotos.</p>
+{% endif %}
 
 {% if tem_dist %}
 <section id="painel-deploy" class="panel" data-slug="{{ facts.slug }}">

@@ -8,7 +8,7 @@ Responsabilidades:
   1. PNG/WebP RGBA já transparente -> preserva e recorta margens.
   2. Fundo branco sólido nas bordas -> flood-fill via Pillow (preserva branco interno).
   3. Fundo complexo -> `rembg` com modelo `isnet-general-use` + `alpha_matting=True`.
-  Qualquer falha, ausência ou logo pequena (< 200px) ativa automaticamente `usar_wordmark`.
+  Qualquer falha, ausência ou logo muito pequena (< 140px) ativa automaticamente `usar_wordmark`.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ HERO_MAX_WIDTH = 1600
 GALLERY_MIN_SIDE = 320
 GALLERY_MAX_WIDTH = 1200
 GALLERY_MAX_ITEMS = 6
-LOGO_MIN_WIDTH = 200
+LOGO_MIN_WIDTH = 140
 LOGO_MIN_HEIGHT = 40
 LOGO_MAX_WIDTH = 560
 WEBP_QUALITY = 82
@@ -92,19 +92,15 @@ def _borda_eh_branco_solido(rgba: Image.Image) -> bool:
     if acesso is None:
         return False
 
-    bordas: list[tuple[int, int, int, int]] = []
-    for x in range(w):
-        bordas.append(acesso[x, 0])
-        bordas.append(acesso[x, h - 1])
-    for y in range(1, h - 1):
-        bordas.append(acesso[0, y])
-        bordas.append(acesso[w - 1, y])
-
+    bordas = (
+        [acesso[x, 0] for x in range(w)]
+        + [acesso[x, h - 1] for x in range(w)]
+        + [acesso[0, y] for y in range(1, h - 1)]
+        + [acesso[w - 1, y] for y in range(1, h - 1)]
+    )
     if not bordas:
         return False
-    brancos = sum(
-        1 for r, g, b, a in bordas if a >= 220 and r >= 238 and g >= 238 and b >= 238
-    )
+    brancos = sum(1 for r, g, b, a in bordas if a >= 220 and r >= 238 and g >= 238 and b >= 238)
     return (brancos / len(bordas)) >= 0.88
 
 
@@ -118,7 +114,7 @@ def _remover_fundo_branco_floodfill(rgba: Image.Image) -> Image.Image:
 
     def eh_branco_fundo(x: int, y: int) -> bool:
         r, g, b, a = acesso[x, y]
-        return a >= 200 and min(r, g, b) >= 228 and (max(r, g, b) - min(r, g, b)) <= 22
+        return a >= 200 and min(r, g, b) >= 242 and (max(r, g, b) - min(r, g, b)) <= 14
 
     visitado = bytearray(w * h)
     fila: deque[tuple[int, int]] = deque()
@@ -157,14 +153,20 @@ def _remover_fundo_com_rembg(rgba: Image.Image) -> Image.Image:
     if _REMBG_SESSION is None:
         _REMBG_SESSION = new_session("isnet-general-use")
 
-    return remove(
-        rgba,
-        session=_REMBG_SESSION,
-        alpha_matting=True,
-        alpha_matting_foreground_threshold=245,
-        alpha_matting_background_threshold=15,
-        alpha_matting_erode_size=5,
-    )
+    try:
+        saida = remove(
+            rgba,
+            session=_REMBG_SESSION,
+            alpha_matting=True,
+            alpha_matting_foreground_threshold=245,
+            alpha_matting_background_threshold=15,
+            alpha_matting_erode_size=2,
+        )
+        if saida.getbbox():
+            return saida
+    except Exception:
+        pass
+    return remove(rgba, session=_REMBG_SESSION, alpha_matting=False)
 
 
 def _limpar_halo_borda(rgba: Image.Image) -> Image.Image:
@@ -197,9 +199,7 @@ def _limpar_halo_borda(rgba: Image.Image) -> Image.Image:
                 if not toca_transp:
                     continue
                 delta = max(r, g, b) - min(r, g, b)
-                if (a < 230 and min(r, g, b) >= 165 and delta <= 45) or (
-                    min(r, g, b) >= 210 and delta <= 28
-                ):
+                if a < 220 and min(r, g, b) >= 175 and delta <= 42:
                     remover.append((x, y))
         for rx, ry in remover:
             acesso[rx, ry] = (0, 0, 0, 0)
@@ -233,6 +233,13 @@ def _recortar_e_salvar_logo(rgba: Image.Image, destino: Path) -> bool:
     return True
 
 
+def _salvar_logo_original_webp(rgba: Image.Image, destino: Path) -> bool:
+    final = _redimensionar_largura(rgba, LOGO_MAX_WIDTH)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    final.save(destino, format="WEBP", lossless=True, quality=92)
+    return destino.is_file() and destino.stat().st_size > 0
+
+
 def processar_logo(
     logo_path: Optional[Path],
     output_assets_dir: Path,
@@ -250,10 +257,7 @@ def processar_logo(
         return True, None, "wordmark", None
 
     img = _abrir_imagem_segura(logo_path)
-    if img is None:
-        return True, None, "wordmark", None
-
-    if img.width < LOGO_MIN_WIDTH or img.height < LOGO_MIN_HEIGHT:
+    if img is None or img.width < LOGO_MIN_WIDTH or img.height < LOGO_MIN_HEIGHT:
         return True, None, "wordmark", None
 
     proporcao = img.width / float(img.height)
@@ -264,10 +268,7 @@ def processar_logo(
     destino = output_assets_dir / "logo.webp"
 
     if manter_fundo_logo:
-        final = _redimensionar_largura(rgba, LOGO_MAX_WIDTH)
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        final.save(destino, format="WEBP", lossless=True, quality=92)
-        if destino.is_file() and destino.stat().st_size > 0:
+        if _salvar_logo_original_webp(rgba, destino):
             return False, "assets/logo.webp", "original_sem_recorte", destino
         return True, None, "wordmark", None
 
@@ -282,6 +283,8 @@ def processar_logo(
         limpa = _limpar_halo_borda(_remover_fundo_branco_floodfill(rgba))
         if _recortar_e_salvar_logo(limpa, destino):
             return False, "assets/logo.webp", "pillow_branco", destino
+        if _salvar_logo_original_webp(rgba, destino):
+            return False, "assets/logo.webp", "original_sem_recorte", destino
         return True, None, "wordmark", None
 
     # Estágio 3: fundo complexo via rembg (isnet-general-use)
@@ -292,6 +295,8 @@ def processar_logo(
                 return False, "assets/logo.webp", "rembg", destino
         except Exception:
             return True, None, "wordmark", None
+        if _salvar_logo_original_webp(rgba, destino):
+            return False, "assets/logo.webp", "original_sem_recorte", destino
 
     return True, None, "wordmark", None
 

@@ -14,6 +14,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 
 from core.builder import BuilderError, construir_site
+from core.image_processor import LOGO_MIN_HEIGHT, LOGO_MIN_WIDTH
 from core.presets import PRESETS_CURADOS
 from core.workspace import (
     BASE_DIR,
@@ -184,6 +185,23 @@ async def api_servir_midia(request: Request, slug: str, nome_arquivo: str) -> Fi
     return FileResponse(path=alvo, media_type=media_type or "application/octet-stream")
 
 
+def _verificar_aviso_logo(destino: Path) -> Optional[str]:
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(destino) as img:
+            corrigida = ImageOps.exif_transpose(img)
+            w, h = corrigida.size
+        if w < LOGO_MIN_WIDTH or h < LOGO_MIN_HEIGHT:
+            return (
+                f"Logo enviada tem {w}x{h}px (mínimo recomendado: {LOGO_MIN_WIDTH}x{LOGO_MIN_HEIGHT}px). "
+                "Logos muito pequenas usam o nome em texto (wordmark)."
+            )
+    except Exception:
+        return None
+    return None
+
+
 @router.post("/api/clientes/{slug}/midia/logo")
 async def api_upload_logo(
     request: Request,
@@ -202,7 +220,11 @@ async def api_upload_logo(
     destino = pasta / f"logo{ext}"
     destino.write_bytes(conteudo)
     _sincronizar_refs_dados(slug_limpo, pasta, base_dir)
-    return JSONResponse(status_code=200, content=_estado_midia(slug_limpo, pasta))
+    estado = _estado_midia(slug_limpo, pasta)
+    aviso = _verificar_aviso_logo(destino)
+    if aviso:
+        estado["aviso"] = aviso
+    return JSONResponse(status_code=200, content=estado)
 
 
 @router.post("/api/clientes/{slug}/midia/fotos")
@@ -353,6 +375,12 @@ async def api_gerar_site(request: Request, slug: str) -> JSONResponse:
             "ctas_count": resultado.ctas_count,
             "cache_hit": resultado.cache_hit,
             "duracao_ms": duracao_ms,
+            "usar_wordmark": resultado.assets.usar_wordmark,
+            "logo_origem": resultado.assets.logo_origem,
+            "tema_origem": resultado.theme.origem,
+            "tema_brand": resultado.theme.brand,
+            "hero_origem": resultado.assets.hero_origem,
+            "fotos_galeria": len(resultado.assets.galeria_rel_paths),
             "resumo": f"Site gerado em {duracao_ms} ms com preset '{resultado.preset_nome}' ({css_kb}).",
         },
     )

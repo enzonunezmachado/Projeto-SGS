@@ -25,7 +25,12 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pydantic import ValidationError
 
 from core.ai_writer import AIWriterError, WriterOutcome, gerar_copy_site
-from core.color_engine import ResolvedTheme, extrair_dupla_cores_logo, resolver_tema_cores
+from core.color_engine import (
+    ResolvedTheme,
+    extrair_dupla_cores_logo,
+    extrair_paleta_neutra_logo,
+    resolver_tema_cores,
+)
 from core.image_processor import EXTENSOES_IMAGEM, ProcessedAssets, processar_midia_cliente
 from core.presets import preset_foi_solicitado, proteger_contraste_logo, resolver_preset
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
@@ -358,6 +363,21 @@ def construir_site(
 
     # Passo 3: Aplicar cores extraídas da logo original (ou manuais) nas variáveis CSS
     usar_logo_no_tema = bool(not facts.forcar_wordmark and not assets.usar_wordmark)
+    cores_para_tema = cores_logo_bruta if usar_logo_no_tema else (None, None)
+    if (
+        usar_logo_no_tema
+        and not facts.cor_primaria
+        and not forcar_paleta_nicho
+        and (cores_para_tema is None or cores_para_tema[0] is None)
+    ):
+        fonte_neutra = (
+            assets.logo_caminho_absoluto
+            if (assets.logo_caminho_absoluto and assets.logo_origem != "original_sem_recorte")
+            else logo_original_path
+        )
+        if fonte_neutra:
+            cores_para_tema = extrair_paleta_neutra_logo(fonte_neutra)
+
     theme = resolver_tema_cores(
         niche_config=niche_config,
         paleta_preferida=copy.layout.paleta_preferida,
@@ -366,7 +386,7 @@ def construir_site(
         logo_original_path=logo_original_path if usar_logo_no_tema else None,
         cor_primaria_manual=facts.cor_primaria,
         cor_secundaria_manual=facts.cor_secundaria,
-        cores_extraidas_logo=cores_logo_bruta if usar_logo_no_tema else (None, None),
+        cores_extraidas_logo=cores_para_tema,
     )
 
     preset = resolver_preset(facts, niche_config, preset_override=preset_override)

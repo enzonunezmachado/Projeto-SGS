@@ -40,6 +40,18 @@
       "ink": "#0F172A",
       "muted": "#475569",
       "border": "#CBD5E1"
+    },
+    "aco_grafite": {
+      "nome": "Aço Grafite e Prata Metálico",
+      "brand": "#27272A",
+      "brand_ink": "#FFFFFF",
+      "accent": "#52525B",
+      "accent_ink": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_alt": "#FFFFFF",
+      "ink": "#0F172A",
+      "muted": "#475569",
+      "border": "#E2E8F0"
     }
   },
   "fontes": {
