@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @source "../v3";
 
 :root {
@@ -193,6 +193,38 @@
 
 .v3-border-deep {
   border-color: color-mix(in srgb, var(--on-deep) 16%, transparent);
+}
+
+.v3-hero-scrim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--brand-deep) 92%, transparent) 0%,
+    color-mix(in srgb, var(--brand-deep) 76%, transparent) 58%,
+    color-mix(in srgb, var(--brand-deep) 52%, transparent) 100%
+  );
+}
+
+.v3-btn-on-deep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.8rem 1.5rem;
+  border-radius: var(--radius-btn);
+  border: var(--border-w) solid color-mix(in srgb, var(--on-deep) 35%, transparent);
+  background-color: color-mix(in srgb, var(--brand-deep) 55%, transparent);
+  color: var(--on-deep);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.v3-btn-on-deep:hover {
+  border-color: var(--on-deep);
+  background-color: color-mix(in srgb, var(--brand-deep) 78%, transparent);
 }
 
 .v3-header-bar {

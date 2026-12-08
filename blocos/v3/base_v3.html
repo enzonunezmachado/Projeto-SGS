@@ -52,7 +52,7 @@
     Pular para o conteúdo principal
   </a>
 
-  {% include "v3/header_v3.html" %}
+  {% include header_template_v3 | default("v3/headers/header_classico.html") %}
 
   <main id="conteudo-principal" class="flex-1">
     {% block content %}{% endblock %}

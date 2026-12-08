@@ -1,0 +1,56 @@
+{% from "icons.html" import render_icon %}
+<section id="topo" class="v3-section bg-[var(--surface)]" data-hero-variante="hero_tipografico">
+  <div class="v3-container">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <div class="lg:col-span-7">
+        <p class="v3-eyebrow">{{ copy.hero.eyebrow }}</p>
+        <h1 class="v3-h1 mt-4 text-[var(--ink)]">
+          {{ copy.hero.headline }}
+        </h1>
+      </div>
+
+      <div class="border-t border-[var(--border)] pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
+        <p class="text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+          {{ copy.hero.subheadline }}
+        </p>
+
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href="#orcamento" data-cta="hero" class="v3-btn-primary w-full sm:w-auto">
+            <span>{{ copy.hero.cta_label }}</span>
+            {{ render_icon('arrow-right', 'w-4 h-4') }}
+          </a>
+          <a href="#servicos" class="v3-btn-secondary w-full sm:w-auto">
+            <span>{{ niche.labels.nav_servicos }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5 text-xs text-[var(--muted)] sm:text-sm">
+      <p class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span class="font-semibold text-[var(--ink)]">{{ facts.nome_empresa }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+        {% if facts.nota_google and facts.total_avaliacoes %}
+        <span aria-hidden="true">·</span>
+        <span class="font-semibold text-[var(--ink)]">{{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ ({{ facts.total_avaliacoes }})</span>
+        {% endif %}
+      </p>
+      <span class="font-medium text-[var(--ink)]">{{ facts.horario_funcionamento }}</span>
+    </div>
+
+    {% if assets.hero_rel_path %}
+    <div class="mt-8 overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-[var(--shadow-card)]">
+      <img
+        src="{{ assets.hero_rel_path }}"
+        alt="{{ niche.labels.galeria_alt_prefixo }} {{ facts.nome_empresa }} em {{ facts.cidade }}"
+        width="1400"
+        height="600"
+        fetchpriority="high"
+        decoding="async"
+        class="aspect-[16/8] w-full object-cover sm:aspect-[21/9]"
+      />
+    </div>
+    {% endif %}
+  </div>
+</section>

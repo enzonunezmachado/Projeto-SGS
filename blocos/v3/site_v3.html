@@ -3,7 +3,7 @@
 {% block content %}
   {% for sec in section_order %}
     {% if sec == "hero" %}
-      {% include "v3/hero_v3.html" %}
+      {% include hero_template_v3 | default("v3/heroes/hero_dividido.html") %}
     {% elif sec == "trust_bar" %}
       {% include "v3/trust_v3.html" %}
     {% elif sec == "services" %}

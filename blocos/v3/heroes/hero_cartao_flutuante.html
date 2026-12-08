@@ -1,0 +1,54 @@
+{% from "icons.html" import render_icon %}
+<section id="topo" class="v3-section v3-surface-deep" data-hero-variante="hero_cartao_flutuante">
+  <div class="v3-container">
+    <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-0">
+      <div class="relative z-10 lg:col-span-6 lg:-mr-10">
+        <div class="v3-card p-7 sm:p-10">
+          <p class="v3-eyebrow">{{ copy.hero.eyebrow }}</p>
+          <h1 class="v3-h1 mt-4 text-[var(--ink)]">
+            {{ copy.hero.headline }}
+          </h1>
+          <p class="mt-4 text-base leading-relaxed text-[var(--muted)]">
+            {{ copy.hero.subheadline }}
+          </p>
+
+          <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a href="#orcamento" data-cta="hero" class="v3-btn-primary w-full sm:w-auto">
+              <span>{{ copy.hero.cta_label }}</span>
+              {{ render_icon('arrow-right', 'w-4 h-4') }}
+            </a>
+            <a href="#galeria" class="v3-btn-secondary w-full sm:w-auto">
+              <span>{{ niche.labels.galeria_eyebrow }}</span>
+            </a>
+          </div>
+
+          <p class="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">
+            <span class="font-semibold text-[var(--ink)]">{{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+            {% if facts.nota_google and facts.total_avaliacoes %}
+            <span aria-hidden="true">·</span>
+            <span>{{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ ({{ facts.total_avaliacoes }})</span>
+            {% endif %}
+            <span aria-hidden="true">·</span>
+            <span>{{ facts.telefone_exibicao }}</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="overflow-hidden rounded-[var(--radius-card)] border v3-border-deep">
+          {% if assets.hero_rel_path %}
+          <img
+            src="{{ assets.hero_rel_path }}"
+            alt="{{ niche.labels.galeria_alt_prefixo }} {{ facts.nome_empresa }} em {{ facts.cidade }}"
+            width="1200"
+            height="900"
+            fetchpriority="high"
+            decoding="async"
+            class="aspect-[4/3] w-full object-cover lg:aspect-[5/4]"
+          />
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

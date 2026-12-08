@@ -4,11 +4,13 @@
   var raiz = document.getElementById("galeria-raiz");
   var btnGerar = document.getElementById("btn-gerar-matriz");
   var btnGerarLogos = document.getElementById("btn-gerar-logos");
+  var btnGerarTopo = document.getElementById("btn-gerar-topo");
   var feedbackEl = document.getElementById("galeria-feedback");
   if (!raiz) return;
 
   var params = new URLSearchParams(window.location.search || "");
-  var abaInicial = params.get("aba") === "logos" ? "logos" : "dnas";
+  var abaParam = params.get("aba");
+  var abaInicial = abaParam === "logos" ? "logos" : abaParam === "topo" ? "topo" : "dnas";
 
   var estado = {
     aba: abaInicial,
@@ -67,7 +69,7 @@
   }
 
   function aplicarAba(aba) {
-    estado.aba = aba === "logos" ? "logos" : "dnas";
+    estado.aba = aba === "logos" ? "logos" : aba === "topo" ? "topo" : "dnas";
     document.querySelectorAll("[data-aba-btn]").forEach(function (btn) {
       var ativo = btn.getAttribute("data-aba-btn") === estado.aba;
       btn.classList.toggle("ativo", ativo);
@@ -79,14 +81,19 @@
     document.querySelectorAll("[data-only-aba]").forEach(function (grp) {
       grp.classList.toggle("is-hidden", grp.getAttribute("data-only-aba") !== estado.aba);
     });
+    document.querySelectorAll("[data-hide-aba]").forEach(function (grp) {
+      grp.classList.toggle("is-hidden", grp.getAttribute("data-hide-aba") === estado.aba);
+    });
     if (btnGerar) btnGerar.classList.toggle("is-hidden", estado.aba !== "dnas");
     if (btnGerarLogos) btnGerarLogos.classList.toggle("is-hidden", estado.aba !== "logos");
+    if (btnGerarTopo) btnGerarTopo.classList.toggle("is-hidden", estado.aba !== "topo");
 
     recalcularEscalasDesktop();
     if (estado.aba === "logos" && !estado.bancadaCarregada) {
       estado.bancadaCarregada = true;
       dispararGeracaoLogos({ dna: estado.dnaBancada }, btnGerarLogos);
     }
+    document.dispatchEvent(new CustomEvent("sgs:galeria-aba", { detail: { aba: estado.aba } }));
   }
 
   function criarMetricas(container, itens) {

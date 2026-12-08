@@ -1,0 +1,73 @@
+{% from "icons.html" import render_icon %}
+{% set fotos_extra = assets.galeria_rel_paths[:2] if assets.galeria_rel_paths else [] %}
+<section id="topo" class="v3-section bg-[var(--surface)]" data-hero-variante="hero_mosaico_obra">
+  <div class="v3-container">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-5">
+        <p class="v3-eyebrow">{{ copy.hero.eyebrow }}</p>
+        <h1 class="v3-h1 mt-4 text-[var(--ink)]">
+          {{ copy.hero.headline }}
+        </h1>
+        <p class="mt-5 text-base leading-relaxed text-[var(--muted)]">
+          {{ copy.hero.subheadline }}
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href="#orcamento" data-cta="hero" class="v3-btn-primary w-full sm:w-auto">
+            <span>{{ copy.hero.cta_label }}</span>
+            {{ render_icon('arrow-right', 'w-4 h-4') }}
+          </a>
+          <a href="#galeria" class="v3-btn-secondary w-full sm:w-auto">
+            <span>{{ niche.labels.galeria_eyebrow }}</span>
+          </a>
+        </div>
+
+        <p class="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[var(--muted)] sm:text-sm">
+          <span>{{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+          {% if facts.nota_google and facts.total_avaliacoes %}
+          <span aria-hidden="true">·</span>
+          <span class="font-semibold text-[var(--ink)]">{{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ ({{ facts.total_avaliacoes }})</span>
+          {% endif %}
+          <span aria-hidden="true">·</span>
+          <span>{{ facts.telefone_exibicao }}</span>
+        </p>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="grid grid-cols-12 gap-3 sm:gap-4">
+          <div class="col-span-12 {% if fotos_extra %}sm:col-span-7{% endif %} overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-[var(--shadow-card)]">
+            {% if assets.hero_rel_path %}
+            <img
+              src="{{ assets.hero_rel_path }}"
+              alt="{{ niche.labels.galeria_alt_prefixo }} {{ facts.nome_empresa }} em {{ facts.cidade }}"
+              width="1200"
+              height="900"
+              fetchpriority="high"
+              decoding="async"
+              class="aspect-[4/3] h-full w-full object-cover sm:aspect-auto sm:min-h-[380px]"
+            />
+            {% endif %}
+          </div>
+
+          {% if fotos_extra %}
+          <div class="col-span-12 grid grid-cols-2 gap-3 sm:col-span-5 sm:grid-cols-1 sm:gap-4">
+            {% for foto in fotos_extra %}
+            <div class="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-[var(--shadow-card)]">
+              <img
+                src="{{ foto }}"
+                alt="{{ niche.labels.galeria_alt_prefixo }} {{ facts.nome_empresa }} — detalhe {{ loop.index }}"
+                width="720"
+                height="540"
+                loading="lazy"
+                decoding="async"
+                class="aspect-[4/3] h-full w-full object-cover"
+              />
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

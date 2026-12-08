@@ -30,6 +30,7 @@ from core.dna import (
     preparar_fontes_dna,
     resolver_tema_dna,
 )
+from core.catalogo_v3 import obter_header_v3, resolver_hero_v3
 from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.presets import LogoProtection
@@ -119,6 +120,8 @@ def construir_site_v3(
     dist_dir: Path,
     dna_override: Optional[str] = None,
     logo_modo_override: Optional[LogoModoV3] = None,
+    header_override: Optional[str] = None,
+    hero_override: Optional[str] = None,
     sem_ia: bool = False,
     forcar_ia: bool = False,
     forcar_paleta_nicho: bool = False,
@@ -260,6 +263,15 @@ def construir_site_v3(
         facts.slug, pasta_entrada, base_dir
     )
 
+    header_spec = obter_header_v3(header_override or (design.blocos.header if design else None))
+    hero_img_abs = (dist_dir / assets.hero_rel_path) if assets.hero_rel_path else None
+    hero_res = resolver_hero_v3(
+        hero_override or (design.blocos.hero if design else None),
+        hero_image_abs=hero_img_abs,
+        qtd_fotos_galeria=len(assets.galeria_rel_paths),
+        dna_id=dna.id,
+    )
+
     env = Environment(
         loader=FileSystemLoader(str(pasta_blocos)),
         autoescape=select_autoescape(["html"]),
@@ -280,6 +292,11 @@ def construir_site_v3(
         section_order=section_order,
         logo_protection=logo_protection,
         deploy_url=deploy_url,
+        header_template_v3=header_spec.template,
+        hero_template_v3=hero_res.efetivo.template,
+        header_spec_v3=header_spec,
+        hero_res_v3=hero_res,
+        ajustes_v3=design.ajustes if design else None,
     )
 
     ctas_count = len(re.findall(r'data-cta="[^"]+"', html))
@@ -325,7 +342,7 @@ def construir_site_v3(
         cache_hit=outcome.cache_hit,
         modelo_usado=outcome.modelo_usado,
         ajustado_por_truncamento=outcome.ajustado_por_truncamento,
-        hero_template="v3/hero_v3.html",
+        hero_template=hero_res.efetivo.template,
         services_template="v3/services_v3.html",
         ctas_count=ctas_count,
         preset_nome=f"v3:{dna.id}",

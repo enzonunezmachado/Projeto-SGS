@@ -1,0 +1,57 @@
+{% from "icons.html" import render_icon %}
+{% set img_esquerda = (ajustes_v3 is defined and ajustes_v3 and ajustes_v3.imagem_lado == 'esquerda') %}
+<section id="topo" class="v3-section bg-[var(--surface)]" data-hero-variante="hero_dividido">
+  <div class="v3-container">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-6 {% if img_esquerda %}lg:order-2{% endif %}">
+        <p class="v3-eyebrow">{{ copy.hero.eyebrow }}</p>
+        <h1 class="v3-h1 mt-4 text-[var(--ink)]">
+          {{ copy.hero.headline }}
+        </h1>
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+          {{ copy.hero.subheadline }}
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href="#orcamento" data-cta="hero" class="v3-btn-primary w-full sm:w-auto">
+            <span>{{ copy.hero.cta_label }}</span>
+            {{ render_icon('arrow-right', 'w-4 h-4') }}
+          </a>
+          <a href="#galeria" class="v3-btn-secondary w-full sm:w-auto">
+            <span>{{ niche.labels.galeria_eyebrow }}</span>
+          </a>
+        </div>
+
+        <p class="mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[var(--muted)] sm:text-sm">
+          <span>{{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+          {% if facts.nota_google and facts.total_avaliacoes %}
+          <span aria-hidden="true">·</span>
+          <span class="font-semibold text-[var(--ink)]">{{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ no Google ({{ facts.total_avaliacoes }})</span>
+          {% endif %}
+          <span aria-hidden="true">·</span>
+          <span>{{ facts.horario_funcionamento }}</span>
+        </p>
+      </div>
+
+      <div class="lg:col-span-6 {% if img_esquerda %}lg:order-1{% endif %}">
+        <div class="v3-hero-media overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-[var(--shadow-card)]">
+          {% if assets.hero_rel_path %}
+          <img
+            src="{{ assets.hero_rel_path }}"
+            alt="{{ niche.labels.galeria_alt_prefixo }} {{ facts.nome_empresa }} em {{ facts.cidade }}"
+            width="1200"
+            height="800"
+            fetchpriority="high"
+            decoding="async"
+            class="aspect-[4/3] w-full object-cover"
+          />
+          {% endif %}
+          <div class="flex items-center justify-between gap-4 border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted)] sm:px-5">
+            <span class="truncate font-semibold text-[var(--ink)]">{{ facts.nome_empresa }}</span>
+            <span class="shrink-0">{{ facts.telefone_exibicao }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

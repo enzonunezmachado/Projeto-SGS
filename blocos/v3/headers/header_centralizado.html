@@ -1,0 +1,32 @@
+{% from "v3/headers/_brand_macro.html" import render_brand_v3 %}
+{% set lbl = niche.labels %}
+{% set modo_logo = logo_v3.modo_efetivo if (logo_v3 is defined and logo_v3) else ('wordmark' if assets.usar_wordmark else 'recortar') %}
+<header
+  class="v3-header-bar sticky top-0 z-30 backdrop-blur"
+  data-header-variante="header_centralizado"
+  data-logo-modo="{{ modo_logo }}"
+>
+  <div class="v3-container flex h-16 items-center justify-between gap-4 md:grid md:h-20 md:grid-cols-3 md:items-center">
+    <nav aria-label="Navegação principal esquerda" class="hidden items-center gap-6 md:flex">
+      <a href="#servicos" class="v3-header-link whitespace-nowrap text-sm font-medium">{{ lbl.nav_servicos }}</a>
+      <a href="#galeria" class="v3-header-link whitespace-nowrap text-sm font-medium">{{ lbl.nav_galeria }}</a>
+    </nav>
+
+    <div class="flex min-w-0 items-center md:justify-center">
+      {{ render_brand_v3(facts, niche, assets, logo_v3, logo_protection) }}
+    </div>
+
+    <div class="flex items-center justify-end gap-5">
+      <nav aria-label="Navegação principal direita" class="hidden items-center gap-6 lg:flex">
+        <a href="#orcamento" class="v3-header-link whitespace-nowrap text-sm font-medium">{{ lbl.nav_orcamento }}</a>
+        <a href="#faq" class="v3-header-link whitespace-nowrap text-sm font-medium">{{ lbl.nav_faq }}</a>
+      </nav>
+      <a
+        href="#orcamento"
+        class="v3-btn-primary !min-h-[40px] !px-4 !py-2 text-xs sm:text-sm"
+      >
+        <span>{{ lbl.nav_orcamento }}</span>
+      </a>
+    </div>
+  </div>
+</header>

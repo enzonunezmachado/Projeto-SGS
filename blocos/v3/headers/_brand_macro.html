@@ -1,0 +1,51 @@
+{% from "icons.html" import render_icon %}
+{% macro render_brand_v3(facts, niche, assets, logo_v3, logo_protection) %}
+  {% set modo_logo = logo_v3.modo_efetivo if (logo_v3 is defined and logo_v3) else ('wordmark' if assets.usar_wordmark else 'recortar') %}
+  {% set logo_src = logo_v3.logo_rel_path if (logo_v3 is defined and logo_v3) else assets.logo_rel_path %}
+  {% set usar_wm = logo_v3.usar_wordmark if (logo_v3 is defined and logo_v3) else assets.usar_wordmark %}
+  <a href="#topo" class="flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-[var(--brand)]">
+    {% if not usar_wm and logo_src %}
+      {% if modo_logo == 'integrar_fundo' %}
+        <span class="inline-flex items-center">
+          <img
+            src="{{ logo_src }}"
+            alt="Logo {{ facts.nome_empresa }}"
+            width="{{ (logo_v3.logo_width if logo_v3 is defined and logo_v3 else none) or 148 }}"
+            height="{{ (logo_v3.logo_height if logo_v3 is defined and logo_v3 else none) or 48 }}"
+            class="h-10 w-auto max-w-[176px] object-contain sm:h-11 {% if logo_v3 is defined and logo_v3 and logo_v3.usar_mascara_bordas %}v3-logo-feathered{% endif %}"
+            decoding="async"
+          />
+        </span>
+      {% elif modo_logo == 'selo' %}
+        <span class="v3-logo-selo">
+          <img
+            src="{{ logo_src }}"
+            alt="Logo {{ facts.nome_empresa }}"
+            width="{{ (logo_v3.logo_width if logo_v3 is defined and logo_v3 else none) or 148 }}"
+            height="{{ (logo_v3.logo_height if logo_v3 is defined and logo_v3 else none) or 48 }}"
+            class="h-10 w-auto max-w-[160px] object-cover sm:h-11"
+            decoding="async"
+          />
+        </span>
+      {% else %}
+        <span class="{{ logo_protection.container_class }}">
+          <img
+            src="{{ logo_src }}"
+            alt="Logo {{ facts.nome_empresa }}"
+            width="{{ (logo_v3.logo_width if logo_v3 is defined and logo_v3 else none) or 140 }}"
+            height="{{ (logo_v3.logo_height if logo_v3 is defined and logo_v3 else none) or 44 }}"
+            class="h-9 w-auto max-w-[168px] object-contain sm:h-11"
+            decoding="async"
+          />
+        </span>
+      {% endif %}
+    {% else %}
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--brand)] text-[var(--brand-ink)]">
+        {{ render_icon(niche.icone_wordmark, 'w-5 h-5') }}
+      </span>
+      <span class="v3-display truncate text-base tracking-tight sm:text-lg">
+        {{ facts.nome_empresa }}
+      </span>
+    {% endif %}
+  </a>
+{% endmacro %}
