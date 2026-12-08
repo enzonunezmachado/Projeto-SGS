@@ -14,6 +14,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from core.schemas_v3 import DesignV3Config, MotorVisual
+
 HEX_COLOR_REGEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 IconName = Literal[
@@ -74,6 +76,8 @@ class ClientFacts(BaseModel):
     cor_primaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     cor_secundaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     preset: Optional[str] = Field(default=None, max_length=40)
+    motor_visual: MotorVisual = "v2_preset"
+    design_v3: Optional[DesignV3Config] = None
 
     @field_validator("preset", mode="before")
     @classmethod

@@ -1,0 +1,214 @@
+.galeria-toolbar-panel {
+  padding: 16px 20px;
+}
+
+.galeria-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.control-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.perfil-bloco {
+  margin-bottom: 28px;
+}
+
+.perfil-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.perfil-titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.perfil-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dna-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 980px) {
+  .dna-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dna-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.dna-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.dna-card-info {
+  min-width: 0;
+}
+
+.dna-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.dna-scheme-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+}
+
+.dna-scheme-tag.dark {
+  background: #141619;
+  color: #f3f4f6;
+  border-color: #2e343e;
+}
+
+.dna-scheme-tag.light {
+  background: #ffffff;
+  color: #334155;
+}
+
+.dna-font-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dna-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  display: inline-block;
+}
+
+.dna-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.dna-frame-shell {
+  position: relative;
+  width: 100%;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.dna-frame-shell.mode-desktop {
+  height: 410px;
+}
+
+.dna-frame-shell.mode-desktop .dna-iframe {
+  width: 1440px;
+  height: 1080px;
+  border: 0;
+  transform-origin: top left;
+  transform: scale(var(--frame-scale, 0.38));
+  background: #ffffff;
+  display: block;
+}
+
+.dna-frame-shell.mode-mobile {
+  height: 540px;
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+  overflow-y: auto;
+}
+
+.dna-frame-shell.mode-mobile .dna-iframe {
+  width: 390px;
+  height: 516px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  transform: none;
+  background: #ffffff;
+  display: block;
+  flex-shrink: 0;
+}
+
+.dna-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 20px;
+  text-align: center;
+}
+
+.dna-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.is-hidden {
+  display: none !important;
+}

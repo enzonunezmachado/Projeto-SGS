@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Galeria de Teste (Motor v3) — Painel SGS{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/galeria_teste.css">
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Galeria de Teste — 4 DNAs Visuais (Etapa 1)</h1>
+    <p class="page-sub">
+      3 empresas fixas de estresse × 4 DNAs = <strong class="tabular">{{ total_celulas }} telas</strong> geradas localmente com <strong>0 tokens de IA</strong>.
+    </p>
+  </div>
+  <div class="build-actions">
+    <button id="btn-gerar-matriz" type="button" class="btn btn-primary">
+      Gerar / Atualizar 12 previews
+    </button>
+  </div>
+</div>
+
+<section class="panel galeria-toolbar-panel">
+  <div class="galeria-controls">
+    <div class="control-group">
+      <span class="control-label">Visualização</span>
+      <div class="filter-tabs" role="group" aria-label="Alternar largura dos previews">
+        <button type="button" class="filter-tab ativo" data-vp="desktop">Desktop (1440px)</button>
+        <button type="button" class="filter-tab" data-vp="mobile">Celular (390px)</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Perfil</span>
+      <div class="filter-tabs" role="group" aria-label="Filtrar por perfil de teste">
+        <button type="button" class="filter-tab ativo" data-filter-perfil="todos">Todos (3)</button>
+        {% for p in perfis %}
+        <button type="button" class="filter-tab" data-filter-perfil="{{ p.id }}">{{ p.titulo.split(' — ')[0] }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">DNA</span>
+      <div class="filter-tabs" role="group" aria-label="Filtrar por DNA visual">
+        <button type="button" class="filter-tab ativo" data-filter-dna="todos">Todos (4)</button>
+        {% for d in dnas %}
+        <button type="button" class="filter-tab" data-filter-dna="{{ d.id }}">{{ d.nome }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div id="galeria-feedback" class="alert" style="display: none; margin-top: 14px; margin-bottom: 0;"></div>
+</section>
+
+<div id="galeria-raiz" data-total-prontos="{{ total_prontos }}" data-total-celulas="{{ total_celulas }}">
+  {% for perfil in perfis %}
+  <section class="perfil-bloco" data-perfil-bloco="{{ perfil.id }}">
+    <div class="perfil-head">
+      <div>
+        <h2 class="perfil-titulo">{{ perfil.titulo }}</h2>
+        <p class="perfil-sub">{{ perfil.resumo }} · Nicho: <span class="mono">{{ perfil.nicho }}</span></p>
+      </div>
+      <button type="button" class="btn btn-sm" data-regerar-perfil="{{ perfil.id }}">Regerar 4 DNAs deste perfil</button>
+    </div>
+
+    <div class="dna-grid">
+      {% for dna in dnas %}
+      {% set cel = matriz[perfil.id][dna.id] %}
+      <article class="dna-card" data-card-perfil="{{ perfil.id }}" data-card-dna="{{ dna.id }}">
+        <header class="dna-card-head">
+          <div class="dna-card-info">
+            <div class="dna-card-title-row">
+              <strong>{{ dna.nome }}</strong>
+              <span class="dna-scheme-tag {{ dna.esquema }}">{{ 'Escuro' if dna.esquema == 'dark' else 'Claro' }}</span>
+            </div>
+            <span class="dna-font-sub">{{ dna.font_display }} + {{ dna.font_body }}</span>
+          </div>
+          <div class="dna-swatches" aria-label="Cores resolvidas">
+            <span class="swatch" data-swatch="surface" style="background: {{ cel.surface }};" title="Surface: {{ cel.surface }}"></span>
+            <span class="swatch" data-swatch="brand" style="background: {{ cel.brand }};" title="Brand: {{ cel.brand }}"></span>
+            <span class="swatch" data-swatch="accent" style="background: {{ cel.accent }};" title="Accent: {{ cel.accent }}"></span>
+          </div>
+        </header>
+
+        <div class="dna-metrics" data-metrics>
+          {% if cel.pronto %}
+          <span class="mono">CSS {{ cel.css_kb }}</span>
+          <span>·</span>
+          <span class="mono">Botão {{ cel.contraste_botao }}:1</span>
+          <span>·</span>
+          <span class="mono">Fundo {{ cel.contraste_surface }}:1</span>
+          <span>·</span>
+          <span>{{ 'Wordmark' if cel.usar_wordmark else 'Logo' }} · {{ cel.fotos_galeria }} fotos</span>
+          {% else %}
+          <span>Ainda não gerado — clique em "Gerar / Atualizar 12 previews".</span>
+          {% endif %}
+        </div>
+
+        <div class="dna-frame-shell mode-desktop" data-frame-shell>
+          {% if cel.pronto %}
+          <iframe
+            class="dna-iframe"
+            src="{{ cel.url }}"
+            loading="lazy"
+            title="Preview {{ perfil.titulo }} — DNA {{ dna.nome }}"
+          ></iframe>
+          {% else %}
+          <div class="dna-empty">Aguardando geração…</div>
+          {% endif %}
+        </div>
+
+        <footer class="dna-card-foot">
+          <a
+            class="btn btn-sm"
+            data-open-link
+            href="{{ cel.url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Abrir tela cheia</a>
+          <button
+            type="button"
+            class="btn btn-sm"
+            data-regerar-celula
+            data-perfil="{{ perfil.id }}"
+            data-dna="{{ dna.id }}"
+          >Regerar</button>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/galeria_teste.js"></script>
+{% endblock %}

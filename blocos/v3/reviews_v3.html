@@ -1,0 +1,37 @@
+{% set lbl = niche.labels %}
+{% if facts.avaliacoes_reais %}
+<section id="avaliacoes" class="v3-section bg-[var(--surface)]">
+  <div class="v3-container">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="v3-eyebrow">{{ lbl.reviews_eyebrow }}</p>
+        <h2 class="v3-h2 mt-3 text-[var(--ink)]">
+          {{ lbl.reviews_titulo | replace('{cidade}', facts.cidade) | replace('{uf}', facts.uf) }}
+        </h2>
+      </div>
+      {% if facts.nota_google and facts.total_avaliacoes %}
+      <p class="text-sm font-semibold text-[var(--ink)]">
+        {{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ · {{ facts.total_avaliacoes }} avaliações no Google
+      </p>
+      {% endif %}
+    </div>
+
+    <div class="v3-grid-matrix mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+      {% for rev in facts.avaliacoes_reais %}
+      <article class="v3-card reveal flex flex-col justify-between p-6">
+        <div>
+          <p class="text-sm font-semibold text-[var(--brand)]" aria-label="{{ rev.nota }} de 5 estrelas">
+            {% for _ in range(rev.nota) %}★{% endfor %}
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-[var(--ink)]">“{{ rev.texto }}”</p>
+        </div>
+        <footer class="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
+          <span class="font-semibold text-[var(--ink)]">{{ rev.autor }}</span>
+          {% if rev.data_relativa %}<span>{{ rev.data_relativa }}</span>{% endif %}
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,70 @@
+"""Contratos Pydantic retrocompatíveis do Motor v3 (DNAs, Blocos e Receita Travada).
+
+Mantido em módulo próprio para manter `core/schemas.py` abaixo de 500 linhas e
+preservar 100% de retrocompatibilidade com clientes legados (`motor_visual='v2_preset'`).
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+MotorVisual = Literal["v2_preset", "v3_modular"]
+DNAId = Literal["industrial", "editorial", "clean", "grade_tecnica"]
+LogoModoV3 = Literal["auto", "recortar", "integrar_fundo", "selo", "wordmark"]
+OrdemSecoesV3 = Literal["A", "B", "C"]
+TravaKeyV3 = Literal[
+    "dna",
+    "logo_modo",
+    "header",
+    "hero",
+    "servicos",
+    "galeria",
+    "avaliacoes",
+    "qualificador",
+    "rodape",
+    "ordem",
+]
+
+
+class AjustesV3(BaseModel):
+    """Micro-variações de layout aplicadas por cima dos blocos sem quebrar contraste."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    imagem_lado: Literal["esquerda", "direita"] = "direita"
+    alinhamento_titulo: Literal["esquerda", "centro"] = "esquerda"
+    densidade: Literal["compacta", "normal"] = "normal"
+
+
+class BlocosV3(BaseModel):
+    """Mapa nomeado de variantes estruturais escolhidas para o cliente no Motor v3."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    header: str = Field(default="header_v3", max_length=40)
+    hero: str = Field(default="hero_v3", max_length=40)
+    servicos: str = Field(default="services_v3", max_length=40)
+    galeria: str = Field(default="gallery_v3", max_length=40)
+    avaliacoes: str = Field(default="reviews_v3", max_length=40)
+    qualificador: str = Field(default="qualifier_v3", max_length=40)
+    rodape: str = Field(default="footer_v3", max_length=40)
+
+
+class DesignV3Config(BaseModel):
+    """Receita determinística do Motor v3 salva no JSON do cliente.
+
+    Ao escolher um modelo no Cardápio de 30, esta receita fica gravada e
+    edições comerciais (logo, cor, WhatsApp, textos) nunca alteram o layout.
+    """
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    dna: DNAId = "clean"
+    seed: int = Field(default=101, ge=0, le=999_999_999)
+    logo_modo: LogoModoV3 = "auto"
+    blocos: BlocosV3 = Field(default_factory=BlocosV3)
+    ordem: OrdemSecoesV3 = "A"
+    ajustes: AjustesV3 = Field(default_factory=AjustesV3)
+    travas: list[TravaKeyV3] = Field(default_factory=list, max_length=10)

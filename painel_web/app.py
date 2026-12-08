@@ -15,6 +15,7 @@ from painel_web.routes_atalhos import router as atalhos_router
 from painel_web.routes_clientes import router as clientes_router
 from painel_web.routes_crm import router as crm_router
 from painel_web.routes_deploy import router as deploy_router
+from painel_web.routes_galeria import router as galeria_router
 from painel_web.routes_midia import router as midia_router
 
 PAINEL_DIR = Path(__file__).resolve().parent
@@ -36,6 +37,7 @@ def criar_app(base_dir: Optional[Path] = None) -> FastAPI:
     application.include_router(crm_router)
     application.include_router(midia_router)
     application.include_router(deploy_router)
+    application.include_router(galeria_router)
     return application
 
 

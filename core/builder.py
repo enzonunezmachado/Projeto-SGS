@@ -311,6 +311,18 @@ def construir_site(
     nicho_nome = (nicho_override or facts.nicho).strip()
     niche_config, niche_dir = carregar_config_nicho(nicho_nome, pasta_nichos)
 
+    if facts.motor_visual == "v3_modular" and not preset_override:
+        from core.builder_v3 import construir_site_v3
+
+        return construir_site_v3(
+            facts, niche_config, client_dir=client_dir, niche_dir=niche_dir, base_dir=base_dir,
+            pasta_entrada=pasta_entrada, pasta_cache=pasta_cache, pasta_blocos=pasta_blocos,
+            dist_dir=pasta_dist / facts.slug, sem_ia=sem_ia, forcar_ia=forcar_ia,
+            forcar_paleta_nicho=forcar_paleta_nicho, usar_rembg=usar_rembg, ai_client=ai_client,
+            tailwind_bin=tailwind_bin, copy_override=copy_override,
+            deploy_url_override=deploy_url_override,
+        )
+
     # Passo 1: Extrair paleta da logo original bruta (inputs/<slug>/logo.*) ANTES do rembg
     logo_original_path = _localizar_logo_original(
         facts.slug, facts.logo_arquivo, pasta_entrada, client_dir, base_dir

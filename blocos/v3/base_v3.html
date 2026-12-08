@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" data-dna="{{ dna.id }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ copy.seo.title }}</title>
+  <meta name="description" content="{{ copy.seo.description }}" />
+  <meta property="og:title" content="{{ copy.seo.title }}" />
+  <meta property="og:description" content="{{ copy.seo.description }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  {% if facts.modo_demonstracao is defined and facts.modo_demonstracao %}
+  <meta name="robots" content="noindex, nofollow" />
+  {% endif %}
+  {% if assets.hero_rel_path %}
+  {% set base_deploy = deploy_url.strip() if (deploy_url is defined and deploy_url) else '' %}
+  {% set og_img_url = (base_deploy.rstrip('/') ~ '/' ~ assets.hero_rel_path.lstrip('/')) if base_deploy else assets.hero_rel_path %}
+  <meta property="og:image" content="{{ og_img_url }}" />
+  {% endif %}
+  {% if not assets.usar_wordmark and assets.logo_rel_path %}
+  <link rel="icon" type="image/webp" href="{{ assets.logo_rel_path }}" />
+  {% else %}
+  {% set fav_letra = (facts.nome_empresa[:1] | upper) if facts.nome_empresa else 'S' %}
+  {% set fav_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="' ~ theme.brand ~ '"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="' ~ theme.brand_ink ~ '">' ~ fav_letra ~ '</text></svg>' %}
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{{ fav_svg | urlencode }}" />
+  {% endif %}
+  {% if google_fonts_fallback_url %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="{{ google_fonts_fallback_url }}" />
+  {% endif %}
+  <link rel="stylesheet" href="{{ css_href | default('styles.css') }}" />
+  <style>
+    {% if font_face_css %}{{ font_face_css | safe }}{% endif %}
+    :root {
+      {% for var_name, var_val in theme_css_vars.items() -%}
+      {{ var_name }}: {{ var_val }};
+      {% endfor -%}
+    }
+  </style>
+  {% if json_ld_str %}
+  <script type="application/ld+json">
+    {{ json_ld_str | safe }}
+  </script>
+  {% endif %}
+</head>
+<body class="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--ink)]">
+  <a
+    href="#conteudo-principal"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--brand)] focus:text-[var(--brand-ink)]"
+  >
+    Pular para o conteúdo principal
+  </a>
+
+  {% include "v3/header_v3.html" %}
+
+  <main id="conteudo-principal" class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

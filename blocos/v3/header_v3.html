@@ -1,0 +1,44 @@
+{% from "icons.html" import render_icon %}
+{% set lbl = niche.labels %}
+<header class="v3-header-bar sticky top-0 z-30 backdrop-blur">
+  <div class="v3-container flex h-16 items-center justify-between gap-4 sm:h-20">
+    {# Zona 1: Marca limpa em linha única #}
+    <a href="#topo" class="flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-[var(--brand)]">
+      {% if not assets.usar_wordmark and assets.logo_rel_path %}
+        <span class="{{ logo_protection.container_class }}">
+          <img
+            src="{{ assets.logo_rel_path }}"
+            alt="Logo {{ facts.nome_empresa }}"
+            width="{{ assets.logo_width or 140 }}"
+            height="{{ assets.logo_height or 44 }}"
+            class="h-9 w-auto max-w-[168px] object-contain sm:h-11"
+            decoding="async"
+          />
+        </span>
+      {% else %}
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--brand)] text-[var(--brand-ink)]">
+          {{ render_icon(niche.icone_wordmark, 'w-5 h-5') }}
+        </span>
+        <span class="v3-display truncate text-base tracking-tight text-[var(--ink)] sm:text-lg">
+          {{ facts.nome_empresa }}
+        </span>
+      {% endif %}
+    </a>
+
+    {# Zona 2: 4 links curtos sem quebra de linha #}
+    <nav aria-label="Navegação principal" class="hidden items-center gap-6 md:flex">
+      <a href="#servicos" class="whitespace-nowrap text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]">{{ lbl.nav_servicos }}</a>
+      <a href="#galeria" class="whitespace-nowrap text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]">{{ lbl.nav_galeria }}</a>
+      <a href="#orcamento" class="whitespace-nowrap text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]">{{ lbl.nav_orcamento }}</a>
+      <a href="#faq" class="whitespace-nowrap text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--ink)]">{{ lbl.nav_faq }}</a>
+    </nav>
+
+    {# Zona 3: 1 ação principal #}
+    <a
+      href="#orcamento"
+      class="v3-btn-primary !min-h-[42px] !px-4 !py-2 text-xs sm:text-sm"
+    >
+      <span>{{ lbl.nav_orcamento }}</span>
+    </a>
+  </div>
+</header>

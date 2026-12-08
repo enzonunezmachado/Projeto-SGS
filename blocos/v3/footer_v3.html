@@ -1,0 +1,67 @@
+{% from "icons.html" import render_icon %}
+{% set lbl = niche.labels %}
+{% set wa_footer_base = (lbl.cta_whatsapp_footer | replace('{empresa}', facts.nome_empresa)) %}
+{% set wa_footer_msg = wa_footer_base if wa_footer_base.startswith('[Site]') else ('[Site] ' ~ wa_footer_base) %}
+{% set rota_q = (facts.nome_empresa ~ ', ' ~ facts.endereco_completo) | urlencode %}
+<footer class="v3-surface-deep">
+  <div class="v3-container py-14 sm:py-16">
+    <div class="grid grid-cols-1 gap-10 border-b v3-border-deep pb-12 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-7">
+        <h2 class="v3-h2">{{ copy.cta_final.headline }}</h2>
+        <p class="v3-on-deep-muted mt-3 max-w-xl text-sm leading-relaxed sm:text-base">
+          {{ copy.cta_final.subtext }}
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
+        <a
+          href="https://wa.me/{{ facts.whatsapp_e164 }}?text={{ wa_footer_msg | urlencode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cta="final"
+          class="v3-btn-primary w-full sm:w-auto"
+        >
+          <span>{{ copy.cta_final.cta_label }}</span>
+          {{ render_icon('arrow-right', 'w-4 h-4') }}
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div>
+        <p class="v3-display text-lg">{{ facts.nome_empresa }}</p>
+        <p class="v3-on-deep-muted mt-2 text-sm">{{ niche.nome_exibicao }} em {{ facts.cidade }} - {{ facts.uf }}</p>
+      </div>
+
+      <div class="space-y-2 text-sm">
+        <p class="flex items-start gap-2.5">
+          {{ render_icon('map-pin', 'w-4 h-4 mt-0.5 text-[var(--brand)]') }}
+          <span class="v3-on-deep-muted">{{ facts.endereco_completo }}</span>
+        </p>
+        <p class="flex items-center gap-2.5">
+          {{ render_icon('clock', 'w-4 h-4 text-[var(--brand)]') }}
+          <span class="v3-on-deep-muted">{{ facts.horario_funcionamento }}</span>
+        </p>
+      </div>
+
+      <div class="flex flex-col items-start gap-2 text-sm md:items-end">
+        <a href="tel:+{{ facts.whatsapp_e164 }}" class="flex items-center gap-2 font-semibold hover:underline">
+          {{ render_icon('phone', 'w-4 h-4 text-[var(--brand)]') }}
+          <span>{{ facts.telefone_exibicao }}</span>
+        </a>
+        <a
+          href="https://www.google.com/maps/search/?api=1&query={{ rota_q }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="v3-on-deep-muted text-xs underline hover:opacity-90"
+        >
+          Abrir rota no Google Maps
+        </a>
+      </div>
+    </div>
+
+    <div class="v3-on-deep-muted mt-10 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-6 text-xs">
+      <span>{{ facts.nome_empresa }} · {{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+      <span>Atendimento local sob medida</span>
+    </div>
+  </div>
+</footer>
