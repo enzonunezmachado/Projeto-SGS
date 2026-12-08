@@ -1,0 +1,65 @@
+{% from "icons.html" import render_icon %}
+{% set lbl = niche.labels %}
+{% if assets.galeria_rel_paths %}
+<section id="galeria" class="v3-section bg-[var(--surface)]" data-galeria-variante="galeria_carrossel">
+  <div class="v3-container">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="v3-eyebrow">{{ lbl.galeria_eyebrow }}</p>
+        <h2 class="v3-h2 mt-3 text-[var(--ink)]">
+          {{ lbl.galeria_titulo | replace('{cidade}', facts.cidade) | replace('{uf}', facts.uf) }}
+        </h2>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-medium text-[var(--muted)] sm:text-sm" data-carrossel-contador>
+          {{ assets.galeria_rel_paths | length }} fotos reais {{ lbl.galeria_unidade }}
+        </span>
+        {% if assets.galeria_rel_paths | length > 1 %}
+        <div class="flex items-center gap-2">
+          <button type="button" data-carrossel-nav="-1" aria-label="Foto anterior" class="v3-btn-secondary !min-h-[44px] !px-3.5 !py-2">
+            ←
+          </button>
+          <button type="button" data-carrossel-nav="1" aria-label="Próxima foto" class="v3-btn-secondary !min-h-[44px] !px-3.5 !py-2">
+            →
+          </button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="v3-carousel-track mt-8 pb-3" data-carrossel-track>
+      {% for foto in assets.galeria_rel_paths %}
+      <figure class="v3-card w-[85%] shrink-0 snap-start overflow-hidden sm:w-[48%] lg:w-[36%]">
+        <img
+          src="{{ foto }}"
+          alt="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — foto {{ loop.index }}"
+          width="800"
+          height="600"
+          loading="lazy"
+          decoding="async"
+          class="aspect-[4/3] w-full object-cover"
+        />
+        <figcaption class="flex items-center justify-between border-t border-[var(--border)] px-4 py-2.5 text-xs text-[var(--muted)]">
+          <span>{{ facts.nome_empresa }}</span>
+          <span>{{ "%02d"|format(loop.index) }}/{{ "%02d"|format(assets.galeria_rel_paths|length) }}</span>
+        </figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var track = document.querySelector('[data-carrossel-track]');
+      if (!track) return;
+      document.querySelectorAll('[data-carrossel-nav]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var dir = Number(btn.getAttribute('data-carrossel-nav')) || 1;
+          var passo = Math.max(280, Math.round(track.clientWidth * 0.78));
+          track.scrollBy({ left: dir * passo, behavior: 'smooth' });
+        });
+      });
+    })();
+  </script>
+</section>
+{% endif %}

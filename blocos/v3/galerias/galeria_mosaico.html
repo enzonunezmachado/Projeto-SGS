@@ -1,0 +1,37 @@
+{% set lbl = niche.labels %}
+{% if assets.galeria_rel_paths %}
+<section id="galeria" class="v3-section bg-[var(--surface)]" data-galeria-variante="galeria_mosaico">
+  <div class="v3-container">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="v3-eyebrow">{{ lbl.galeria_eyebrow }}</p>
+        <h2 class="v3-h2 mt-3 text-[var(--ink)]">
+          {{ lbl.galeria_titulo | replace('{cidade}', facts.cidade) | replace('{uf}', facts.uf) }}
+        </h2>
+      </div>
+      <p class="text-xs font-medium text-[var(--muted)] sm:text-sm">
+        {{ assets.galeria_rel_paths | length }} fotos reais {{ lbl.galeria_unidade }}
+      </p>
+    </div>
+
+    <div class="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
+      {% for foto in assets.galeria_rel_paths %}
+      {% set destaque = loop.first and (assets.galeria_rel_paths | length >= 4) %}
+      <figure
+        class="v3-card reveal overflow-hidden {% if destaque %}sm:col-span-2 lg:col-span-8 lg:row-span-2{% else %}lg:col-span-4{% endif %}"
+      >
+        <img
+          src="{{ foto }}"
+          alt="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — foto {{ loop.index }}"
+          width="900"
+          height="675"
+          loading="lazy"
+          decoding="async"
+          class="{% if destaque %}aspect-[4/3] h-full w-full object-cover lg:aspect-auto lg:min-h-[420px]{% else %}aspect-[4/3] h-full w-full object-cover{% endif %}"
+        />
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,105 @@
+{% set lbl = niche.labels %}
+{% if assets.galeria_rel_paths %}
+<section id="galeria" class="v3-section bg-[var(--surface)]" data-galeria-variante="galeria_destaque_miniaturas">
+  <div class="v3-container">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <p class="v3-eyebrow">{{ lbl.galeria_eyebrow }}</p>
+        <h2 class="v3-h2 mt-3 text-[var(--ink)]">
+          {{ lbl.galeria_titulo | replace('{cidade}', facts.cidade) | replace('{uf}', facts.uf) }}
+        </h2>
+      </div>
+      <p class="text-xs font-medium text-[var(--muted)] sm:text-sm" data-vitrine-contador>
+        Foto 1 de {{ assets.galeria_rel_paths | length }} · {{ lbl.galeria_unidade }}
+      </p>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-8">
+        <figure class="v3-card overflow-hidden">
+          <img
+            src="{{ assets.galeria_rel_paths[0] }}"
+            alt="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — foto 1"
+            width="1200"
+            height="750"
+            loading="lazy"
+            decoding="async"
+            data-vitrine-palco
+            class="aspect-[16/10] w-full object-cover"
+          />
+          <figcaption class="flex items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted)] sm:px-5">
+            <span class="truncate font-semibold text-[var(--ink)]" data-vitrine-legenda>
+              {{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — 01/{{ "%02d"|format(assets.galeria_rel_paths|length) }}
+            </span>
+            {% if assets.galeria_rel_paths | length > 1 %}
+            <div class="flex shrink-0 items-center gap-2">
+              <button type="button" data-vitrine-step="-1" aria-label="Foto anterior" class="v3-btn-secondary !min-h-[36px] !px-3 !py-1 text-xs">←</button>
+              <button type="button" data-vitrine-step="1" aria-label="Próxima foto" class="v3-btn-secondary !min-h-[36px] !px-3 !py-1 text-xs">→</button>
+            </div>
+            {% endif %}
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="lg:col-span-4">
+        <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-3">
+          {% for foto in assets.galeria_rel_paths %}
+          <button
+            type="button"
+            class="v3-thumb-btn"
+            aria-current="{{ 'true' if loop.first else 'false' }}"
+            aria-label="Ver foto {{ loop.index }} de {{ assets.galeria_rel_paths | length }}"
+            data-vitrine-thumb="{{ loop.index0 }}"
+            data-src="{{ foto }}"
+            data-alt="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — foto {{ loop.index }}"
+            data-legenda="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — {{ '%02d'|format(loop.index) }}/{{ '%02d'|format(assets.galeria_rel_paths|length) }}"
+          >
+            <img
+              src="{{ foto }}"
+              alt=""
+              width="240"
+              height="180"
+              loading="lazy"
+              decoding="async"
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var palco = document.querySelector('[data-vitrine-palco]');
+      var legenda = document.querySelector('[data-vitrine-legenda]');
+      var contador = document.querySelector('[data-vitrine-contador]');
+      var thumbs = Array.prototype.slice.call(document.querySelectorAll('[data-vitrine-thumb]'));
+      if (!palco || !thumbs.length) return;
+      var atual = 0;
+
+      function ativar(idx) {
+        atual = (idx + thumbs.length) % thumbs.length;
+        var btn = thumbs[atual];
+        palco.src = btn.getAttribute('data-src') || palco.src;
+        palco.alt = btn.getAttribute('data-alt') || palco.alt;
+        if (legenda) legenda.textContent = btn.getAttribute('data-legenda') || '';
+        if (contador) contador.textContent = 'Foto ' + (atual + 1) + ' de ' + thumbs.length;
+        thumbs.forEach(function (t, i) {
+          t.setAttribute('aria-current', i === atual ? 'true' : 'false');
+        });
+      }
+
+      thumbs.forEach(function (btn, idx) {
+        btn.addEventListener('click', function () { ativar(idx); });
+      });
+      document.querySelectorAll('[data-vitrine-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          ativar(atual + (Number(btn.getAttribute('data-vitrine-step')) || 1));
+        });
+      });
+    })();
+  </script>
+</section>
+{% endif %}

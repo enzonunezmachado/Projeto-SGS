@@ -7,19 +7,19 @@
     {% elif sec == "trust_bar" %}
       {% include "v3/trust_v3.html" %}
     {% elif sec == "services" %}
-      {% include "v3/services_v3.html" %}
+      {% include servicos_template_v3 | default("v3/servicos/servicos_grade.html") %}
     {% elif sec == "process" %}
       {% include "v3/process_v3.html" %}
     {% elif sec == "gallery" %}
-      {% include "v3/gallery_v3.html" %}
+      {% include galeria_template_v3 | default("v3/galerias/galeria_mosaico.html") %}
     {% elif sec == "qualifier" %}
-      {% include "v3/qualifier_v3.html" %}
+      {% include qualificador_template_v3 | default("v3/qualificadores/qualificador_etapas.html") %}
     {% elif sec == "reviews" %}
-      {% include "v3/reviews_v3.html" %}
+      {% include avaliacoes_template_v3 | default("v3/avaliacoes/avaliacoes_grade.html") %}
     {% elif sec == "faq" %}
       {% include "v3/faq_v3.html" %}
     {% elif sec == "location_footer" %}
-      {% include "v3/footer_v3.html" %}
+      {% include rodape_template_v3 | default("v3/rodapes/rodape_mapa_dividido.html") %}
     {% endif %}
   {% endfor %}
 

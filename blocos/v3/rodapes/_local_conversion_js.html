@@ -1,0 +1,104 @@
+<script>
+  (function () {
+    // 1) Carregamento sob demanda do mapa (zero iframe antes do clique)
+    document.querySelectorAll("[data-map-lazy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var alvoId = btn.getAttribute("data-map-target");
+        var query = btn.getAttribute("data-map-query") || "";
+        var container = alvoId ? document.getElementById(alvoId) : null;
+        if (!container || !query) return;
+        container.hidden = false;
+        container.textContent = "";
+        var iframe = document.createElement("iframe");
+        iframe.title = "Mapa de localização";
+        iframe.src = "https://maps.google.com/maps?q=" + encodeURIComponent(query) + "&t=&z=15&ie=UTF8&iwloc=&output=embed";
+        iframe.loading = "lazy";
+        iframe.referrerPolicy = "no-referrer-when-downgrade";
+        iframe.className = "h-64 w-full border-0 sm:h-72";
+        container.appendChild(iframe);
+        btn.hidden = true;
+      });
+    });
+
+    // 2) Indicador dinâmico "Aberto agora" a partir do texto de horário
+    var statusEl = document.querySelector("[data-status-horario]");
+    var dotEl = document.querySelector("[data-status-dot]");
+    if (!statusEl) return;
+    var bruto = (statusEl.getAttribute("data-horario-raw") || "").toLowerCase();
+    if (!bruto) return;
+
+    function normDia(tok) {
+      var map = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6, sáb: 6 };
+      return map[tok.slice(0, 3)];
+    }
+
+    function parseMin(hStr, mStr) {
+      return (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr || "0", 10) || 0);
+    }
+
+    function fmtHora(mins) {
+      var h = String(Math.floor(mins / 60)).padStart(2, "0");
+      var m = mins % 60;
+      return m ? h + "h" + String(m).padStart(2, "0") : h + "h";
+    }
+
+    if (/24\s*h|24\s*horas/.test(bruto)) {
+      statusEl.textContent = "Aberto agora · Atendimento 24h";
+      if (dotEl) dotEl.setAttribute("data-aberto", "true");
+      return;
+    }
+
+    var agora = new Date();
+    var diaHoje = agora.getDay();
+    var minAgora = agora.getHours() * 60 + agora.getMinutes();
+    var partes = bruto.split(/[·|;,]+/);
+    var intervaloHoje = null;
+    var primeiraAbertura = null;
+
+    partes.forEach(function (parte) {
+      var hMatch = parte.match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?\s*(?:às|as|a|-|–)\s*(\d{1,2})\s*(?:h|:)\s*(\d{2})?/);
+      if (!hMatch) return;
+      var ini = parseMin(hMatch[1], hMatch[2]);
+      var fim = parseMin(hMatch[3], hMatch[4]);
+      if (primeiraAbertura === null) primeiraAbertura = ini;
+
+      var dias = [];
+      var faixa = parte.match(/(dom|seg|ter|qua|qui|sex|s[áa]b)[a-zçáã]*\s*(?:a|até|-)\s*(dom|seg|ter|qua|qui|sex|s[áa]b)/);
+      if (faixa) {
+        var d0 = normDia(faixa[1]);
+        var d1 = normDia(faixa[2]);
+        if (d0 !== undefined && d1 !== undefined) {
+          var cur = d0;
+          for (var k = 0; k < 7; k++) {
+            dias.push(cur);
+            if (cur === d1) break;
+            cur = (cur + 1) % 7;
+          }
+        }
+      } else {
+        var unico = parte.match(/(dom|seg|ter|qua|qui|sex|s[áa]b)/);
+        if (unico) {
+          var du = normDia(unico[1]);
+          if (du !== undefined) dias.push(du);
+        } else {
+          dias = [1, 2, 3, 4, 5];
+        }
+      }
+
+      if (dias.indexOf(diaHoje) !== -1) {
+        intervaloHoje = { ini: ini, fim: fim };
+      }
+    });
+
+    if (intervaloHoje && minAgora >= intervaloHoje.ini && minAgora < intervaloHoje.fim) {
+      statusEl.textContent = "Aberto agora · Fecha às " + fmtHora(intervaloHoje.fim);
+      if (dotEl) dotEl.setAttribute("data-aberto", "true");
+    } else if (intervaloHoje && minAgora < intervaloHoje.ini) {
+      statusEl.textContent = "Fechado agora · Abre hoje às " + fmtHora(intervaloHoje.ini);
+      if (dotEl) dotEl.setAttribute("data-aberto", "false");
+    } else if (primeiraAbertura !== null) {
+      statusEl.textContent = "Fechado agora · Abre às " + fmtHora(primeiraAbertura);
+      if (dotEl) dotEl.setAttribute("data-aberto", "false");
+    }
+  })();
+</script>

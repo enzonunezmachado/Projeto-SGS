@@ -30,7 +30,15 @@ from core.dna import (
     preparar_fontes_dna,
     resolver_tema_dna,
 )
-from core.catalogo_v3 import obter_header_v3, resolver_hero_v3
+from core.catalogo_v3 import (
+    obter_avaliacoes_v3,
+    obter_galeria_v3,
+    obter_header_v3,
+    obter_qualificador_v3,
+    obter_rodape_v3,
+    obter_servicos_v3,
+    resolver_hero_v3,
+)
 from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.presets import LogoProtection
@@ -122,6 +130,11 @@ def construir_site_v3(
     logo_modo_override: Optional[LogoModoV3] = None,
     header_override: Optional[str] = None,
     hero_override: Optional[str] = None,
+    servicos_override: Optional[str] = None,
+    galeria_override: Optional[str] = None,
+    avaliacoes_override: Optional[str] = None,
+    qualificador_override: Optional[str] = None,
+    rodape_override: Optional[str] = None,
     sem_ia: bool = False,
     forcar_ia: bool = False,
     forcar_paleta_nicho: bool = False,
@@ -178,6 +191,7 @@ def construir_site_v3(
             forcar_wordmark=facts.forcar_wordmark or (modo_logo_solicitado == "wordmark"),
             usar_rembg=usar_rembg,
             manter_fundo_logo=False if modo_logo_solicitado == "recortar" else facts.manter_fundo_logo,
+            max_galeria=12,
         )
 
     if copy_override is not None:
@@ -271,6 +285,11 @@ def construir_site_v3(
         qtd_fotos_galeria=len(assets.galeria_rel_paths),
         dna_id=dna.id,
     )
+    servicos_spec = obter_servicos_v3(servicos_override or (design.blocos.servicos if design else None))
+    galeria_spec = obter_galeria_v3(galeria_override or (design.blocos.galeria if design else None))
+    avaliacoes_spec = obter_avaliacoes_v3(avaliacoes_override or (design.blocos.avaliacoes if design else None))
+    qualificador_spec = obter_qualificador_v3(qualificador_override or (design.blocos.qualificador if design else None))
+    rodape_spec = obter_rodape_v3(rodape_override or (design.blocos.rodape if design else None))
 
     env = Environment(
         loader=FileSystemLoader(str(pasta_blocos)),
@@ -294,6 +313,11 @@ def construir_site_v3(
         deploy_url=deploy_url,
         header_template_v3=header_spec.template,
         hero_template_v3=hero_res.efetivo.template,
+        servicos_template_v3=servicos_spec.template,
+        galeria_template_v3=galeria_spec.template,
+        avaliacoes_template_v3=avaliacoes_spec.template,
+        qualificador_template_v3=qualificador_spec.template,
+        rodape_template_v3=rodape_spec.template,
         header_spec_v3=header_spec,
         hero_res_v3=hero_res,
         ajustes_v3=design.ajustes if design else None,
@@ -343,7 +367,7 @@ def construir_site_v3(
         modelo_usado=outcome.modelo_usado,
         ajustado_por_truncamento=outcome.ajustado_por_truncamento,
         hero_template=hero_res.efetivo.template,
-        services_template="v3/services_v3.html",
+        services_template=servicos_spec.template,
         ctas_count=ctas_count,
         preset_nome=f"v3:{dna.id}",
         header_style=logo_v3.modo_efetivo,

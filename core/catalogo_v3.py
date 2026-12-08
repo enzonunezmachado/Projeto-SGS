@@ -11,37 +11,39 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Optional
 
 from PIL import Image, UnidentifiedImageError
 
-CategoriaBlocoV3 = Literal[
-    "header",
-    "hero",
-    "servicos",
-    "galeria",
-    "avaliacoes",
-    "qualificador",
-    "rodape",
-]
+from core.catalogo_v3_corpo import (
+    ALIASES_AVALIACOES_V3,
+    ALIASES_GALERIA_V3,
+    ALIASES_QUALIFICADOR_V3,
+    ALIASES_RODAPE_V3,
+    ALIASES_SERVICOS_V3,
+    AVALIACOES_V3,
+    GALERIAS_V3,
+    METADADOS_CATEGORIAS_CORPO_V3,
+    ORDEM_AVALIACOES_V3,
+    ORDEM_CATEGORIAS_CORPO_V3,
+    ORDEM_GALERIAS_V3,
+    ORDEM_QUALIFICADORES_V3,
+    ORDEM_RODAPES_V3,
+    ORDEM_SERVICOS_V3,
+    QUALIFICADORES_V3,
+    RODAPES_V3,
+    SERVICOS_V3,
+    BlocoVarianteSpec,
+    CategoriaBlocoV3,
+    CategoriaCorpoV3,
+    obter_avaliacoes_v3,
+    obter_galeria_v3,
+    obter_qualificador_v3,
+    obter_rodape_v3,
+    obter_servicos_v3,
+)
 
 HERO_TELA_CHEIA_MIN_WIDTH = 1200
-
-
-@dataclass(frozen=True)
-class BlocoVarianteSpec:
-    """Metadados declarativos de uma variante de bloco do Motor v3."""
-
-    id: str
-    categoria: CategoriaBlocoV3
-    nome: str
-    descricao: str
-    template: str
-    familia_layout: str
-    exige_hero_largo: bool = False
-    min_fotos: int = 0
-    max_fotos: int = 12
-    dnas_incompativeis: tuple[str, ...] = ()
 
 
 HEADERS_V3: dict[str, BlocoVarianteSpec] = {

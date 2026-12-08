@@ -5,12 +5,14 @@
   var btnGerar = document.getElementById("btn-gerar-matriz");
   var btnGerarLogos = document.getElementById("btn-gerar-logos");
   var btnGerarTopo = document.getElementById("btn-gerar-topo");
+  var btnGerarBlocos = document.getElementById("btn-gerar-blocos");
   var feedbackEl = document.getElementById("galeria-feedback");
   if (!raiz) return;
 
   var params = new URLSearchParams(window.location.search || "");
   var abaParam = params.get("aba");
-  var abaInicial = abaParam === "logos" ? "logos" : abaParam === "topo" ? "topo" : "dnas";
+  var abasValidas = ["dnas", "logos", "topo", "blocos"];
+  var abaInicial = abasValidas.indexOf(abaParam) !== -1 ? abaParam : "dnas";
 
   var estado = {
     aba: abaInicial,
@@ -69,7 +71,7 @@
   }
 
   function aplicarAba(aba) {
-    estado.aba = aba === "logos" ? "logos" : aba === "topo" ? "topo" : "dnas";
+    estado.aba = abasValidas.indexOf(aba) !== -1 ? aba : "dnas";
     document.querySelectorAll("[data-aba-btn]").forEach(function (btn) {
       var ativo = btn.getAttribute("data-aba-btn") === estado.aba;
       btn.classList.toggle("ativo", ativo);
@@ -82,11 +84,13 @@
       grp.classList.toggle("is-hidden", grp.getAttribute("data-only-aba") !== estado.aba);
     });
     document.querySelectorAll("[data-hide-aba]").forEach(function (grp) {
-      grp.classList.toggle("is-hidden", grp.getAttribute("data-hide-aba") === estado.aba);
+      var lista = (grp.getAttribute("data-hide-aba") || "").split(",");
+      grp.classList.toggle("is-hidden", lista.indexOf(estado.aba) !== -1);
     });
     if (btnGerar) btnGerar.classList.toggle("is-hidden", estado.aba !== "dnas");
     if (btnGerarLogos) btnGerarLogos.classList.toggle("is-hidden", estado.aba !== "logos");
     if (btnGerarTopo) btnGerarTopo.classList.toggle("is-hidden", estado.aba !== "topo");
+    if (btnGerarBlocos) btnGerarBlocos.classList.toggle("is-hidden", estado.aba !== "blocos");
 
     recalcularEscalasDesktop();
     if (estado.aba === "logos" && !estado.bancadaCarregada) {

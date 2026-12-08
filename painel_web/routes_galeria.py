@@ -14,10 +14,13 @@ from core.builder import BuilderError
 from core.catalogo_v3 import (
     HEADERS_V3,
     HEROES_V3,
+    METADADOS_CATEGORIAS_CORPO_V3,
+    ORDEM_CATEGORIAS_CORPO_V3,
     ORDEM_HEADERS_V3,
     ORDEM_HEROES_V3,
 )
 from core.dna import DNAS_V3, ORDEM_DNAS_V3
+from core.galeria_blocos import ler_estado_bancada_blocos
 from core.galeria_teste import (
     GALERIA_DIST_SUBDIR,
     GALERIA_LOGOS_DIST_SUBDIR,
@@ -88,16 +91,23 @@ async def pagina_galeria_teste(
     dna_logo: str = "clean",
     dna_topo: str = "clean",
     perfil_topo: str = "teste-ideal",
+    dna_blocos: str = "clean",
+    perfil_blocos: str = "teste-texturizado",
 ) -> HTMLResponse:
     base_dir = _base_dir(request)
     dna_bancada = dna_logo if dna_logo in DNAS_V3 else "clean"
     dna_topo_ok = dna_topo if dna_topo in DNAS_V3 else "clean"
     perfil_topo_ok = perfil_topo if perfil_topo in PERFIS_GALERIA else "teste-ideal"
+    dna_blocos_ok = dna_blocos if dna_blocos in DNAS_V3 else "clean"
+    perfil_blocos_ok = perfil_blocos if perfil_blocos in PERFIS_GALERIA else "teste-texturizado"
 
     matriz = ler_estado_matriz_galeria(base_dir=base_dir)
     bancada = ler_estado_bancada_logo(base_dir=base_dir, dna_id=dna_bancada)
     bancada_topo = ler_estado_bancada_topo(
         base_dir=base_dir, dna_id=dna_topo_ok, perfil_id=perfil_topo_ok
+    )
+    bancada_blocos = ler_estado_bancada_blocos(
+        base_dir=base_dir, dna_id=dna_blocos_ok, perfil_id=perfil_blocos_ok
     )
 
     total_prontos = sum(
@@ -111,6 +121,24 @@ async def pagina_galeria_teste(
     ) + sum(
         1 for vid in ORDEM_HEROES_V3 if bancada_topo["hero"][vid].get("pronto")
     )
+    blocos_prontos = sum(
+        1
+        for cat in ORDEM_CATEGORIAS_CORPO_V3
+        for vid in METADADOS_CATEGORIAS_CORPO_V3[cat]["ordem"]  # type: ignore[union-attr]
+        if bancada_blocos[cat][vid].get("pronto")
+    )
+    categorias_corpo = [
+        {
+            "id": cat,
+            "titulo": METADADOS_CATEGORIAS_CORPO_V3[cat]["titulo"],
+            "ancora": METADADOS_CATEGORIAS_CORPO_V3[cat]["ancora"],
+            "variantes": [
+                METADADOS_CATEGORIAS_CORPO_V3[cat]["mapa"][vid]  # type: ignore[index]
+                for vid in METADADOS_CATEGORIAS_CORPO_V3[cat]["ordem"]  # type: ignore[union-attr]
+            ],
+        }
+        for cat in ORDEM_CATEGORIAS_CORPO_V3
+    ]
     modos_info = [
         {"id": m, "titulo": ROTULOS_MODOS_LOGO[m]["titulo"], "descricao": ROTULOS_MODOS_LOGO[m]["descricao"]}
         for m in ORDEM_MODOS_LOGO_V3
@@ -126,16 +154,21 @@ async def pagina_galeria_teste(
             "modos_logo": modos_info,
             "headers_v3": [HEADERS_V3[h] for h in ORDEM_HEADERS_V3],
             "heroes_v3": [HEROES_V3[h] for h in ORDEM_HEROES_V3],
+            "categorias_corpo": categorias_corpo,
             "matriz": matriz,
             "bancada_logo": bancada,
             "bancada_topo": bancada_topo,
+            "bancada_blocos": bancada_blocos,
             "dna_bancada": dna_bancada,
             "dna_topo": dna_topo_ok,
             "perfil_topo": perfil_topo_ok,
+            "dna_blocos": dna_blocos_ok,
+            "perfil_blocos": perfil_blocos_ok,
             "total_prontos": total_prontos,
             "total_celulas": len(ORDEM_PERFIS_GALERIA) * len(ORDEM_DNAS_V3),
             "bancada_prontos": bancada_prontos,
             "topo_prontos": topo_prontos,
+            "blocos_prontos": blocos_prontos,
         },
     )
 

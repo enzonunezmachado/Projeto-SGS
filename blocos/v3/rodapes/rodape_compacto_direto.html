@@ -1,0 +1,76 @@
+{% from "icons.html" import render_icon %}
+{% set lbl = niche.labels %}
+{% set wa_footer_base = (lbl.cta_whatsapp_footer | replace('{empresa}', facts.nome_empresa)) %}
+{% set wa_footer_msg = wa_footer_base if wa_footer_base.startswith('[Site]') else ('[Site] ' ~ wa_footer_base) %}
+{% set rota_texto = facts.nome_empresa ~ ', ' ~ facts.endereco_completo %}
+{% set rota_q = rota_texto | urlencode %}
+<footer id="rodape" class="v3-surface-deep" data-rodape-variante="rodape_compacto_direto">
+  <div class="v3-container py-12 sm:py-14">
+    <div class="flex flex-col gap-6 border-b v3-border-deep pb-10 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="flex items-center gap-2 text-xs font-semibold text-[var(--on-deep)]">
+          <span class="v3-status-dot" data-status-dot data-aberto="true" aria-hidden="true"></span>
+          <span data-status-horario data-horario-raw="{{ facts.horario_funcionamento }}">{{ facts.horario_funcionamento }}</span>
+        </p>
+        <h2 class="v3-h2 mt-3">{{ copy.cta_final.headline }}</h2>
+        <p class="v3-on-deep-muted mt-2 text-sm sm:text-base">{{ copy.cta_final.subtext }}</p>
+      </div>
+      <div class="flex shrink-0 flex-col gap-2.5 sm:flex-row">
+        <a
+          href="https://wa.me/{{ facts.whatsapp_e164 }}?text={{ wa_footer_msg | urlencode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cta="final"
+          class="v3-btn-primary w-full sm:w-auto"
+        >
+          <span>{{ copy.cta_final.cta_label }}</span>
+          {{ render_icon('arrow-right', 'w-4 h-4') }}
+        </a>
+        <a href="tel:+{{ facts.whatsapp_e164 }}" class="v3-btn-on-deep w-full sm:w-auto">
+          {{ render_icon('phone', 'w-4 h-4') }}
+          <span>{{ facts.telefone_exibicao }}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 text-sm md:grid-cols-3">
+      <div>
+        <p class="v3-display text-base text-[var(--on-deep)]">{{ facts.nome_empresa }}</p>
+        <p class="v3-on-deep-muted mt-1 text-xs">{{ niche.nome_exibicao }} · {{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</p>
+      </div>
+
+      <div class="space-y-1 text-xs sm:text-sm">
+        <p class="v3-on-deep-muted">{{ facts.endereco_completo }}</p>
+        <p class="v3-on-deep-muted">{{ facts.horario_funcionamento }}</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 md:justify-end">
+        <button
+          type="button"
+          class="v3-btn-on-deep !min-h-[40px] !px-3.5 !py-1.5 text-xs"
+          data-map-lazy
+          data-map-target="v3-mapa-compacto"
+          data-map-query="{{ rota_texto }}"
+        >
+          Ver mapa aqui
+        </button>
+        <a
+          href="https://www.google.com/maps/search/?api=1&query={{ rota_q }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="v3-on-deep-muted text-xs font-semibold underline hover:text-[var(--on-deep)]"
+        >
+          Abrir rota no Google Maps
+        </a>
+      </div>
+    </div>
+
+    <div id="v3-mapa-compacto" hidden class="mt-6 overflow-hidden rounded-[var(--radius-card)] border v3-border-deep"></div>
+
+    <div class="v3-on-deep-muted mt-8 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-5 text-xs">
+      <span>{{ facts.nome_empresa }} · {{ facts.cidade }} - {{ facts.uf }}</span>
+      <span>Orçamento direto sem intermediários</span>
+    </div>
+  </div>
+  {% include "v3/rodapes/_local_conversion_js.html" %}
+</footer>

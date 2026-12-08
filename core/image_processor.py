@@ -410,8 +410,9 @@ def processar_galeria(
     fotos_cliente: list[Path],
     output_assets_dir: Path,
     ignorar_path: Optional[Path] = None,
+    max_galeria: int = GALLERY_MAX_ITEMS,
 ) -> list[str]:
-    """Converte até 6 fotos reais de obras do cliente para `.webp` otimizado."""
+    """Converte até `max_galeria` fotos reais de obras do cliente para `.webp` otimizado."""
     validas: list[tuple[Path, Image.Image]] = []
     for foto in fotos_cliente:
         img = _abrir_imagem_segura(foto)
@@ -422,9 +423,10 @@ def processar_galeria(
     if ignorar_path is not None and len(validas) > 3:
         validas = [(p, i) for p, i in validas if p.resolve() != ignorar_path.resolve()]
 
+    limite = max(1, min(12, int(max_galeria)))
     output_assets_dir.mkdir(parents=True, exist_ok=True)
     rel_paths: list[str] = []
-    for idx, (_, img) in enumerate(validas[:GALLERY_MAX_ITEMS], start=1):
+    for idx, (_, img) in enumerate(validas[:limite], start=1):
         nome = f"obra_{idx:02d}.webp"
         destino = output_assets_dir / nome
         otimizada = _redimensionar_largura(img.convert("RGB"), GALLERY_MAX_WIDTH)
@@ -450,47 +452,32 @@ def processar_midia_cliente(
     forcar_wordmark: bool = False,
     usar_rembg: bool = True,
     manter_fundo_logo: bool = False,
+    max_galeria: int = GALLERY_MAX_ITEMS,
 ) -> ProcessedAssets:
     """Executa todo o pipeline de mídia do cliente e retorna os caminhos prontos."""
     logo_path = _resolver_caminho_arquivo(client_dir, logo_arquivo) if logo_arquivo else None
-
-    if fotos_arquivos:
-        fotos = [_resolver_caminho_arquivo(client_dir, item) for item in fotos_arquivos]
-    else:
-        fotos = _listar_imagens_pasta(client_dir / "fotos")
-
+    fotos = (
+        [_resolver_caminho_arquivo(client_dir, item) for item in fotos_arquivos]
+        if fotos_arquivos
+        else _listar_imagens_pasta(client_dir / "fotos")
+    )
     usar_wordmark, logo_rel, logo_origem, logo_abs = processar_logo(
-        logo_path=logo_path,
-        output_assets_dir=output_assets_dir,
-        forcar_wordmark=forcar_wordmark,
-        usar_rembg=usar_rembg,
-        manter_fundo_logo=manter_fundo_logo,
+        logo_path=logo_path, output_assets_dir=output_assets_dir,
+        forcar_wordmark=forcar_wordmark, usar_rembg=usar_rembg, manter_fundo_logo=manter_fundo_logo,
     )
     hero_rel, hero_origem, hero_path_usado = selecionar_e_processar_hero(
-        fotos_cliente=fotos,
-        fallback_dir=fallback_dir,
-        output_assets_dir=output_assets_dir,
-        slug=slug,
+        fotos_cliente=fotos, fallback_dir=fallback_dir, output_assets_dir=output_assets_dir, slug=slug,
     )
     ignorar = hero_path_usado if hero_origem == "cliente" else None
     galeria_rel = processar_galeria(
-        fotos_cliente=fotos,
-        output_assets_dir=output_assets_dir,
-        ignorar_path=ignorar,
+        fotos_cliente=fotos, output_assets_dir=output_assets_dir,
+        ignorar_path=ignorar, max_galeria=max_galeria,
     )
-
     logo_clara, logo_cor_predominante = (
         (None, None) if usar_wordmark else analisar_contraste_logo_arquivo(logo_abs)
     )
-
     return ProcessedAssets(
-        usar_wordmark=usar_wordmark,
-        logo_rel_path=logo_rel,
-        logo_origem=logo_origem,
-        logo_caminho_absoluto=logo_abs,
-        hero_rel_path=hero_rel,
-        hero_origem=hero_origem,
-        galeria_rel_paths=galeria_rel,
-        logo_clara=logo_clara,
-        logo_cor_predominante=logo_cor_predominante,
+        usar_wordmark=usar_wordmark, logo_rel_path=logo_rel, logo_origem=logo_origem,
+        logo_caminho_absoluto=logo_abs, hero_rel_path=hero_rel, hero_origem=hero_origem,
+        galeria_rel_paths=galeria_rel, logo_clara=logo_clara, logo_cor_predominante=logo_cor_predominante,
     )

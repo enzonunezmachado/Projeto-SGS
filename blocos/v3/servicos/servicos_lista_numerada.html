@@ -1,0 +1,45 @@
+{% from "icons.html" import render_icon %}
+{% set lbl = niche.labels %}
+<section id="servicos" class="v3-section bg-[var(--surface)]" data-servicos-variante="servicos_lista_numerada">
+  <div class="v3-container">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-24">
+          <p class="v3-eyebrow">{{ lbl.servicos_eyebrow }}</p>
+          <h2 class="v3-h2 mt-3 text-[var(--ink)]">{{ copy.servicos_titulo }}</h2>
+          <p class="mt-4 text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+            {{ lbl.servicos_subtitulo_grid | replace('{cidade}', facts.cidade) | replace('{uf}', facts.uf) }}
+          </p>
+          <p class="mt-6 border-t border-[var(--border)] pt-4 text-xs font-medium text-[var(--muted)]">
+            {{ facts.nome_empresa }} · {{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8">
+        <ol class="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          {% for item in copy.servicos %}
+          <li class="reveal py-6 sm:py-7">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start">
+              <div class="flex items-center gap-3 sm:col-span-2">
+                <span class="v3-display text-2xl text-[var(--brand)]">{{ "%02d"|format(loop.index) }}</span>
+              </div>
+              <div class="sm:col-span-6">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-[var(--brand)]">{{ render_icon(item.icone, 'w-4 h-4') }}</span>
+                  <h3 class="v3-display text-lg text-[var(--ink)] sm:text-xl">{{ item.titulo }}</h3>
+                </div>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{{ item.descricao }}</p>
+              </div>
+              <div class="sm:col-span-4 sm:text-right">
+                <p class="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">Diferencial técnico</p>
+                <p class="mt-1 text-sm font-semibold text-[var(--ink)]">{{ item.destaque_tecnico }}</p>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

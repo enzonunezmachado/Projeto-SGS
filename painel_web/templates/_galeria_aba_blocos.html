@@ -1,0 +1,78 @@
+  <div id="painel-aba-blocos" data-aba-panel="blocos" class="is-hidden">
+    {% for cat in categorias_corpo %}
+    <section class="perfil-bloco" data-blocos-cat-sec="{{ cat.id }}">
+      <div class="perfil-head">
+        <div>
+          <h2 class="perfil-titulo">{{ cat.titulo }} ({{ cat.variantes | length }})</h2>
+          <p class="perfil-sub">
+            Prévia ancorada automaticamente em <span class="mono">{{ cat.ancora }}</span> · zero cores ou fontes fixas.
+          </p>
+        </div>
+        <button type="button" class="btn btn-sm" data-regerar-bloco-cat="{{ cat.id }}">
+          Regerar {{ cat.titulo }}
+        </button>
+      </div>
+
+      <div class="dna-grid">
+        {% for v in cat.variantes %}
+        {% set bcel = bancada_blocos[cat.id][v.id] %}
+        <article class="dna-card" data-bloco-card-cat="{{ cat.id }}" data-bloco-card-var="{{ v.id }}">
+          <header class="dna-card-head">
+            <div class="dna-card-info">
+              <div class="dna-card-title-row">
+                <strong>{{ v.nome }}</strong>
+                <span class="topo-guard-tag mono">{{ v.id }}</span>
+              </div>
+              <span class="dna-font-sub">{{ v.descricao }}</span>
+            </div>
+          </header>
+
+          <div class="dna-metrics" data-bloco-metrics>
+            {% if bcel.pronto %}
+            <span class="mono">CSS {{ bcel.css_kb }}</span>
+            <span>·</span>
+            <span class="mono">Família: {{ v.familia_layout }}</span>
+            {% if cat.id == "galeria" %}
+            <span>·</span>
+            <span class="mono">{{ bcel.fotos_galeria }} fotos</span>
+            {% endif %}
+            {% else %}
+            <span>Aguardando geração…</span>
+            {% endif %}
+          </div>
+
+          <div class="dna-frame-shell mode-desktop" data-frame-shell>
+            {% if bcel.pronto %}
+            <iframe
+              class="dna-iframe"
+              src="{{ bcel.url_ancora }}"
+              loading="lazy"
+              title="{{ cat.titulo }} — {{ v.nome }}"
+            ></iframe>
+            {% else %}
+            <div class="dna-empty">Clique em "Gerar / Atualizar Blocos (14)".</div>
+            {% endif %}
+          </div>
+
+          <footer class="dna-card-foot">
+            <a
+              class="btn btn-sm"
+              data-bloco-open-link
+              href="{{ bcel.url_ancora }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Abrir tela cheia</a>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-regerar-bloco-celula
+              data-cat="{{ cat.id }}"
+              data-variante="{{ v.id }}"
+            >Regerar</button>
+          </footer>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>

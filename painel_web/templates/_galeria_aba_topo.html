@@ -1,0 +1,109 @@
+  <div id="painel-aba-topo" data-aba-panel="topo" class="is-hidden">
+    <section class="perfil-bloco">
+      <div class="perfil-head">
+        <div>
+          <h2 class="perfil-titulo">3 Variantes de Cabeçalho (Contrato 3 Zonas)</h2>
+          <p class="perfil-sub">Mesmo DNA e perfil aplicados nos 3 layouts de navegação sticky.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-regerar-topo-tipo="header">Regerar 3 Cabeçalhos</button>
+      </div>
+
+      <div class="dna-grid">
+        {% for h in headers_v3 %}
+        {% set tcel = bancada_topo["header"][h.id] %}
+        <article class="dna-card" data-topo-card-tipo="header" data-topo-card-var="{{ h.id }}">
+          <header class="dna-card-head">
+            <div class="dna-card-info">
+              <div class="dna-card-title-row">
+                <strong>{{ h.nome }}</strong>
+                <span class="topo-guard-tag mono">{{ h.id }}</span>
+              </div>
+              <span class="dna-font-sub">{{ h.descricao }}</span>
+            </div>
+          </header>
+
+          <div class="dna-metrics" data-topo-metrics>
+            {% if tcel.pronto %}
+            <span class="mono">CSS {{ tcel.css_kb }}</span>
+            <span>·</span>
+            <span class="mono">Família: {{ h.familia_layout }}</span>
+            {% else %}
+            <span>Aguardando geração…</span>
+            {% endif %}
+          </div>
+
+          <div class="dna-frame-shell shell-header mode-desktop" data-frame-shell>
+            {% if tcel.pronto %}
+            <iframe class="dna-iframe" src="{{ tcel.url }}" loading="lazy" title="Header {{ h.nome }}"></iframe>
+            {% else %}
+            <div class="dna-empty">Clique em "Gerar / Atualizar Topo (8 peças)".</div>
+            {% endif %}
+          </div>
+
+          <footer class="dna-card-foot">
+            <a class="btn btn-sm" data-topo-open-link href="{{ tcel.url }}" target="_blank" rel="noopener noreferrer">Abrir tela cheia</a>
+            <button type="button" class="btn btn-sm" data-regerar-topo-celula data-tipo="header" data-variante="{{ h.id }}">Regerar</button>
+          </footer>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="perfil-bloco">
+      <div class="perfil-head">
+        <div>
+          <h2 class="perfil-titulo">5 Variantes de Hero (com trava &gt;= 1200px)</h2>
+          <p class="perfil-sub">Todas leem apenas tokens do DNA; Hero Tela Cheia rebaixa automaticamente se a foto for menor que 1200px.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-regerar-topo-tipo="hero">Regerar 5 Heroes</button>
+      </div>
+
+      <div class="dna-grid">
+        {% for hr in heroes_v3 %}
+        {% set tcel = bancada_topo["hero"][hr.id] %}
+        <article class="dna-card" data-topo-card-tipo="hero" data-topo-card-var="{{ hr.id }}">
+          <header class="dna-card-head">
+            <div class="dna-card-info">
+              <div class="dna-card-title-row">
+                <strong>{{ hr.nome }}</strong>
+                <span class="topo-guard-tag mono">{{ hr.id }}</span>
+                {% if hr.exige_hero_largo %}
+                <span class="topo-guard-tag">&gt;= 1200px</span>
+                {% endif %}
+                <span class="topo-fallback-tag {% if not tcel.rebaixado %}is-hidden{% endif %}" data-topo-fallback-badge>
+                  Rebaixado → {{ tcel.variante_efetiva }}
+                </span>
+              </div>
+              <span class="dna-font-sub">{{ hr.descricao }}</span>
+            </div>
+          </header>
+
+          <div class="dna-metrics" data-topo-metrics>
+            {% if tcel.pronto %}
+            <span class="mono">CSS {{ tcel.css_kb }}</span>
+            <span>·</span>
+            <span class="mono">Capa {{ tcel.hero_dimensoes }}</span>
+            <span>·</span>
+            <span class="mono">Efetivo: {{ tcel.variante_efetiva }}</span>
+            {% else %}
+            <span>Aguardando geração…</span>
+            {% endif %}
+          </div>
+
+          <div class="dna-frame-shell mode-desktop" data-frame-shell>
+            {% if tcel.pronto %}
+            <iframe class="dna-iframe" src="{{ tcel.url }}" loading="lazy" title="Hero {{ hr.nome }}"></iframe>
+            {% else %}
+            <div class="dna-empty">Clique em "Gerar / Atualizar Topo (8 peças)".</div>
+            {% endif %}
+          </div>
+
+          <footer class="dna-card-foot">
+            <a class="btn btn-sm" data-topo-open-link href="{{ tcel.url }}" target="_blank" rel="noopener noreferrer">Abrir tela cheia</a>
+            <button type="button" class="btn btn-sm" data-regerar-topo-celula data-tipo="hero" data-variante="{{ hr.id }}">Regerar</button>
+          </footer>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
