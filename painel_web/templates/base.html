@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Painel SGS{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/sgs-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="/static/painel.css">
   <link rel="stylesheet" href="/static/painel_mobile.css">
   <link rel="stylesheet" href="/static/crm.css">
@@ -11,14 +15,21 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">SG</span>
-        <span>Painel SGS</span>
+      <a class="brand" href="/" aria-label="Painel SGS — Ir para clientes">
+        <svg class="brand-emblem" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#0F172A"/>
+          <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="8.25" stroke="#334155" stroke-width="1.5"/>
+          <path d="M11 11.5C11 10.6716 11.6716 10 12.5 10H23.5C24.3284 10 25 10.6716 25 11.5V13.5H14.5V16.25H23.5C24.3284 16.25 25 16.9216 25 17.75V24.5C25 25.3284 24.3284 26 23.5 26H12.5C11.6716 26 11 25.3284 11 24.5V22.5H21.5V19.75H12.5C11.6716 19.75 11 19.0784 11 18.25V11.5Z" fill="#FFFFFF"/>
+          <rect x="21.5" y="10" width="3.5" height="3.5" rx="0.75" fill="#6366F1"/>
+        </svg>
+        <span class="brand-wordmark">
+          <span class="brand-prefix">Painel</span><span class="brand-core">SGS<span class="brand-accent" aria-hidden="true">.</span></span>
+        </span>
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
         <a class="nav-link {% if pagina_ativa == 'clientes' %}ativa{% endif %}" href="/">Clientes</a>
         <a class="nav-link {% if pagina_ativa == 'novo' %}ativa{% endif %}" href="/novo">Novo cliente</a>
-        <a class="nav-link {% if pagina_ativa == 'galeria_teste' %}ativa{% endif %}" href="/galeria-teste">Galeria de Teste</a>
+        <a class="nav-link {% if pagina_ativa == 'guia' %}ativa{% endif %}" href="/guia">Como usar</a>
       </nav>
       <a class="btn btn-primary btn-sm" href="/novo">+ Novo cliente</a>
     </div>

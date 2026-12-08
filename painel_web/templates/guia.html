@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Como usar — Painel SGS{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/guia.css">
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Como criar um preview para o cliente</h1>
+    <p class="page-sub">Fluxo direto do início ao link pronto para mandar no WhatsApp do cliente.</p>
+  </div>
+  <div class="build-actions">
+    <a class="btn" href="/">Ver clientes</a>
+    <a class="btn btn-primary" href="/novo">+ Novo cliente</a>
+  </div>
+</div>
+
+<section class="guia-section" aria-label="O que separar antes de começar">
+  <h2 class="panel-title" style="margin-bottom: 12px;">Antes de abrir o cadastro, separe 4 itens</h2>
+  <div class="guia-checklist">
+    <div class="guia-check-item">
+      <div class="guia-check-num">Item 01</div>
+      <h3>Dados da empresa</h3>
+      <p>Nome, WhatsApp, endereço, horário e lista de serviços. Pode copiar direto da ficha do Google Maps ou da conversa do WhatsApp.</p>
+    </div>
+    <div class="guia-check-item">
+      <div class="guia-check-num">Item 02</div>
+      <h3>Foto da logo</h3>
+      <p>Arquivo .png, .jpg ou .webp. Mesmo se vier com fundo branco ou colorido, o Motor v3 trata e integra automaticamente.</p>
+    </div>
+    <div class="guia-check-item">
+      <div class="guia-check-num">Item 03</div>
+      <h3>Fotos dos serviços</h3>
+      <p>De 4 a 12 fotos reais de trabalhos feitos. Escolha 1 foto horizontal bem nítida para ser a imagem principal do topo (Hero).</p>
+    </div>
+    <div class="guia-check-item">
+      <div class="guia-check-num">Item 04</div>
+      <h3>Avaliações do Google</h3>
+      <p>Opcional no início. Você pode copiar o nome e o depoimento real do cliente no Google Maps e colar depois na ficha.</p>
+    </div>
+  </div>
+</section>
+
+<section class="guia-section" aria-label="Passo a passo no Painel SGS">
+  <h2 class="panel-title" style="margin-bottom: 12px;">Passo a passo no Painel SGS</h2>
+  <div class="guia-steps">
+    <article class="guia-step">
+      <div>
+        <div class="guia-step-head">
+          <span class="guia-step-num">01.</span>
+          <h3>Cadastrar o cliente</h3>
+        </div>
+        <ol class="guia-step-list">
+          <li>Clique em <strong>+ Novo cliente</strong> no topo do painel.</li>
+          <li>Na aba <strong>1. Cadastro rápido + Preencher com IA</strong>, cole o texto copiado do Google Maps ou WhatsApp e clique em <strong>Preencher com IA</strong> (ou preencha manualmente).</li>
+          <li>Confira o <strong>Nicho</strong>, o WhatsApp e a lista de serviços, depois clique em <strong>Criar cliente</strong>.</li>
+        </ol>
+      </div>
+      <div class="guia-step-foot">
+        <span>Ao salvar, o painel abre automaticamente a ficha do cliente.</span>
+        <a class="btn btn-sm" href="/novo">Abrir Novo cliente</a>
+      </div>
+    </article>
+
+    <article class="guia-step">
+      <div>
+        <div class="guia-step-head">
+          <span class="guia-step-num">02.</span>
+          <h3>Subir logo e fotos dos serviços</h3>
+        </div>
+        <ol class="guia-step-list">
+          <li>Na ficha do cliente, vá até <strong>Logo e Galeria de Fotos</strong>.</li>
+          <li>Arraste a logo para <strong>Enviar Logo da Empresa</strong> (ou mude o atalho Ctrl+V para <strong>Logo</strong> e cole).</li>
+          <li>Arraste as fotos dos trabalhos para <strong>Adicionar Fotos da Galeria</strong> e clique em <strong>Definir como Hero</strong> na melhor foto horizontal.</li>
+          <li>Logo abaixo da logo, escolha o melhor entre os <strong>4 modos de logo</strong> (Integrar fundo, Selo, Recortar ou Wordmark).</li>
+        </ol>
+      </div>
+      <div class="guia-step-foot">
+        <span>As imagens são otimizadas e salvas automaticamente em WebP.</span>
+      </div>
+    </article>
+
+    <article class="guia-step">
+      <div>
+        <div class="guia-step-head">
+          <span class="guia-step-num">03.</span>
+          <h3>Escolher o visual no Cardápio de 30 Previews</h3>
+        </div>
+        <ol class="guia-step-list">
+          <li>No topo da ficha do cliente, clique em <strong>Cardápio de 30 Previews</strong>.</li>
+          <li>O painel monta 30 combinações reais com a logo e as fotos desse cliente (sem gastar tokens de IA).</li>
+          <li>Veja os cards, abra os favoritos em tela cheia e clique em <strong>Usar este modelo</strong> no que ficar melhor.</li>
+          <li>Quer ajustar só um bloco (ex.: trocar a Galeria para carrossel)? Volte à ficha, trave com cadeado o que gostou e clique em <strong>Aleatorizar destravados</strong>.</li>
+        </ol>
+      </div>
+      <div class="guia-step-foot">
+        <span>Ao escolher um modelo, os outros 29 previews temporários são descartados.</span>
+      </div>
+    </article>
+
+    <article class="guia-step">
+      <div>
+        <div class="guia-step-head">
+          <span class="guia-step-num">04.</span>
+          <h3>Gerar textos com IA e colar avaliações reais</h3>
+        </div>
+        <ol class="guia-step-list">
+          <li>No topo da ficha, clique em <strong>Gerar com IA</strong> para escrever títulos, descrições e perguntas frequentes sob medida para o negócio.</li>
+          <li>Role até <strong>Avaliações reais do Google</strong>, cole o nome da pessoa e o texto do depoimento e clique em <strong>+ Adicionar avaliação</strong> (até 6 avaliações).</li>
+          <li>Clique em <strong>Gerar rascunho (sem IA)</strong> ou <strong>Gerar com IA</strong> para atualizar o site com as avaliações sem alterar o visual travado.</li>
+        </ol>
+      </div>
+      <div class="guia-step-foot">
+        <span>Precisa testar rápido antes de gastar IA? Use “Gerar rascunho (sem IA)”.</span>
+      </div>
+    </article>
+
+    <article class="guia-step">
+      <div>
+        <div class="guia-step-head">
+          <span class="guia-step-num">05.</span>
+          <h3>Conferir no celular e publicar o link de preview</h3>
+        </div>
+        <ol class="guia-step-list">
+          <li>Clique em <strong>Abrir Preview e Publicação</strong> no topo da ficha.</li>
+          <li>Alterne entre <strong>Desktop (1440px)</strong> e <strong>Celular (390px)</strong> para conferir leitura, fotos e botão do WhatsApp.</li>
+          <li>Para enviar o link ao cliente, clique em <strong>Publicar no Cloudflare Pages</strong> (você pode marcar <strong>Publicar em subpasta única de prévia</strong> para manter tudo no mesmo domínio).</li>
+          <li>Copie o link gerado e mande no WhatsApp do cliente para aprovação.</li>
+        </ol>
+      </div>
+      <div class="guia-step-foot">
+        <span>Também é possível clicar em “Baixar ZIP” para guardar ou entregar os arquivos.</span>
+      </div>
+    </article>
+
+    <article class="guia-step">
+      <div>
+        <div class="guia-step-head">
+          <span class="guia-step-num">06.</span>
+          <h3>Acompanhar retorno e faturamento</h3>
+        </div>
+        <ol class="guia-step-list">
+          <li>Volte à tela <strong>Clientes</strong> no menu superior.</li>
+          <li>Mude a <strong>Etapa comercial</strong> do cliente conforme a negociação avança (Enviado, Respondeu bem, Vendido).</li>
+          <li>Preencha o valor fechado em <strong>R$</strong> para o resumo no topo somar seu faturamento automaticamente.</li>
+        </ol>
+      </div>
+      <div class="guia-step-foot">
+        <span>Quando o cliente fechar, você pode desmarcar “Modo demonstração” para liberar o Google.</span>
+        <a class="btn btn-sm" href="/">Ir para Clientes</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="panel" aria-label="Dúvidas rápidas">
+  <h2 class="panel-title" style="margin-bottom: 14px;">Dúvidas rápidas</h2>
+  <div class="guia-faq-list">
+    <div class="guia-faq-item">
+      <h3>Para que servia a “Galeria de Teste”?</h3>
+      <p>Era apenas uma bancada técnica de laboratório para testar módulos com dados fictícios durante o desenvolvimento. Ela foi removida do menu porque no dia a dia com clientes reais você usa sempre <strong>Clientes → Ficha do cliente → Cardápio de 30 Previews</strong>.</p>
+    </div>
+    <div class="guia-faq-item">
+      <h3>As cores do site mudam automaticamente com a logo?</h3>
+      <p>Sim. Se você deixar os campos de <strong>Cores da marca</strong> vazios, o Motor v3 extrai a paleta da logo e ajusta o contraste automaticamente. Se quiser uma cor exata, basta escolher no seletor e salvar.</p>
+    </div>
+    <div class="guia-faq-item">
+      <h3>Como altero algo que o cliente pediu depois do preview?</h3>
+      <p>Abra o cliente em <strong>Clientes → Editar</strong>, altere texto, fotos, avaliações ou cadeados do layout, clique em <strong>Gerar</strong> e depois publique de novo em <strong>Abrir Preview e Publicação</strong> no mesmo projeto.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -199,6 +199,28 @@ class TestV2PainelWeb(unittest.TestCase):
             )
             self.assertEqual(resp_intake_trav.status_code, 400)
 
+    def test_cabecalho_estilizado_sem_galeria_teste_e_rota_guia(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            client = TestClient(criar_app(base_dir=root))
+
+            resp_home = client.get("/")
+            self.assertEqual(resp_home.status_code, 200)
+            self.assertIn("brand-emblem", resp_home.text)
+            self.assertIn("brand-wordmark", resp_home.text)
+            self.assertIn('href="/guia"', resp_home.text)
+            self.assertNotIn('href="/galeria-teste"', resp_home.text)
+
+            resp_guia = client.get("/guia")
+            self.assertEqual(resp_guia.status_code, 200)
+            self.assertIn("Como criar um preview para o cliente", resp_guia.text)
+            self.assertIn("Cardápio de 30 Previews", resp_guia.text)
+            self.assertIn("Publicar no Cloudflare Pages", resp_guia.text)
+
+            resp_fav = client.get("/static/sgs-favicon.svg")
+            self.assertEqual(resp_fav.status_code, 200)
+            self.assertIn("<svg", resp_fav.text)
+
     def test_arquivos_mt31_abaixo_de_500_linhas(self) -> None:
         for rel in (
             "ABRIR_PAINEL.bat",
@@ -207,10 +229,12 @@ class TestV2PainelWeb(unittest.TestCase):
             "painel_web/routes_clientes.py",
             "painel_web/static/painel.css",
             "painel_web/static/painel_mobile.css",
+            "painel_web/static/guia.css",
             "painel_web/templates/base.html",
             "painel_web/templates/index.html",
             "painel_web/templates/novo.html",
             "painel_web/templates/cliente.html",
+            "painel_web/templates/guia.html",
             "tests/test_v2_painel_web.py",
         ):
             linhas = len((BASE_DIR / rel).read_text(encoding="utf-8").splitlines())

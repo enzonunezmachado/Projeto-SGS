@@ -292,6 +292,17 @@ async def pagina_novo(request: Request) -> HTMLResponse:
     )
 
 
+@router.get("/guia", response_class=HTMLResponse)
+async def pagina_guia(request: Request) -> HTMLResponse:
+    return _templates(request).TemplateResponse(
+        request,
+        "guia.html",
+        {
+            "pagina_ativa": "guia",
+        },
+    )
+
+
 @router.post("/api/clientes/intake")
 async def api_intake_cliente(request: Request) -> JSONResponse:
     base_dir = _base_dir(request)
