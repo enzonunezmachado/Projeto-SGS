@@ -46,9 +46,9 @@ class TestEstresseMicrofase12(unittest.TestCase):
             self.assertIn(pobre.assets.hero_origem, ("nenhuma", "fallback_nicho"))
             self.assertEqual(pobre.assets.galeria_rel_paths, [])
             self.assertEqual(list((pobre.dist_dir / "assets").glob("obra_*.webp")), [])
-            self.assertNotIn('id="obras"', pobre_html)
+            self.assertNotIn('id="galeria"', pobre_html)
             self.assertNotIn('id="avaliacoes"', pobre_html)
-            self.assertEqual(pobre.hero_template, "hero_central.html")
+            self.assertTrue(pobre.hero_template.startswith("v3/heroes/"))
 
             # 2) Cenário Completo: logo processada, cor extraída da logo, 6 fotos válidas na galeria e 4 reviews
             completo = por_slug["estresse-completo"].build
@@ -65,17 +65,17 @@ class TestEstresseMicrofase12(unittest.TestCase):
                 self.assertTrue(arq.is_file(), f"Arquivo ausente: {arq}")
                 self.assertGreater(arq.stat().st_size, 0, f"Arquivo vazio: {arq}")
                 self.assertIn(rel, comp_html)
-            self.assertIn('id="obras"', comp_html)
+            self.assertIn('id="galeria"', comp_html)
             self.assertIn("Marcos Vinícius", comp_html)
-            self.assertEqual(completo.services_template, "services_cards_photo.html")
+            self.assertTrue(completo.services_template.startswith("v3/servicos/"))
 
-            # 3) Cenário Paleta Alternativa: forcar_wordmark=True, hero_dark e grafite_amarelo
+            # 3) Cenário Paleta Alternativa: forcar_wordmark=True, paleta grafite_amarelo e contraste WCAG AA
             dark = por_slug["estresse-dark"].build
             self.assertTrue(dark.assets.usar_wordmark)
             self.assertEqual(dark.theme.origem, "paleta_nicho")
             self.assertEqual(dark.theme.paleta_base, "grafite_amarelo")
-            self.assertEqual(dark.theme.brand_ink, "#111827")
-            self.assertEqual(dark.hero_template, "hero_dark.html")
+            self.assertGreaterEqual(dark.theme.contraste_botao, 4.5)
+            self.assertTrue(dark.hero_template.startswith("v3/heroes/"))
 
 
 if __name__ == "__main__":

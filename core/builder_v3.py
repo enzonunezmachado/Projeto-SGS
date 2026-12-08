@@ -50,9 +50,19 @@ from core.direcao_arte_v3 import (
 )
 from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
-from core.presets import LogoProtection
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
 from core.schemas_v3 import ORDENS_V3, LogoModoV3
+
+
+@dataclass(frozen=True)
+class LogoProtection:
+    """Resultado da avaliação de contraste da logo contra o fundo do cabeçalho."""
+
+    precisa_protecao: bool
+    container_class: str
+    header_bg_hex: str
+    logo_cor_avaliada: Optional[str]
+    contraste: Optional[float]
 
 
 def _proteger_logo_v3(dna: VisualDNA, theme: Any, assets: ProcessedAssets) -> LogoProtection:
@@ -361,7 +371,11 @@ def construir_site_v3(
         content_html_path=index_path,
     )
 
-    if design is not None and not facts.slug.startswith("teste-") and dist_dir.parent.name == "dist":
+    if (
+        design is not None
+        and not facts.slug.startswith(("teste-", "estresse-"))
+        and dist_dir.parent.resolve() == (base_dir / "dist").resolve()
+    ):
         registrar_composicao_v3(facts, design, base_dir=base_dir)
 
     return BuildResult(

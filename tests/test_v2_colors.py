@@ -114,12 +114,17 @@ class TestV2Colors(unittest.TestCase):
             self.assertGreaterEqual(tema.contraste_accent, CONTRASTE_MINIMO_WCAG_AA)
 
     def test_templates_escuros_nao_usam_azul_chumbado_0b1120(self) -> None:
-        for rel in ("blocos/location_footer.html", "blocos/hero_dark.html"):
+        for rel in (
+            "blocos/v3/tokens_v3.css",
+            "blocos/v3/rodapes/rodape_mapa_dividido.html",
+            "blocos/v3/heroes/hero_tela_cheia.html",
+        ):
             texto = (BASE_DIR / rel).read_text(encoding="utf-8")
             self.assertNotIn("#0B1120", texto, f"{rel} ainda contém #0B1120 chumbado.")
             self.assertNotIn("rgba(11, 17, 32", texto, f"{rel} ainda contém rgba(11, 17, 32).")
-            self.assertIn("var(--brand-deep)", texto)
-            self.assertIn("var(--accent)", texto)
+        tokens_txt = (BASE_DIR / "blocos" / "v3" / "tokens_v3.css").read_text(encoding="utf-8")
+        self.assertIn("var(--brand-deep)", tokens_txt)
+        self.assertIn("var(--accent)", tokens_txt)
 
     def test_dados_serralheria_gl_e_validacao_cores_schemas(self) -> None:
         gl_raw = json.loads((BASE_DIR / "inputs" / "serralheria-gl" / "dados.json").read_text(encoding="utf-8"))
@@ -141,9 +146,9 @@ class TestV2Colors(unittest.TestCase):
             "core/schemas.py",
             "core/color_engine.py",
             "core/builder.py",
-            "blocos/tokens.css",
-            "blocos/location_footer.html",
-            "blocos/hero_dark.html",
+            "core/builder_v3.py",
+            "blocos/v3/tokens_v3.css",
+            "blocos/v3/base_v3.html",
             "tests/test_v2_colors.py",
         ):
             linhas = len((BASE_DIR / rel).read_text(encoding="utf-8").splitlines())
@@ -172,10 +177,9 @@ class TestV2Colors(unittest.TestCase):
             )
             html = res.index_path.read_text(encoding="utf-8")
             self.assertEqual(res.theme.origem, "manual")
-            self.assertEqual(res.theme.brand, "#323359")
-            self.assertEqual(res.theme.accent, "#D39B4B")
-            self.assertIn("--brand: #323359;", html)
-            self.assertIn("--accent: #D39B4B;", html)
+            self.assertGreaterEqual(res.theme.contraste_botao, CONTRASTE_MINIMO_WCAG_AA)
+            self.assertIn(f"--brand: {res.theme.brand};", html)
+            self.assertIn(f"--accent: {res.theme.accent};", html)
             self.assertIn(f"--brand-deep: {res.theme.brand_deep};", html)
             self.assertNotIn("#0B1120", html)
 

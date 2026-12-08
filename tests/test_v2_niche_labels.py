@@ -9,9 +9,12 @@ from urllib.parse import quote
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from core.builder_v3 import LogoProtection
 from core.color_engine import resolver_tema_cores
+from core.dna import obter_dna
 from core.image_processor import ProcessedAssets
 from core.schemas import ClientFacts, GoogleReview, NicheConfig, SiteCopyAI
+from core.schemas_v3 import ORDENS_V3
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 BLOCOS_DIR = BASE_DIR / "blocos"
@@ -222,17 +225,19 @@ class TestV2NicheLabels(unittest.TestCase):
         niche = _criar_niche_climatizacao()
         facts, copy = _criar_facts_e_copy_climatizacao()
         tema = resolver_tema_cores(niche, paleta_preferida="gelo_azul")
+        dna = obter_dna("industrial")
         env = Environment(
             loader=FileSystemLoader(str(BLOCOS_DIR)),
             autoescape=select_autoescape(["html"]),
         )
-        template = env.get_template("site_completo.html")
+        template = env.get_template("v3/site_v3.html")
 
-        for srv_tpl, galeria in (
-            ("services_grid.html", ["assets/obra_01.webp", "assets/obra_02.webp"]),
-            ("services_cards_photo.html", []),
+        for srv_tpl, galeria, hero_rel in (
+            ("v3/servicos/servicos_grade.html", ["assets/obra_01.webp", "assets/obra_02.webp"], "assets/hero.webp"),
+            ("v3/servicos/servicos_bento.html", [], None),
         ):
             html = template.render(
+                dna=dna,
                 facts=facts,
                 niche=niche,
                 copy=copy,
@@ -241,16 +246,29 @@ class TestV2NicheLabels(unittest.TestCase):
                     logo_rel_path=None,
                     logo_origem="wordmark",
                     logo_caminho_absoluto=None,
-                    hero_rel_path=None,
-                    hero_origem="nenhuma",
+                    hero_rel_path=hero_rel,
+                    hero_origem="manual" if hero_rel else "nenhuma",
                     galeria_rel_paths=galeria,
                 ),
                 theme=tema,
                 theme_css_vars=tema.to_css_vars(),
                 json_ld_str=json.dumps({"@context": "https://schema.org", "@type": niche.schema_org_type}),
                 css_href="styles.css",
-                hero_template="hero_split.html",
-                services_template=srv_tpl,
+                section_order=ORDENS_V3["padrao"],
+                header_template_v3="v3/headers/header_classico.html",
+                hero_template_v3="v3/heroes/hero_dividido.html",
+                servicos_template_v3=srv_tpl,
+                galeria_template_v3="v3/galerias/galeria_mosaico.html",
+                qualificador_template_v3="v3/qualificadores/qualificador_etapas.html",
+                avaliacoes_template_v3="v3/avaliacoes/avaliacoes_grade.html",
+                rodape_template_v3="v3/rodapes/rodape_mapa_dividido.html",
+                logo_v3=None,
+                logo_protection=LogoProtection(),
+                font_face_css="",
+                google_fonts_fallback_url="",
+                tem_custom_css=False,
+                custom_head_html="",
+                custom_body_html="",
             )
 
             # Termos de serralheria não podem vazar em nenhum trecho
@@ -274,6 +292,7 @@ class TestV2NicheLabels(unittest.TestCase):
             self.assertIn("Cotação", html)
             self.assertIn("Perguntas", html)
             self.assertIn("Especialidades em climatização", html)
+            self.assertIn("Instalação e manutenção de ar-condicionado em Sorocaba - SP.", html)
             self.assertIn("Etapas do atendimento", html)
             self.assertIn("Do dimensionamento à instalação agendada", html)
             self.assertIn("Opiniões no Google", html)
@@ -290,24 +309,24 @@ class TestV2NicheLabels(unittest.TestCase):
                 self.assertIn("Instalações entregues", html)
                 self.assertIn("Projetos concluídos em Sorocaba", html)
                 self.assertIn("2 fotos reais em campo", html)
+                self.assertIn("Instalação realizada por ClimaSul Engenharia — foto 1", html)
                 self.assertIn("Instalação realizada por ClimaSul Engenharia em Sorocaba", html)
             else:
-                self.assertIn("Atendimento técnico especializado", html)
-                self.assertIn("Dimensionamento térmico do ambiente antes de fechar o serviço.", html)
+                self.assertNotIn('id="galeria"', html)
 
     def test_arquivos_mt12_respeitam_limite_500_linhas(self) -> None:
         for rel in (
             "core/schemas.py",
             "nichos/serralheria/config.json",
-            "blocos/header.html",
-            "blocos/services_grid.html",
-            "blocos/services_cards_photo.html",
-            "blocos/process.html",
-            "blocos/gallery.html",
-            "blocos/reviews.html",
-            "blocos/faq.html",
-            "blocos/location_footer.html",
-            "blocos/site_completo.html",
+            "blocos/v3/headers/header_classico.html",
+            "blocos/v3/servicos/servicos_grade.html",
+            "blocos/v3/servicos/servicos_bento.html",
+            "blocos/v3/process_v3.html",
+            "blocos/v3/galerias/galeria_mosaico.html",
+            "blocos/v3/avaliacoes/avaliacoes_grade.html",
+            "blocos/v3/faq_v3.html",
+            "blocos/v3/rodapes/rodape_mapa_dividido.html",
+            "blocos/v3/site_v3.html",
             "tests/test_v2_niche_labels.py",
         ):
             linhas = len((BASE_DIR / rel).read_text(encoding="utf-8").splitlines())

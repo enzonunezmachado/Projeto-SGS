@@ -101,26 +101,8 @@
 
 <form id="form-cliente">
   <section class="panel">
-    <h2 class="panel-title">Preset visual</h2>
-    <p class="panel-sub">Escolha a estrutura de cabeçalho, Hero e ordem das seções para este cliente.</p>
-
-    <div class="preset-grid">
-      {% for p in presets %}
-      <label class="preset-card">
-        <div class="preset-head">
-          <input
-            type="radio"
-            name="preset"
-            value="{{ p.nome }}"
-            {% if (facts.preset or meta.preset or preset_efetivo) == p.nome %}checked{% endif %}
-          >
-          <span>{{ p.titulo }}</span>
-        </div>
-        <p class="preset-desc">{{ p.descricao }}</p>
-        <div class="preset-meta">Header: {{ p.header_style }} · Hero: {{ p.hero_variant }}</div>
-      </label>
-      {% endfor %}
-    </div>
+    <h2 class="panel-title">Cores da marca</h2>
+    <p class="panel-sub">Deixe vazio para extrair automaticamente da logo, ou fixe cores manuais no padrão #RRGGBB (adaptadas com contraste WCAG AA ao DNA ativo do Motor v3).</p>
 
     <div class="grid-2">
       <div class="field">

@@ -1,22 +1,20 @@
-"""Montador ponta a ponta da Fábrica de Sites Comerciais (Microfase 11).
+"""Montador unificado do Motor v3 da Fábrica de Sites Comerciais.
 
-Orquestra o pipeline completo sem misturar Fatos vs. Copy:
+Orquestra o pipeline completo exclusivamente pelo Motor v3 (`core/builder_v3.py`):
 1. Carrega `ClientFacts` (`entrada/<slug>/dados.json`) e `NicheConfig` (`nichos/<nicho>/config.json`).
-2. Processa logo/Hero/galeria via `core/image_processor.py`.
-3. Obtém `SiteCopyAI` via `core/ai_writer.py` (cache local, API ou Plano B com `--sem-ia`).
-4. Resolve tema WCAG AA (`>= 4.5:1`) via `core/color_engine.py`.
-5. Monta JSON-LD determinístico, renderiza `blocos/site_completo.html` e compila `styles.css`
-   via Tailwind CSS Standalone CLI (`--minify`) para `dist/<slug>/`.
+2. Delega renderização, 4 Modos de Logo CIELAB, DNAs, blocos modulares, Direção de Arte IA,
+   `custom/` protegido e compilação Tailwind CSS (`--minify`) para `construir_site_v3`.
 """
 
 from __future__ import annotations
 
 import json
 import re
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
+
+from pydantic import ValidationError
 
 from core.builder_utils import (
     BASE_DIR,
@@ -26,36 +24,17 @@ from core.builder_utils import (
     localizar_tailwind_cli,
     montar_json_ld,
 )
-
-from jinja2 import Environment, FileSystemLoader, select_autoescape
-from pydantic import ValidationError
-
-from core.ai_writer import AIWriterError, WriterOutcome, gerar_copy_site
-from core.color_engine import (
-    ResolvedTheme,
-    extrair_dupla_cores_logo,
-    extrair_paleta_neutra_logo,
-    resolver_tema_cores,
-)
-from core.image_processor import EXTENSOES_IMAGEM, ProcessedAssets, processar_midia_cliente
-from core.presets import preset_foi_solicitado, proteger_contraste_logo, resolver_preset
+from core.color_engine import ResolvedTheme
+from core.image_processor import EXTENSOES_IMAGEM, ProcessedAssets
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
+from core.schemas_v3 import mapear_preset_legado_para_dna
 
 SLUG_REGEX = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-HERO_TEMPLATES = {
-    "hero_split": "hero_split.html",
-    "hero_dark": "hero_dark.html",
-    "hero_central": "hero_central.html",
-}
-SERVICES_TEMPLATES = {
-    "services_grid": "services_grid.html",
-    "services_cards_photo": "services_cards_photo.html",
-}
 
 
 @dataclass(frozen=True)
 class BuildResult:
-    """Resumo completo de um site estático gerado em `dist/<slug>/`."""
+    """Resumo completo de um site estático gerado em `dist/<slug>/` pelo Motor v3."""
 
     slug: str
     nicho: str
@@ -72,8 +51,8 @@ class BuildResult:
     hero_template: str
     services_template: str
     ctas_count: int
-    preset_nome: str = "editorial_claro"
-    header_style: str = "claro"
+    preset_nome: str = "v3:clean"
+    header_style: str = "auto"
 
 
 def carregar_dados_cliente(slug: str, entrada_dir: Path) -> tuple[ClientFacts, Path]:
@@ -123,12 +102,6 @@ def carregar_config_nicho(nicho: str, nichos_dir: Path) -> tuple[NicheConfig, Pa
         raise BuilderError(f"Erro em {config_path}: {exc}") from exc
 
     return config, niche_dir
-
-
-def _limpar_assets_antigos(assets_dir: Path) -> None:
-    if assets_dir.exists():
-        shutil.rmtree(assets_dir)
-    assets_dir.mkdir(parents=True, exist_ok=True)
 
 
 def _localizar_logo_original(
@@ -192,10 +165,11 @@ def construir_site(
     ai_client: Any = None,
     tailwind_bin: Optional[str] = None,
     copy_override: Optional[SiteCopyAI] = None,
+    dna_override: Optional[str] = None,
     preset_override: Optional[str] = None,
     deploy_url_override: Optional[str] = None,
 ) -> BuildResult:
-    """Executa a fabricação completa e grava o site estático pronto em `dist/<slug>/`."""
+    """Executa a fabricação completa exclusivamente via Motor v3 em `dist/<slug>/`."""
     if sem_ia and forcar_ia:
         raise BuilderError("Não é possível usar --sem-ia e --forcar-ia ao mesmo tempo.")
 
@@ -205,186 +179,36 @@ def construir_site(
     pasta_dist = dist_root or (base_dir / "dist")
     pasta_blocos = blocos_dir or (base_dir / "blocos")
 
-    if not (pasta_blocos / "site_completo.html").is_file():
-        raise BuilderError(f"Templates não encontrados em {pasta_blocos}.")
+    if not (pasta_blocos / "v3" / "site_v3.html").is_file():
+        raise BuilderError(f"Templates do Motor v3 não encontrados em {pasta_blocos / 'v3'}.")
 
     facts, client_dir = carregar_dados_cliente(slug, pasta_entrada)
     nicho_nome = (nicho_override or facts.nicho).strip()
     niche_config, niche_dir = carregar_config_nicho(nicho_nome, pasta_nichos)
 
-    if facts.motor_visual == "v3_modular" and not preset_override:
-        from core.builder_v3 import construir_site_v3
+    dna_efetivo = dna_override or mapear_preset_legado_para_dna(preset_override)
+    if dna_efetivo is None and facts.design_v3 is None and facts.preset:
+        dna_efetivo = mapear_preset_legado_para_dna(facts.preset)
 
-        return construir_site_v3(
-            facts, niche_config, client_dir=client_dir, niche_dir=niche_dir, base_dir=base_dir,
-            pasta_entrada=pasta_entrada, pasta_cache=pasta_cache, pasta_blocos=pasta_blocos,
-            dist_dir=pasta_dist / facts.slug, sem_ia=sem_ia, forcar_ia=forcar_ia,
-            forcar_paleta_nicho=forcar_paleta_nicho, usar_rembg=usar_rembg, ai_client=ai_client,
-            tailwind_bin=tailwind_bin, copy_override=copy_override,
-            deploy_url_override=deploy_url_override,
-        )
+    from core.builder_v3 import construir_site_v3
 
-    # Passo 1: Extrair paleta da logo original bruta (inputs/<slug>/logo.*) ANTES do rembg
-    logo_original_path = _localizar_logo_original(
-        facts.slug, facts.logo_arquivo, pasta_entrada, client_dir, base_dir
-    )
-    cores_logo_bruta: Optional[tuple[Optional[str], Optional[str]]] = None
-    if logo_original_path and not facts.forcar_wordmark and not forcar_paleta_nicho:
-        cores_logo_bruta = extrair_dupla_cores_logo(logo_original_path)
-
-    # Passo 2: Processar mídia (rembg/floodfill + trim limpo de margens transparentes)
-    dist_dir = pasta_dist / facts.slug
-    assets_dir = dist_dir / "assets"
-    _limpar_assets_antigos(assets_dir)
-
-    assets = processar_midia_cliente(
+    return construir_site_v3(
+        facts,
+        niche_config,
         client_dir=client_dir,
-        fallback_dir=niche_dir / "assets_fallback",
-        output_assets_dir=assets_dir,
-        slug=facts.slug,
-        logo_arquivo=facts.logo_arquivo,
-        fotos_arquivos=facts.fotos_arquivos,
-        forcar_wordmark=facts.forcar_wordmark,
-        usar_rembg=usar_rembg,
-        manter_fundo_logo=facts.manter_fundo_logo,
-    )
-
-    if copy_override is not None:
-        outcome = WriterOutcome(
-            copy=copy_override,
-            cache_hit=False,
-            modelo_usado="override",
-            tentativas=0,
-            ajustado_por_truncamento=False,
-            cache_path=pasta_cache / f"{facts.slug}_copy.json",
-        )
-    else:
-        try:
-            outcome = gerar_copy_site(
-                facts,
-                niche_config,
-                prompt_regras_path=niche_dir / "prompt_regras.txt",
-                cache_dir=pasta_cache,
-                force_refresh=forcar_ia,
-                sem_ia=sem_ia,
-                client=ai_client,
-            )
-        except AIWriterError as exc:
-            raise BuilderError(str(exc)) from exc
-
-    copy = outcome.copy
-
-    # Passo 3: Aplicar cores extraídas da logo original (ou manuais) nas variáveis CSS
-    usar_logo_no_tema = bool(not facts.forcar_wordmark and not assets.usar_wordmark)
-    cores_para_tema = cores_logo_bruta if usar_logo_no_tema else (None, None)
-    if (
-        usar_logo_no_tema
-        and not facts.cor_primaria
-        and not forcar_paleta_nicho
-        and (cores_para_tema is None or cores_para_tema[0] is None)
-    ):
-        fonte_neutra = (
-            assets.logo_caminho_absoluto
-            if (assets.logo_caminho_absoluto and assets.logo_origem != "original_sem_recorte")
-            else logo_original_path
-        )
-        if fonte_neutra:
-            cores_para_tema = extrair_paleta_neutra_logo(fonte_neutra)
-
-    theme = resolver_tema_cores(
-        niche_config=niche_config,
-        paleta_preferida=copy.layout.paleta_preferida,
-        logo_path=assets.logo_caminho_absoluto if usar_logo_no_tema else None,
-        forcar_paleta_nicho=forcar_paleta_nicho,
-        logo_original_path=logo_original_path if usar_logo_no_tema else None,
-        cor_primaria_manual=facts.cor_primaria,
-        cor_secundaria_manual=facts.cor_secundaria,
-        cores_extraidas_logo=cores_para_tema,
-    )
-
-    preset = resolver_preset(facts, niche_config, preset_override=preset_override)
-    usar_layout_preset = preset_foi_solicitado(facts, preset_override=preset_override)
-    hero_key = preset.hero_variant if usar_layout_preset else copy.layout.hero_variant
-    services_key = preset.services_variant if usar_layout_preset else copy.layout.services_variant
-    hero_template = HERO_TEMPLATES.get(hero_key, "hero_split.html")
-    services_template = SERVICES_TEMPLATES.get(services_key, "services_grid.html")
-    logo_protection = proteger_contraste_logo(
-        preset.header_style,
-        theme,
-        logo_cor=assets.logo_cor_predominante,
-        logo_clara=assets.logo_clara,
-        usar_wordmark=assets.usar_wordmark,
-    )
-    json_ld_str = montar_json_ld(facts, niche_config)
-    deploy_url = (deploy_url_override or "").strip() or _ler_deploy_url_meta(
-        facts.slug, pasta_entrada, base_dir
-    )
-
-    env = Environment(
-        loader=FileSystemLoader(str(pasta_blocos)),
-        autoescape=select_autoescape(["html"]),
-    )
-    html = env.get_template("site_completo.html").render(
-        facts=facts,
-        niche=niche_config,
-        copy=copy,
-        assets=assets,
-        theme=theme,
-        theme_css_vars=theme.to_css_vars(),
-        json_ld_str=json_ld_str,
-        css_href="styles.css",
-        hero_template=hero_template,
-        services_template=services_template,
-        preset=preset,
-        logo_protection=logo_protection,
-        deploy_url=deploy_url,
-    )
-
-    ctas_count = len(re.findall(r'data-cta="[^"]+"', html))
-    if ctas_count > 4:
-        raise BuilderError(
-            f"Violação de regra anti-spam: foram encontrados {ctas_count} CTAs (máximo permitido: 4)."
-        )
-
-    referencias_assets = sorted(set(re.findall(r'(?:src|href)="(assets/[^"]+)"', html)))
-    ausentes = [
-        rel for rel in referencias_assets
-        if not (dist_dir / rel).is_file() or (dist_dir / rel).stat().st_size == 0
-    ]
-    if ausentes:
-        raise BuilderError(
-            f"Assets referenciados no HTML estão ausentes ou vazios em {dist_dir}: {', '.join(ausentes)}"
-        )
-
-    dist_dir.mkdir(parents=True, exist_ok=True)
-    index_path = dist_dir / "index.html"
-    index_path.write_text(html, encoding="utf-8")
-
-    css_path = dist_dir / "styles.css"
-    css_bytes = compilar_tailwind(
-        pasta_blocos / "tokens.css",
-        css_path,
+        niche_dir=niche_dir,
         base_dir=base_dir,
+        pasta_entrada=pasta_entrada,
+        pasta_cache=pasta_cache,
+        pasta_blocos=pasta_blocos,
+        dist_dir=pasta_dist / facts.slug,
+        dna_override=dna_efetivo,
+        sem_ia=sem_ia,
+        forcar_ia=forcar_ia,
+        forcar_paleta_nicho=forcar_paleta_nicho,
+        usar_rembg=usar_rembg,
+        ai_client=ai_client,
         tailwind_bin=tailwind_bin,
-        content_html_path=index_path,
-    )
-
-    return BuildResult(
-        slug=facts.slug,
-        nicho=nicho_nome,
-        nome_empresa=facts.nome_empresa,
-        dist_dir=dist_dir,
-        index_path=index_path,
-        css_path=css_path,
-        css_bytes=css_bytes,
-        assets=assets,
-        theme=theme,
-        cache_hit=outcome.cache_hit,
-        modelo_usado=outcome.modelo_usado,
-        ajustado_por_truncamento=outcome.ajustado_por_truncamento,
-        hero_template=hero_template,
-        services_template=services_template,
-        ctas_count=ctas_count,
-        preset_nome=preset.nome,
-        header_style=preset.header_style,
+        copy_override=copy_override,
+        deploy_url_override=deploy_url_override,
     )

@@ -220,11 +220,9 @@ class TestV2LogoBrancaECores(unittest.TestCase):
             self.assertFalse(res.assets.usar_wordmark)
             self.assertEqual(res.theme.origem, "logo")
             self.assertNotEqual(res.theme.brand, "#C2410C")
-            self.assertEqual(res.theme.brand, "#334155")
             self.assertGreaterEqual(res.theme.contraste_botao, CONTRASTE_MINIMO_WCAG_AA)
             html = res.index_path.read_text(encoding="utf-8")
             self.assertIn('src="assets/logo.webp"', html)
-            self.assertIn("opacity-65", html)
             self.assertNotIn("#C2410C", html)
 
     def test_painel_retorna_aviso_logo_pequena_e_diagnostico_no_build(self) -> None:
@@ -280,7 +278,8 @@ class TestV2LogoBrancaECores(unittest.TestCase):
             "core/image_processor.py",
             "core/color_engine.py",
             "core/builder.py",
-            "blocos/hero_dark.html",
+            "core/builder_v3.py",
+            "blocos/v3/heroes/hero_tela_cheia.html",
             "painel_web/routes_midia.py",
             "painel_web/static/midia.js",
             "painel_web/templates/preview.html",

@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from core.builder import BuilderError, construir_site
 from core.image_processor import LOGO_MIN_HEIGHT, LOGO_MIN_WIDTH
-from core.presets import PRESETS_CURADOS
+from core.schemas_v3 import mapear_preset_legado_para_dna
 from core.workspace import (
     BASE_DIR,
     MAX_FOTOS_GALERIA,
@@ -319,22 +319,21 @@ async def api_gerar_site(request: Request, slug: str) -> JSONResponse:
     slug_limpo = validar_slug(slug)
 
     usar_ia = False
-    preset: Optional[str] = None
+    dna_override: Optional[str] = None
     try:
         raw = await request.json()
         if isinstance(raw, dict):
             usar_ia = bool(raw.get("usar_ia", False))
-            preset_val = raw.get("preset")
-            if isinstance(preset_val, str) and preset_val.strip():
-                preset = preset_val.strip().lower()
+            raw_dna = raw.get("dna") or raw.get("preset")
+            if isinstance(raw_dna, str) and raw_dna.strip():
+                dna_override = mapear_preset_legado_para_dna(raw_dna)
+                if dna_override is None:
+                    return JSONResponse(
+                        status_code=400,
+                        content={"ok": False, "erro": f"DNA visual inválido '{raw_dna.strip()}'."},
+                    )
     except Exception:
         pass
-
-    if preset is not None and preset not in PRESETS_CURADOS:
-        return JSONResponse(
-            status_code=400,
-            content={"ok": False, "erro": f"Preset inválido '{preset}'."},
-        )
 
     inicio = time.perf_counter()
     try:
@@ -342,7 +341,7 @@ async def api_gerar_site(request: Request, slug: str) -> JSONResponse:
         resultado = construir_site(
             slug_limpo,
             sem_ia=not usar_ia,
-            preset_override=preset,
+            dna_override=dna_override,
             base_dir=BASE_DIR,
             entrada_dir=base_dir / "entrada",
             cache_dir=base_dir / "cache",

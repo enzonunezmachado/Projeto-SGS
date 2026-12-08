@@ -15,7 +15,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from core.custom_overrides import montar_hub_previas_subpasta
-from core.presets import PRESETS_CURADOS
+from core.dna import DNAS_V3
+from core.schemas_v3 import mapear_preset_legado_para_dna
 from core.workspace import (
     WorkspaceError,
     carregar_cliente,
@@ -103,12 +104,10 @@ async def pagina_preview(request: Request, slug: str) -> HTMLResponse:
         raise HTTPException(status_code=404, detail=f"Cliente '{slug_limpo}' não encontrado.") from exc
 
     paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
-    preset_key = meta.preset or facts.preset
-    preset_titulo = (
-        PRESETS_CURADOS[preset_key].titulo
-        if preset_key and preset_key in PRESETS_CURADOS
-        else (preset_key or "Padrão do nicho")
+    dna_key = (facts.design_v3.dna if facts.design_v3 else None) or mapear_preset_legado_para_dna(
+        meta.preset or facts.preset
     )
+    preset_titulo = f"DNA {DNAS_V3[dna_key].nome}" if dna_key and dna_key in DNAS_V3 else "Motor v3"
     return _templates(request).TemplateResponse(
         request,
         "preview.html",

@@ -76,8 +76,19 @@ class ClientFacts(BaseModel):
     cor_primaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     cor_secundaria: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     preset: Optional[str] = Field(default=None, max_length=40)
-    motor_visual: MotorVisual = "v2_preset"
+    motor_visual: MotorVisual = "v3_modular"
     design_v3: Optional[DesignV3Config] = None
+
+    @field_validator("motor_visual", mode="before")
+    @classmethod
+    def _normalizar_motor_visual(cls, value: Optional[str]) -> str:
+        if value is None:
+            return "v3_modular"
+        if isinstance(value, str):
+            limpo = value.strip().lower()
+            if not limpo or limpo in ("v2_preset", "v3_modular"):
+                return "v3_modular"
+        return value
 
     @field_validator("preset", mode="before")
     @classmethod

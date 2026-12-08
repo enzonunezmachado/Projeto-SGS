@@ -11,8 +11,8 @@ from fastapi.testclient import TestClient
 
 from core.builder import construir_site
 from core.color_engine import CONTRASTE_MINIMO_WCAG_AA, razao_contraste
-from core.presets import PRESETS_CURADOS
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
+from core.schemas_v3 import PRESET_LEGADO_PARA_DNA_V3
 from painel_web.app import criar_app
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -135,7 +135,7 @@ class TestPacoteNichosMT43(unittest.TestCase):
             raw = json.loads(cfg_path.read_text(encoding="utf-8"))
             cfg = NicheConfig.model_validate(raw)
             self.assertEqual(cfg.nicho, nicho)
-            self.assertIn(cfg.preset_padrao, PRESETS_CURADOS)
+            self.assertIn(cfg.preset_padrao, PRESET_LEGADO_PARA_DNA_V3)
 
             for opc in cfg.qualificador_padrao.etapa1_opcoes + cfg.qualificador_padrao.etapa2_opcoes:
                 self.assertGreaterEqual(len(opc), 3, f"{nicho}: opção curta '{opc}'")

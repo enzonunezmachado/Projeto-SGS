@@ -10,7 +10,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-MotorVisual = Literal["v2_preset", "v3_modular"]
+MotorVisual = Literal["v3_modular"]
 DNAId = Literal["industrial", "editorial", "clean", "grade_tecnica"]
 LogoModoV3 = Literal["auto", "recortar", "integrar_fundo", "selo", "wordmark"]
 OrdemSecoesV3 = Literal["A", "B", "C"]
@@ -26,6 +26,29 @@ TravaKeyV3 = Literal[
     "rodape",
     "ordem",
 ]
+
+PRESET_LEGADO_PARA_DNA_V3: dict[str, DNAId] = {
+    "industrial_forte": "industrial",
+    "marca_forte": "industrial",
+    "editorial_claro": "editorial",
+    "tecnico_direto": "grade_tecnica",
+    "vitrine_primeiro": "clean",
+}
+
+_DNAS_VALIDOS: frozenset[str] = frozenset({"industrial", "editorial", "clean", "grade_tecnica"})
+
+
+def mapear_preset_legado_para_dna(valor: Optional[str]) -> Optional[DNAId]:
+    """Converte um identificador de DNA v3 ou preset legado v2 para o DNA v3 equivalente."""
+    if not valor:
+        return None
+    limpo = valor.strip().lower()
+    if limpo.startswith("v3:"):
+        limpo = limpo[3:].strip()
+    if limpo in _DNAS_VALIDOS:
+        return limpo  # type: ignore[return-value]
+    return PRESET_LEGADO_PARA_DNA_V3.get(limpo)
+
 
 ORDENS_V3: dict[str, tuple[str, ...]] = {
     "A": (

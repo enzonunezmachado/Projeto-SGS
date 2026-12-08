@@ -14,9 +14,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image
 
 from core.builder import construir_site
+from core.builder_v3 import construir_site_v3
 from core.color_engine import resolver_tema_cores
 from core.image_processor import ProcessedAssets, processar_logo, processar_midia_cliente
-from core.presets import proteger_contraste_logo
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
 from core.workspace import carregar_cliente, salvar_cliente
 from painel_web.app import criar_app
@@ -255,72 +255,71 @@ class TestV2CrmEEntrega(unittest.TestCase):
     def test_entrega_og_image_absoluta_favicon_noindex_e_prefixo_site_whatsapp(self) -> None:
         niche = _niche_serralheria()
         copy = _copy_minima()
-        tema = resolver_tema_cores(niche)
-        env = Environment(
-            loader=FileSystemLoader(str(BLOCOS_DIR)),
-            autoescape=select_autoescape(["html"]),
-        )
-        template = env.get_template("site_completo.html")
+        niche_dir = BASE_DIR / "nichos" / "serralheria"
 
-        facts_demo = ClientFacts.model_validate(_dados_exemplo("oficina-demo", "Oficina Demo"))
-        facts_demo = facts_demo.model_copy(update={"modo_demonstracao": True})
+        def _fake_css(_tokens: Path, out_css: Path, **_kwargs) -> int:
+            out_css.write_text("/* stub */\n", encoding="utf-8")
+            return out_css.stat().st_size
 
-        html_demo = template.render(
-            facts=facts_demo,
-            niche=niche,
-            copy=copy,
-            assets=ProcessedAssets(
-                usar_wordmark=True,
-                logo_rel_path=None,
-                logo_origem="wordmark",
-                logo_caminho_absoluto=None,
-                hero_rel_path="assets/hero.webp",
-                hero_origem="cliente",
-                galeria_rel_paths=[],
-            ),
-            theme=tema,
-            theme_css_vars=tema.to_css_vars(),
-            json_ld_str=json.dumps({"@context": "https://schema.org", "@type": niche.schema_org_type}),
-            css_href="styles.css",
-            hero_template="hero_split.html",
-            services_template="services_grid.html",
-            deploy_url="https://oficina-demo.pages.dev/",
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cdir = root / "inputs" / "oficina-demo"
+            (cdir / "fotos").mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (1400, 900), (45, 58, 76)).save(cdir / "fotos" / "hero.jpg", quality=85)
 
-        self.assertIn('<meta name="robots" content="noindex, nofollow" />', html_demo)
-        self.assertIn(
-            '<meta property="og:image" content="https://oficina-demo.pages.dev/assets/hero.webp" />',
-            html_demo,
-        )
-        self.assertIn('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,', html_demo)
-        self.assertIn(quote("[Site] Olá, Oficina Demo!"), html_demo)
-        self.assertIn('"[Site] Olá, " + (cfg.nomeEmpresa || "")', html_demo)
+            facts_demo = ClientFacts.model_validate(_dados_exemplo("oficina-demo", "Oficina Demo"))
+            facts_demo = facts_demo.model_copy(
+                update={"modo_demonstracao": True, "forcar_wordmark": True}
+            )
+            res_demo = construir_site_v3(
+                facts_demo,
+                niche,
+                client_dir=cdir,
+                niche_dir=niche_dir,
+                base_dir=root,
+                pasta_entrada=root / "inputs",
+                pasta_cache=root / "cache",
+                pasta_blocos=BLOCOS_DIR,
+                dist_dir=root / "dist" / "oficina-demo",
+                copy_override=copy,
+                usar_rembg=False,
+                deploy_url_override="https://oficina-demo.pages.dev/",
+                css_compiler=_fake_css,
+            )
+            html_demo = res_demo.index_path.read_text(encoding="utf-8")
 
-        facts_prod = facts_demo.model_copy(update={"modo_demonstracao": False})
-        html_prod = template.render(
-            facts=facts_prod,
-            niche=niche,
-            copy=copy,
-            assets=ProcessedAssets(
-                usar_wordmark=False,
-                logo_rel_path="assets/logo.webp",
-                logo_origem="rgba_original",
-                logo_caminho_absoluto=None,
-                hero_rel_path="assets/hero.webp",
-                hero_origem="cliente",
-                galeria_rel_paths=[],
-            ),
-            theme=tema,
-            theme_css_vars=tema.to_css_vars(),
-            json_ld_str="{}",
-            css_href="styles.css",
-            hero_template="hero_split.html",
-            services_template="services_grid.html",
-            deploy_url=None,
-        )
-        self.assertNotIn("noindex", html_prod)
-        self.assertIn('<meta property="og:image" content="assets/hero.webp" />', html_prod)
-        self.assertIn('<link rel="icon" type="image/webp" href="assets/logo.webp" />', html_prod)
+            self.assertIn('<meta name="robots" content="noindex, nofollow" />', html_demo)
+            self.assertIn(
+                '<meta property="og:image" content="https://oficina-demo.pages.dev/assets/hero.webp" />',
+                html_demo,
+            )
+            self.assertIn('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,', html_demo)
+            self.assertIn(quote("[Site] Olá, Oficina Demo!"), html_demo)
+            self.assertIn('"[Site] Olá, " + (cfg.nomeEmpresa || "")', html_demo)
+
+            Image.new("RGBA", (360, 120), (30, 58, 138, 255)).save(cdir / "logo.png")
+            facts_prod = facts_demo.model_copy(
+                update={"modo_demonstracao": False, "forcar_wordmark": False, "logo_arquivo": "logo.png"}
+            )
+            res_prod = construir_site_v3(
+                facts_prod,
+                niche,
+                client_dir=cdir,
+                niche_dir=niche_dir,
+                base_dir=root,
+                pasta_entrada=root / "inputs",
+                pasta_cache=root / "cache",
+                pasta_blocos=BLOCOS_DIR,
+                dist_dir=root / "dist" / "oficina-prod",
+                copy_override=copy,
+                usar_rembg=False,
+                deploy_url_override=None,
+                css_compiler=_fake_css,
+            )
+            html_prod = res_prod.index_path.read_text(encoding="utf-8")
+            self.assertNotIn("noindex", html_prod)
+            self.assertIn('<meta property="og:image" content="assets/hero.webp" />', html_prod)
+            self.assertIn('<link rel="icon" type="image/webp" href="assets/logo.webp" />', html_prod)
 
     def test_ordem_extracao_pre_rembg_limpeza_halo_e_header_limpo(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -358,15 +357,7 @@ class TestV2CrmEEntrega(unittest.TestCase):
                 self.assertLess(saved.width, 230)
                 self.assertLess(saved.height, 130)
 
-            # Ordem no builder: extrai cores da logo bruta ANTES de chamar processar_midia_cliente
-            niche = _niche_serralheria()
-            tema = resolver_tema_cores(niche, cor_primaria_manual="#1E3A8A")
-            prot = proteger_contraste_logo("escuro", tema, logo_cor="#1E293B", logo_clara=False)
-            self.assertTrue(prot.precisa_protecao)
-            self.assertNotIn("border ", prot.container_class)
-            self.assertNotIn("shadow-sm", prot.container_class)
-            self.assertIn("px-3.5 py-1.5", prot.container_class)
-
+            # Ordem no builder v3: extrai cores da logo bruta ANTES de chamar processar_midia_cliente
             entrada = root / "entrada" / "oficina-ordem"
             entrada.mkdir(parents=True, exist_ok=True)
             img.save(entrada / "logo.png", format="PNG")
@@ -377,8 +368,8 @@ class TestV2CrmEEntrega(unittest.TestCase):
             (entrada / "dados.json").write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
 
             ordem_chamadas: list[str] = []
-            orig_extrair = __import__("core.builder", fromlist=["extrair_dupla_cores_logo"]).extrair_dupla_cores_logo
-            orig_midia = __import__("core.builder", fromlist=["processar_midia_cliente"]).processar_midia_cliente
+            orig_extrair = __import__("core.builder_v3", fromlist=["extrair_dupla_cores_logo"]).extrair_dupla_cores_logo
+            orig_midia = __import__("core.builder_v3", fromlist=["processar_midia_cliente"]).processar_midia_cliente
 
             def _spy_extrair(path):
                 ordem_chamadas.append("extrair")
@@ -389,8 +380,8 @@ class TestV2CrmEEntrega(unittest.TestCase):
                 return orig_midia(*args, **kwargs)
 
             with (
-                patch("core.builder.extrair_dupla_cores_logo", side_effect=_spy_extrair),
-                patch("core.builder.processar_midia_cliente", side_effect=_spy_midia),
+                patch("core.builder_v3.extrair_dupla_cores_logo", side_effect=_spy_extrair),
+                patch("core.builder_v3.processar_midia_cliente", side_effect=_spy_midia),
             ):
                 res = construir_site(
                     "oficina-ordem",
@@ -407,7 +398,7 @@ class TestV2CrmEEntrega(unittest.TestCase):
             self.assertEqual(ordem_chamadas, ["extrair", "midia"])
             self.assertEqual(res.theme.origem, "logo")
             html = res.index_path.read_text(encoding="utf-8")
-            self.assertIn("h-10 md:h-12 w-auto", html)
+            self.assertIn("assets/logo.webp", html)
 
     def test_arquivos_mt42_abaixo_de_500_linhas(self) -> None:
         for rel in (
@@ -415,13 +406,11 @@ class TestV2CrmEEntrega(unittest.TestCase):
             "core/workspace.py",
             "core/image_processor.py",
             "core/color_engine.py",
-            "core/presets.py",
+            "core/logo_modes.py",
             "core/builder.py",
-            "blocos/base.html",
-            "blocos/header.html",
-            "blocos/site_completo.html",
-            "blocos/location_footer.html",
-            "blocos/qualifier.html",
+            "core/builder_v3.py",
+            "blocos/v3/base_v3.html",
+            "blocos/v3/site_v3.html",
             "painel_web/app.py",
             "painel_web/routes_crm.py",
             "painel_web/routes_clientes.py",

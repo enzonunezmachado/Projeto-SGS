@@ -66,8 +66,12 @@ class TestMotorV3Etapa1(unittest.TestCase):
             horario_funcionamento="Seg a Sex 08h às 18h",
             servicos_brutos=["Portões automáticos"],
         )
-        self.assertEqual(facts.motor_visual, "v2_preset")
+        self.assertEqual(facts.motor_visual, "v3_modular")
         self.assertIsNone(facts.design_v3)
+
+        # JSON legado com motor_visual="v2_preset" é migrado automaticamente para Motor v3
+        migrado = ClientFacts.model_validate({**facts.model_dump(mode="json"), "motor_visual": "v2_preset"})
+        self.assertEqual(migrado.motor_visual, "v3_modular")
 
         v3_facts = facts.model_copy(
             update={"motor_visual": "v3_modular", "design_v3": DesignV3Config(dna="editorial", seed=42)}

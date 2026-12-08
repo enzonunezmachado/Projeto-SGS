@@ -288,14 +288,11 @@
     const textoOriginal = ativo.textContent;
     ativo.textContent = "Gerando site...";
 
-    const presetMarcado = document.querySelector('input[name="preset"]:checked');
-    const presetVal = presetMarcado ? presetMarcado.value : null;
-
     try {
       const resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/gerar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usar_ia: usarIa, preset: presetVal }),
+        body: JSON.stringify({ usar_ia: usarIa }),
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) {
@@ -324,7 +321,7 @@
 
       const msgBuild = document.createElement("div");
       msgBuild.textContent =
-        "Site gerado! Preset: " + data.preset +
+        "Site gerado (Motor v3)! Layout: " + data.preset +
         " · styles.css: " + data.css_kb +
         " (" + data.css_bytes + " bytes) · " + data.duracao_ms + " ms.";
 

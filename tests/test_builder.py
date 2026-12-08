@@ -113,15 +113,15 @@ class TestBuilderEndToEnd(unittest.TestCase):
             self.assertIn("https://maps.google.com/maps?q=", html)
             self.assertIn("HomeAndConstructionBusiness", html)
             self.assertEqual(
-                re.findall(r'data-cta="[^"]+"', html),
-                ['data-cta="hero"', 'data-cta="qualifier"', 'data-cta="footer"', 'data-cta="floating"'],
+                set(re.findall(r'data-cta="([^"]+)"', html)),
+                {"hero", "qualifier", "final", "floating"},
             )
-            # MT 0.1: WhatsApp flutuante nunca pode ter ?text= vazio e _tw_entry.css deve ser removido
-            self.assertRegex(html, r'href="https://wa\.me/5519998765432\?text=[^"]+?"[^>]*data-cta="floating"')
+            # WhatsApp flutuante nunca pode ter ?text= vazio e _tw_entry.css deve ser removido
+            self.assertRegex(html, r'href="https://wa\.me/5519998765432\?text=[^"]+?"[\s\S]*?data-cta="floating"')
             self.assertFalse((res1.dist_dir / "_tw_entry.css").exists())
-            # MT 0.1: classes alternadas por JS no menu mobile, galeria e qualificador continuam no CSS
-            for classe_js in (".hidden", ".ring-1", ".underline", ".w-7"):
-                self.assertIn(classe_js, css_text, f"Classe JS '{classe_js}' ausente no styles.css minificado.")
+            # Classes estruturais e interativas do Motor v3 presentes no styles.css minificado
+            for classe_v3 in (".v3-btn-primary", ".v3-wa-float", ".v3-section"):
+                self.assertIn(classe_v3, css_text, f"Classe '{classe_v3}' ausente no styles.css minificado.")
 
             # 2a geração com --sem-ia e forcar_wordmark=True deve limpar logo.webp antigo e usar cache
             dados["forcar_wordmark"] = True

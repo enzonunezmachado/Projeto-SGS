@@ -302,12 +302,12 @@ class TestMotorV3Etapa6(unittest.TestCase):
             app = criar_app(base_dir=root)
             client = TestClient(app)
 
-            # GET /novo tem a nova entrada "Preencher com IA" e seletor motor_visual=v3_modular
+            # GET /novo tem a nova entrada "Preencher com IA" e não oferece mais opção V2 legada
             resp_novo = client.get("/novo")
             self.assertEqual(resp_novo.status_code, 200)
             self.assertIn("btn-preencher-ia", resp_novo.text)
             self.assertIn("novo_preencher_ia.js", resp_novo.text)
-            self.assertIn('value="v3_modular" selected', resp_novo.text)
+            self.assertNotIn("v2_preset", resp_novo.text)
 
             # POST /api/clientes/preencher-ia com dados parciais (sem WhatsApp) retorna HTTP 200
             parcial = IntakeResult(

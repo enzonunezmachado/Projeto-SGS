@@ -121,6 +121,7 @@ async def api_salvar_logo_modo(request: Request, slug: str) -> JSONResponse:
     novo_design = design_atual.model_copy(update={"logo_modo": modo})
     facts_atualizado = facts.model_copy(
         update={
+            "motor_visual": "v3_modular",
             "design_v3": novo_design,
             "forcar_wordmark": modo == "wordmark",
             "manter_fundo_logo": modo in ("integrar_fundo", "selo"),

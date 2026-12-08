@@ -48,7 +48,7 @@ class TestV2PainelWeb(unittest.TestCase):
             self.assertEqual(resp.status_code, 200)
             self.assertIn("Oficina Alpha", resp.text)
             self.assertIn("oficina-alpha", resp.text)
-            self.assertIn("Industrial Forte", resp.text)
+            self.assertIn("DNA Industrial", resp.text)
             self.assertIn("27,3 KB", resp.text)
             self.assertIn("Gerado", resp.text)
             self.assertIn("/clientes/oficina-alpha/preview", resp.text)
@@ -124,7 +124,8 @@ class TestV2PainelWeb(unittest.TestCase):
             resp_ok = client.get("/clientes/beta-serralheria")
             self.assertEqual(resp_ok.status_code, 200)
             self.assertIn("Beta Serralheria", resp_ok.text)
-            self.assertIn("industrial_forte", resp_ok.text)
+            self.assertIn("painel-compositor-v3", resp_ok.text)
+            self.assertNotIn("preset-grid", resp_ok.text)
             self.assertIn('name="cor_primaria" type="text" value="#323359"', resp_ok.text)
             self.assertIn('name="cor_secundaria" type="text" value="#D39B4B"', resp_ok.text)
 

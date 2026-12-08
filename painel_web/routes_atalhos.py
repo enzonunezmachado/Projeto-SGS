@@ -109,6 +109,7 @@ def _montar_payload_facts(
         "cor_primaria": _normalizar_hex(raw_dados.get("cor_primaria")),
         "cor_secundaria": _normalizar_hex(raw_dados.get("cor_secundaria")),
         "preset": _limpar_texto_ou_none(raw_dados.get("preset"), max_len=40),
+        "motor_visual": "v3_modular",
     }
 
 

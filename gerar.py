@@ -12,7 +12,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from core.builder import BuildResult, BuilderError, construir_site
-from core.presets import PRESETS_CURADOS
+from core.dna import ORDEM_DNAS_V3
 from core.workspace import (
     MAX_FOTOS_GALERIA,
     WorkspaceError,
@@ -60,10 +60,10 @@ def _criar_parser() -> argparse.ArgumentParser:
         help="Desativa remoção de fundo via rembg (usa apenas Pillow ou Wordmark)",
     )
     parser.add_argument(
-        "--preset",
+        "--dna",
         default=None,
-        choices=sorted(PRESETS_CURADOS.keys()),
-        help="Força um preset visual curado (ex.: industrial_forte, editorial_claro, tecnico_direto)",
+        choices=list(ORDEM_DNAS_V3),
+        help="Força um DNA visual do Motor v3 (industrial, editorial, clean, grade_tecnica)",
     )
     return parser
 
@@ -118,7 +118,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             forcar_ia=args.forcar_ia,
             forcar_paleta_nicho=args.paleta_nicho,
             usar_rembg=not args.sem_rembg,
-            preset_override=args.preset,
+            dna_override=args.dna,
         )
     except (BuilderError, WorkspaceError) as exc:
         print(f"\n[ERRO] {exc}", file=sys.stderr)

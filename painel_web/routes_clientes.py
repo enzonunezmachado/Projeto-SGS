@@ -14,9 +14,10 @@ from pydantic import ValidationError
 from core import intake_parser
 from core.compositor_v3 import resumir_receita_v3
 from core.custom_overrides import carregar_custom_cliente
+from core.dna import DNAS_V3
 from core.intake_parser import IntakeParserError, normalizar_telefone_br
-from core.presets import PRESETS_CURADOS, resolver_preset
 from core.schemas import ClientFacts
+from core.schemas_v3 import mapear_preset_legado_para_dna
 from core.workspace import (
     BASE_DIR,
     WorkspaceError,
@@ -211,13 +212,16 @@ def _normalizar_payload_edicao(
             val_bool = raw.get(campo_bool)
             dados[campo_bool] = val_bool in (True, "true", "True", "1", "on")
 
-    if "motor_visual" in raw:
-        mv = _limpar_opt_str(raw.get("motor_visual"))
-        if mv in ("v2_preset", "v3_modular"):
-            dados["motor_visual"] = mv
-
+    dados["motor_visual"] = "v3_modular"
     dados["slug"] = slug
     return dados
+
+
+def _rotulo_dna_v3(valor: Optional[str]) -> str:
+    dna_id = mapear_preset_legado_para_dna(valor)
+    if dna_id and dna_id in DNAS_V3:
+        return f"DNA {DNAS_V3[dna_id].nome}"
+    return "Motor v3 (automático)"
 
 
 async def _ler_corpo(request: Request) -> dict[str, Any]:
@@ -240,12 +244,8 @@ async def dashboard(request: Request) -> HTMLResponse:
             "nicho": c.nicho,
             "status": c.status,
             "status_rotulo": _STATUS_ROTULOS.get(c.status, c.status.title()),
-            "preset": c.preset or "padrão do nicho",
-            "preset_titulo": (
-                PRESETS_CURADOS[c.preset].titulo
-                if c.preset and c.preset in PRESETS_CURADOS
-                else (c.preset or "Padrão do nicho")
-            ),
+            "preset": c.preset or "v3",
+            "preset_titulo": _rotulo_dna_v3(c.preset),
             "ultimo_build_fmt": _formatar_data_curta(c.ultimo_build_em),
             "css_kb_fmt": _formatar_css_kb(c.ultimo_build_css_bytes),
             "qtd_fotos": c.qtd_fotos,
@@ -287,7 +287,6 @@ async def pagina_novo(request: Request) -> HTMLResponse:
         "novo.html",
         {
             "nichos": _listar_nichos(base_dir),
-            "presets": list(PRESETS_CURADOS.values()),
             "pagina_ativa": "novo",
         },
     )
@@ -359,7 +358,6 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
 
     paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
     logo_arq, fotos = descobrir_midia_cliente(paths.inputs_dir, avisar_truncamento=False)
-    preset_efetivo = resolver_preset(facts).nome
     resumo_v3 = resumir_receita_v3(facts.design_v3) if facts.design_v3 is not None else None
     custom_estado = carregar_custom_cliente(slug_limpo, base_dir=base_dir)
     modelo_raw = (request.query_params.get("modelo_escolhido") or "").strip()
@@ -372,8 +370,6 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
             "facts": facts,
             "meta": meta,
             "status_rotulo": _STATUS_ROTULOS.get(meta.status, meta.status.title()),
-            "presets": list(PRESETS_CURADOS.values()),
-            "preset_efetivo": preset_efetivo,
             "resumo_v3": resumo_v3,
             "custom_estado": custom_estado,
             "modelo_escolhido": modelo_escolhido,

@@ -45,5 +45,27 @@
   ],
   "logo_arquivo": null,
   "fotos_arquivos": [],
-  "forcar_wordmark": false
+  "forcar_wordmark": false,
+  "motor_visual": "v3_modular",
+  "design_v3": {
+    "dna": "industrial",
+    "seed": 102,
+    "logo_modo": "auto",
+    "blocos": {
+      "header": "header_classico",
+      "hero": "hero_dividido",
+      "servicos": "servicos_grade",
+      "galeria": "galeria_destaque_miniaturas",
+      "avaliacoes": "avaliacoes_grade",
+      "qualificador": "qualificador_etapas",
+      "rodape": "rodape_mapa_dividido"
+    },
+    "ordem": "A",
+    "ajustes": {
+      "imagem_lado": "direita",
+      "alinhamento_titulo": "esquerda",
+      "densidade": "normal"
+    },
+    "travas": []
+  }
 }
