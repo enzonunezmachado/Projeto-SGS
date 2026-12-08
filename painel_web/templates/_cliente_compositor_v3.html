@@ -1,0 +1,66 @@
+<link rel="stylesheet" href="/static/compositor_v3.css">
+
+{% if modelo_escolhido %}
+<div class="alert alert-ok" role="status" style="margin-bottom: 16px;">
+  Modelo <strong>#{{ modelo_escolhido }}</strong> travado no cliente e compilado! Os outros 29 previews temporários foram descartados. Agora você pode ajustar cores, textos ou avaliações abaixo sem alterar o layout.
+</div>
+{% endif %}
+
+<section id="painel-compositor-v3" class="panel" data-slug="{{ facts.slug }}">
+  <div class="v3-comp-head">
+    <div>
+      <h2 class="panel-title">Composição Visual — Motor v3 (Cadeados)</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">
+        Trave com cadeado o que você gostou e clique em <strong>Aleatorizar destravados</strong> para gerar novas variações com <strong>0 tokens de IA</strong>.
+      </p>
+      <div class="v3-comp-badges">
+        <span id="v3-badge-motor" class="v3-badge {% if facts.motor_visual == 'v3_modular' %}v3-badge-active{% endif %}">
+          {% if facts.motor_visual == 'v3_modular' %}Motor v3 Modular ativo{% else %}Preset V2 Clássico{% endif %}
+        </span>
+        <span id="v3-badge-seed" class="v3-badge mono">
+          {% if resumo_v3 %}Seed #{{ resumo_v3.seed }}{% else %}Sem seed v3{% endif %}
+        </span>
+      </div>
+    </div>
+    <div class="build-actions">
+      <a class="btn" href="/clientes/{{ facts.slug }}/cardapio-30">Abrir Cardápio de 30 Previews</a>
+      <button id="btn-v3-aleatorizar" type="button" class="btn btn-primary">
+        Aleatorizar destravados (0 tokens)
+      </button>
+    </div>
+  </div>
+
+  <div id="v3-comp-feedback" class="alert" style="display: none; margin-bottom: 12px;"></div>
+
+  {% set travas_ativas = resumo_v3.travas if resumo_v3 else [] %}
+  {% set slots = [
+    ('dna', 'DNA Visual', resumo_v3.dna_nome if resumo_v3 else 'Ainda não sorteado'),
+    ('ordem', 'Ordem das Seções', ('Ordem ' ~ resumo_v3.ordem) if resumo_v3 else '—'),
+    ('header', 'Cabeçalho', resumo_v3.blocos.header.nome if resumo_v3 else '—'),
+    ('hero', 'Hero (Topo)', resumo_v3.blocos.hero.nome if resumo_v3 else '—'),
+    ('servicos', 'Serviços', resumo_v3.blocos.servicos.nome if resumo_v3 else '—'),
+    ('galeria', 'Galeria de Obras', resumo_v3.blocos.galeria.nome if resumo_v3 else '—'),
+    ('avaliacoes', 'Avaliações', resumo_v3.blocos.avaliacoes.nome if resumo_v3 else '—'),
+    ('qualificador', 'Qualificador', resumo_v3.blocos.qualificador.nome if resumo_v3 else '—'),
+    ('rodape', 'Rodapé e Mapa', resumo_v3.blocos.rodape.nome if resumo_v3 else '—')
+  ] %}
+
+  <div class="v3-travas-grid" role="group" aria-label="Cadeados de composição do Motor v3">
+    {% for chave, rotulo, valor in slots %}
+    {% set esta_travado = chave in travas_ativas %}
+    <div class="v3-trava-card {% if esta_travado %}travado{% endif %}" data-v3-slot-card="{{ chave }}">
+      <div class="v3-trava-info">
+        <span class="v3-trava-label">{{ rotulo }}</span>
+        <span class="v3-trava-val" data-v3-slot-val="{{ chave }}">{{ valor }}</span>
+      </div>
+      <button
+        type="button"
+        class="v3-trava-btn"
+        data-v3-trava="{{ chave }}"
+        aria-pressed="{{ 'true' if esta_travado else 'false' }}"
+        aria-label="Travar {{ rotulo }}"
+      >{{ 'Travado' if esta_travado else 'Livre' }}</button>
+    </div>
+    {% endfor %}
+  </div>
+</section>

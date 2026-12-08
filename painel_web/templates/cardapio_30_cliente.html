@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Cardápio de 30 Previews — {{ facts.nome_empresa }} — Painel SGS{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/galeria_teste.css">
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Cardápio de 30 Previews — {{ facts.nome_empresa }}</h1>
+    <p class="page-sub">
+      Navegue de 6 em 6 usando os textos já salvos em cache (<strong>0 tokens de IA</strong>).
+      Ao clicar em <strong>Escolher este</strong>, o modelo é travado no cliente e os outros 29 temporários são apagados automaticamente.
+    </p>
+  </div>
+  <div class="build-actions">
+    <a class="btn" href="/clientes/{{ facts.slug }}">Voltar para {{ facts.nome_empresa }}</a>
+  </div>
+</div>
+
+{% if not tem_cache_copy %}
+<section id="c30c-sem-cache" class="panel" style="border-color: #f59e0b; background: #fffbeb;">
+  <div class="build-bar">
+    <div>
+      <h2 class="panel-title">Falta apenas gerar os textos em cache (1 chamada de IA)</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">
+        Depois de gerar os textos uma vez, o Cardápio de 30 combina todos os 4 DNAs e 24 blocos com <strong>0 tokens extras</strong>.
+      </p>
+    </div>
+    <div class="build-actions">
+      <button id="btn-c30c-gerar-ia" type="button" class="btn btn-primary">
+        Gerar textos com IA agora (1 chamada)
+      </button>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel galeria-toolbar-panel">
+  <div class="galeria-controls">
+    <div class="control-group">
+      <span class="control-label">Visualização</span>
+      <div class="filter-tabs" role="group" aria-label="Alternar largura dos previews">
+        <button type="button" class="filter-tab ativo" data-c30c-vp="desktop">Desktop (1440px)</button>
+        <button type="button" class="filter-tab" data-c30c-vp="mobile">Celular (390px)</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Lote</span>
+      <span id="c30c-seed-label" class="mono" style="font-size: 13px; font-weight: 700;">#{{ base_seed }}</span>
+      <button id="btn-c30c-novo-lote" type="button" class="btn btn-sm">Sortear novo lote de 30</button>
+      <button id="btn-c30c-regerar" type="button" class="btn btn-sm">Regerar página atual (6)</button>
+    </div>
+  </div>
+
+  <div id="c30c-feedback" class="alert" style="display: none; margin-top: 14px; margin-bottom: 0;"></div>
+</section>
+
+<div
+  id="c30c-raiz"
+  data-slug="{{ facts.slug }}"
+  data-seed="{{ base_seed }}"
+  data-pagina="{{ pagina_inicial }}"
+  data-tem-cache="{{ '1' if tem_cache_copy else '0' }}"
+>
+  <div class="cardapio-pager" role="navigation" aria-label="Paginação do Cardápio do cliente (topo)">
+    <button type="button" class="btn btn-sm" data-c30c-nav="prev">Anterior</button>
+    <div class="filter-tabs" role="group" aria-label="Escolher página do Cardápio">
+      {% for p in range(1, total_paginas + 1) %}
+      <button
+        type="button"
+        class="filter-tab {% if p == pagina_inicial %}ativo{% endif %}"
+        data-c30c-page="{{ p }}"
+      >{{ p }}/{{ total_paginas }}</button>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm" data-c30c-nav="next">Próxima</button>
+    <span id="c30c-faixa-label" class="mono" style="font-size: 12px; color: var(--muted);">Mostrando 1–6 de 30</span>
+  </div>
+
+  <div id="c30c-grid" class="dna-grid" style="margin-top: 14px;">
+    <div class="dna-empty">
+      {% if tem_cache_copy %}
+      Carregando página {{ pagina_inicial }}/{{ total_paginas }} (6 previews)…
+      {% else %}
+      Gere os textos em cache acima para liberar os 30 previews instantâneos.
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="cardapio-pager" style="margin-top: 16px;" role="navigation" aria-label="Paginação do Cardápio do cliente (rodapé)">
+    <button type="button" class="btn btn-sm" data-c30c-nav="prev">Anterior</button>
+    <div class="filter-tabs" role="group" aria-label="Escolher página do Cardápio">
+      {% for p in range(1, total_paginas + 1) %}
+      <button
+        type="button"
+        class="filter-tab {% if p == pagina_inicial %}ativo{% endif %}"
+        data-c30c-page="{{ p }}"
+      >{{ p }}/{{ total_paginas }}</button>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-sm" data-c30c-nav="next">Próxima</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/cardapio_30_cliente.js"></script>
+{% endblock %}

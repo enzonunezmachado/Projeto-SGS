@@ -6,12 +6,13 @@
   var btnGerarLogos = document.getElementById("btn-gerar-logos");
   var btnGerarTopo = document.getElementById("btn-gerar-topo");
   var btnGerarBlocos = document.getElementById("btn-gerar-blocos");
+  var btnGerarCardapio30 = document.getElementById("btn-gerar-cardapio30");
   var feedbackEl = document.getElementById("galeria-feedback");
   if (!raiz) return;
 
   var params = new URLSearchParams(window.location.search || "");
   var abaParam = params.get("aba");
-  var abasValidas = ["dnas", "logos", "topo", "blocos"];
+  var abasValidas = ["dnas", "logos", "topo", "blocos", "cardapio30"];
   var abaInicial = abasValidas.indexOf(abaParam) !== -1 ? abaParam : "dnas";
 
   var estado = {
@@ -52,6 +53,7 @@
     if (vp === "desktop") {
       recalcularEscalasDesktop();
     }
+    document.dispatchEvent(new CustomEvent("sgs:galeria-viewport", { detail: { viewport: vp } }));
   }
 
   function aplicarFiltros() {
@@ -91,6 +93,7 @@
     if (btnGerarLogos) btnGerarLogos.classList.toggle("is-hidden", estado.aba !== "logos");
     if (btnGerarTopo) btnGerarTopo.classList.toggle("is-hidden", estado.aba !== "topo");
     if (btnGerarBlocos) btnGerarBlocos.classList.toggle("is-hidden", estado.aba !== "blocos");
+    if (btnGerarCardapio30) btnGerarCardapio30.classList.toggle("is-hidden", estado.aba !== "cardapio30");
 
     recalcularEscalasDesktop();
     if (estado.aba === "logos" && !estado.bancadaCarregada) {

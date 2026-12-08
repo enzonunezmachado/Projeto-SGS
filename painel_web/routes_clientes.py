@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import ValidationError
 
 from core import intake_parser
+from core.compositor_v3 import resumir_receita_v3
 from core.intake_parser import IntakeParserError, normalizar_telefone_br
 from core.presets import PRESETS_CURADOS, resolver_preset
 from core.schemas import ClientFacts
@@ -353,6 +354,9 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
     paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
     logo_arq, fotos = descobrir_midia_cliente(paths.inputs_dir, avisar_truncamento=False)
     preset_efetivo = resolver_preset(facts).nome
+    resumo_v3 = resumir_receita_v3(facts.design_v3) if facts.design_v3 is not None else None
+    modelo_raw = (request.query_params.get("modelo_escolhido") or "").strip()
+    modelo_escolhido = modelo_raw if modelo_raw.isdigit() and 1 <= int(modelo_raw) <= 30 else None
 
     return _templates(request).TemplateResponse(
         request,
@@ -363,6 +367,8 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
             "status_rotulo": _STATUS_ROTULOS.get(meta.status, meta.status.title()),
             "presets": list(PRESETS_CURADOS.values()),
             "preset_efetivo": preset_efetivo,
+            "resumo_v3": resumo_v3,
+            "modelo_escolhido": modelo_escolhido,
             "nichos": _listar_nichos(base_dir),
             "servicos_texto": "\n".join(facts.servicos_brutos),
             "midia": {

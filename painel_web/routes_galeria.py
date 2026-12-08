@@ -19,6 +19,7 @@ from core.catalogo_v3 import (
     ORDEM_HEADERS_V3,
     ORDEM_HEROES_V3,
 )
+from core.compositor_v3 import carregar_proibidos_v3
 from core.dna import DNAS_V3, ORDEM_DNAS_V3
 from core.galeria_blocos import ler_estado_bancada_blocos
 from core.galeria_teste import (
@@ -143,6 +144,7 @@ async def pagina_galeria_teste(
         {"id": m, "titulo": ROTULOS_MODOS_LOGO[m]["titulo"], "descricao": ROTULOS_MODOS_LOGO[m]["descricao"]}
         for m in ORDEM_MODOS_LOGO_V3
     ]
+    total_proibidos = len(carregar_proibidos_v3(base_dir))
 
     return request.app.state.templates.TemplateResponse(
         request,
@@ -169,6 +171,7 @@ async def pagina_galeria_teste(
             "bancada_prontos": bancada_prontos,
             "topo_prontos": topo_prontos,
             "blocos_prontos": blocos_prontos,
+            "total_proibidos": total_proibidos,
         },
     )
 

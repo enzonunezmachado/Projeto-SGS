@@ -13,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 from core.workspace import BASE_DIR
 from painel_web.routes_atalhos import router as atalhos_router
 from painel_web.routes_avaliacoes import router as avaliacoes_router
+from painel_web.routes_cardapio_v3 import router as cardapio_v3_router
 from painel_web.routes_clientes import router as clientes_router
 from painel_web.routes_crm import router as crm_router
 from painel_web.routes_deploy import router as deploy_router
@@ -37,6 +38,7 @@ def criar_app(base_dir: Optional[Path] = None) -> FastAPI:
     application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     application.include_router(atalhos_router)
     application.include_router(avaliacoes_router)
+    application.include_router(cardapio_v3_router)
     application.include_router(clientes_router)
     application.include_router(crm_router)
     application.include_router(midia_router)

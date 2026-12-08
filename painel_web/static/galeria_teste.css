@@ -288,6 +288,53 @@
   border: 1px solid #fcd34d;
 }
 
+.cardapio-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardapio-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-danger-soft {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.btn-danger-soft:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.dna-card-banned {
+  opacity: 0.55;
+  border-color: #ef4444;
+}
+
+.proibidos-lista {
+  display: grid;
+  gap: 8px;
+}
+
+.proibido-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  font-size: 12px;
+}
+
 .is-hidden {
   display: none !important;
 }

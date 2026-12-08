@@ -264,6 +264,23 @@ def _chamar_modelo_com_resiliencia(
     )
 
 
+def carregar_copy_cache(
+    slug: str,
+    cache_dir: Optional[Path] = None,
+) -> Optional[SiteCopyAI]:
+    """Lê `cache/<slug>_copy.json` sem chamar a API (retorna None se ausente ou inválido)."""
+    pasta_cache = Path(cache_dir) if cache_dir is not None else (BASE_DIR / "cache")
+    cache_path = pasta_cache / f"{slug}_copy.json"
+    if not cache_path.is_file():
+        return None
+    try:
+        raw_cache = limpar_cerca_markdown(cache_path.read_text(encoding="utf-8"))
+        cached_payload = json.loads(raw_cache)
+        return SiteCopyAI.model_validate(cached_payload)
+    except Exception:
+        return None
+
+
 def gerar_copy_site(
     facts: ClientFacts,
     niche_config: NicheConfig,

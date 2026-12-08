@@ -45,11 +45,14 @@
     <div class="build-actions">
       <button id="btn-gerar-sem-ia" type="button" class="btn">Gerar rascunho (sem IA)</button>
       <button id="btn-gerar-com-ia" type="button" class="btn btn-primary">Gerar com IA</button>
+      <a class="btn" href="/clientes/{{ facts.slug }}/cardapio-30">Cardápio de 30 Previews</a>
       <a class="btn" href="/clientes/{{ facts.slug }}/preview">Abrir Preview e Publicação</a>
     </div>
   </div>
   <div id="build-feedback" class="alert" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
 </section>
+
+{% include "_cliente_compositor_v3.html" %}
 
 <section id="secao-midia" class="panel" data-slug="{{ facts.slug }}">
   <div class="toolbar" style="margin-bottom: 12px;">
@@ -353,4 +356,5 @@
 <script src="/static/midia.js"></script>
 <script src="/static/logo_modes.js"></script>
 <script src="/static/avaliacoes_editor.js"></script>
+<script src="/static/compositor_v3.js"></script>
 {% endblock %}
