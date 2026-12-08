@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Any, Optional
 
 from core.builder import BASE_DIR
-from core.builder_v3 import ORDENS_V3
 from core.catalogo_v3 import (
     AVALIACOES_V3,
     GALERIAS_V3,
@@ -45,7 +44,15 @@ from core.catalogo_v3 import (
     resolver_hero_v3,
 )
 from core.dna import DNAS_V3, ORDEM_DNAS_V3
-from core.schemas_v3 import AjustesV3, BlocosV3, DNAId, DesignV3Config, OrdemSecoesV3, TravaKeyV3
+from core.schemas_v3 import (
+    ORDENS_V3,
+    AjustesV3,
+    BlocosV3,
+    DNAId,
+    DesignV3Config,
+    OrdemSecoesV3,
+    TravaKeyV3,
+)
 
 PROIBIDOS_REL_PATH = Path("config") / "combinacoes_proibidas_v3.json"
 ORDENS_VALIDAS_V3: tuple[OrdemSecoesV3, ...] = ("A", "B", "C")

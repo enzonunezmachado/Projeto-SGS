@@ -6,7 +6,7 @@ preservar 100% de retrocompatibilidade com clientes legados (`motor_visual='v2_p
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,6 +26,42 @@ TravaKeyV3 = Literal[
     "rodape",
     "ordem",
 ]
+
+ORDENS_V3: dict[str, tuple[str, ...]] = {
+    "A": (
+        "hero",
+        "trust_bar",
+        "services",
+        "process",
+        "gallery",
+        "qualifier",
+        "reviews",
+        "faq",
+        "location_footer",
+    ),
+    "B": (
+        "hero",
+        "trust_bar",
+        "reviews",
+        "gallery",
+        "services",
+        "process",
+        "qualifier",
+        "faq",
+        "location_footer",
+    ),
+    "C": (
+        "hero",
+        "qualifier",
+        "services",
+        "trust_bar",
+        "gallery",
+        "process",
+        "reviews",
+        "faq",
+        "location_footer",
+    ),
+}
 
 
 class AjustesV3(BaseModel):

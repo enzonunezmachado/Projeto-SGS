@@ -52,43 +52,7 @@ from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.presets import LogoProtection
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
-from core.schemas_v3 import LogoModoV3
-
-ORDENS_V3: dict[str, tuple[str, ...]] = {
-    "A": (
-        "hero",
-        "trust_bar",
-        "services",
-        "process",
-        "gallery",
-        "qualifier",
-        "reviews",
-        "faq",
-        "location_footer",
-    ),
-    "B": (
-        "hero",
-        "trust_bar",
-        "reviews",
-        "gallery",
-        "services",
-        "process",
-        "qualifier",
-        "faq",
-        "location_footer",
-    ),
-    "C": (
-        "hero",
-        "qualifier",
-        "services",
-        "trust_bar",
-        "gallery",
-        "process",
-        "reviews",
-        "faq",
-        "location_footer",
-    ),
-}
+from core.schemas_v3 import ORDENS_V3, LogoModoV3
 
 
 def _proteger_logo_v3(dna: VisualDNA, theme: Any, assets: ProcessedAssets) -> LogoProtection:
