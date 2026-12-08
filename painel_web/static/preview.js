@@ -20,16 +20,31 @@
   const painelDeploy = document.getElementById("painel-deploy");
   const btnDeploy = document.getElementById("btn-deploy");
   const inputProjeto = document.getElementById("deploy-project-name");
+  const chkSubpasta = document.getElementById("deploy-modo-subpasta");
+  const urlPreview = document.getElementById("deploy-url-preview");
   const fbDeploy = document.getElementById("deploy-feedback");
   const logDeploy = document.getElementById("deploy-log");
   if (!painelDeploy || !btnDeploy) return;
 
   const slug = painelDeploy.dataset.slug;
 
+  function atualizarUrlPreview() {
+    if (!urlPreview) return;
+    const proj = (inputProjeto && inputProjeto.value.trim()) ? inputProjeto.value.trim().toLowerCase() : slug;
+    const sub = Boolean(chkSubpasta && chkSubpasta.checked);
+    urlPreview.textContent = sub
+      ? "Destino: https://" + proj + ".pages.dev/" + slug + "/"
+      : "Destino: https://" + proj + ".pages.dev";
+  }
+
+  if (inputProjeto) inputProjeto.addEventListener("input", atualizarUrlPreview);
+  if (chkSubpasta) chkSubpasta.addEventListener("change", atualizarUrlPreview);
+  atualizarUrlPreview();
+
   function mostrarDeployAlerta(classe, texto, urlPublicada) {
     fbDeploy.className = "alert " + classe;
     fbDeploy.textContent = texto + " ";
-    if (urlPublicada && /^https:\/\/[a-zA-Z0-9.-]+\.pages\.dev/.test(urlPublicada)) {
+    if (urlPublicada && /^https:\/\/[a-zA-Z0-9.-]+\.pages\.dev(\/[a-z0-9-]+\/?)?$/.test(urlPublicada)) {
       const link = document.createElement("a");
       link.href = urlPublicada;
       link.target = "_blank";
@@ -53,6 +68,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           project_name: inputProjeto ? inputProjeto.value.trim() : slug,
+          modo_subpasta: Boolean(chkSubpasta && chkSubpasta.checked),
         }),
       });
       const data = await resp.json();

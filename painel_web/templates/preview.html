@@ -39,6 +39,13 @@
       <button id="btn-deploy" type="button" class="btn btn-primary">Publicar no Cloudflare Pages</button>
     </div>
   </div>
+  <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+    <label for="deploy-modo-subpasta" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+      <input id="deploy-modo-subpasta" type="checkbox">
+      <span>Publicar em subpasta única de prévia (<span class="mono">/{{ facts.slug }}/</span>)</span>
+    </label>
+    <span id="deploy-url-preview" class="field-hint mono">Destino: https://{{ facts.slug }}.pages.dev</span>
+  </div>
   <div id="deploy-feedback" class="alert" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
   <pre id="deploy-log" class="deploy-log mono" style="display: none;"></pre>
 </section>

@@ -14,7 +14,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from core.schemas_v3 import DesignV3Config, MotorVisual
+from core.schemas_v3 import DesignV3Config, DirecaoArteV3AI, MotorVisual
 
 HEX_COLOR_REGEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
@@ -422,3 +422,4 @@ class SiteCopyAI(BaseModel):
     qualificador: QualifierConfig
     faq: list[FaqItem] = Field(min_length=4, max_length=6)
     cta_final: FinalCtaCopy
+    direcao_arte_v3: Optional[DirecaoArteV3AI] = None

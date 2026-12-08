@@ -1,0 +1,59 @@
+<section class="panel" id="painel-custom-v3" data-slug="{{ facts.slug }}">
+  <details id="custom-details"{% if custom_estado and custom_estado.ativo %} open{% endif %}>
+    <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h2 class="panel-title" style="margin-bottom:2px;">Customização sob medida (<span class="mono">custom/</span>)</h2>
+        <p class="field-hint" style="margin:0;">
+          Ajustes protegidos em <span class="mono">inputs/{{ facts.slug }}/custom/</span> que sobrevivem a todos os rebuilds sem alterar os templates base.
+        </p>
+      </div>
+      <span
+        id="custom-status-badge"
+        class="mono"
+        style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid var(--border, #d8dee6);"
+      >
+        {% if custom_estado and custom_estado.ativo %}Ativo{% else %}Vazio{% endif %}
+      </span>
+    </summary>
+
+    <div style="margin-top:14px;">
+      <div id="custom-feedback" class="alert" style="display:none;margin-bottom:12px;"></div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label for="custom-css">CSS exclusivo (<span class="mono">custom.css</span> — carregado por último)</label>
+        <textarea
+          id="custom-css"
+          class="mono"
+          rows="5"
+          placeholder="/* Ex.: .v3-hero h1 { letter-spacing: -0.02em; } */"
+        >{{ custom_estado.css_text if custom_estado else '' }}</textarea>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="custom-head">Bloco extra no &lt;head&gt; (<span class="mono">head_extra.html</span>)</label>
+          <textarea
+            id="custom-head"
+            class="mono"
+            rows="4"
+            placeholder="<!-- Ex.: meta tags, pixel ou snippet no head -->"
+          >{{ custom_estado.head_html if custom_estado else '' }}</textarea>
+        </div>
+        <div class="field">
+          <label for="custom-body">Bloco extra antes de &lt;/body&gt; (<span class="mono">body_extra.html</span>)</label>
+          <textarea
+            id="custom-body"
+            class="mono"
+            rows="4"
+            placeholder="<!-- Ex.: selo parceiro, aviso ou script leve -->"
+          >{{ custom_estado.body_html if custom_estado else '' }}</textarea>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <span class="field-hint">Deixe tudo vazio e salve para remover os arquivos <span class="mono">custom/</span>. Máx. 64 KB por arquivo.</span>
+        <button id="btn-custom-salvar" type="button" class="btn btn-primary">Salvar custom/</button>
+      </div>
+    </div>
+  </details>
+</section>

@@ -144,6 +144,7 @@ def _montar_prompt(
     facts: ClientFacts,
     niche_config: NicheConfig,
     prompt_regras_path: Path,
+    contexto_v3: Optional[str] = None,
 ) -> str:
     regras_nicho = prompt_regras_path.read_text(encoding="utf-8").strip()
     paletas_disponiveis = {
@@ -166,6 +167,7 @@ def _montar_prompt(
         "tem_fotos_reais": bool(facts.fotos_arquivos),
         "tem_avaliacoes_reais": bool(facts.avaliacoes_reais),
     }
+    bloco_v3 = f"\n\n{contexto_v3.strip()}" if contexto_v3 and contexto_v3.strip() else ""
     return (
         f"{regras_nicho}\n\n"
         "## CONFIGURAÇÃO DO NICHO\n"
@@ -173,7 +175,8 @@ def _montar_prompt(
         f"- Opções padrão de referência do qualificador: {niche_config.qualificador_padrao.model_dump_json()}\n"
         f"- Ícones permitidos (IconName): {', '.join(VALID_ICONS)}\n\n"
         "## DADOS REAIS DO CLIENTE (NUNCA INVENTAR DADOS NULOS)\n"
-        f"{json.dumps(fatos_contexto, indent=2, ensure_ascii=False)}\n\n"
+        f"{json.dumps(fatos_contexto, indent=2, ensure_ascii=False)}"
+        f"{bloco_v3}\n\n"
         "Gere exclusivamente um JSON válido no schema SiteCopyAI respeitando estritamente "
         "todos os limites mínimos e máximos de caracteres de cada campo."
     )
@@ -295,6 +298,7 @@ def gerar_copy_site(
     backoff_base_segundos: float = 1.5,
     sleep_fn: Callable[[float], None] = time.sleep,
     client: Any = None,
+    contexto_v3: Optional[str] = None,
 ) -> WriterOutcome:
     """Retorna SiteCopyAI do cache local ou gera via Gemini com resiliência em 3 camadas."""
     load_dotenv()
@@ -341,7 +345,7 @@ def gerar_copy_site(
         client = genai.Client(api_key=api_key)
 
     modelos = resolver_cadeia_modelos(modelo_principal, modelos_reserva)
-    prompt = _montar_prompt(facts, niche_config, regras_path)
+    prompt = _montar_prompt(facts, niche_config, regras_path, contexto_v3=contexto_v3)
     copy_gerada, modelo_usado, tentativas, truncado = _chamar_modelo_com_resiliencia(
         client,
         modelos,

@@ -422,7 +422,7 @@ def escolher_card_cliente(
         niche_config,
         client_dir=base_dir / "entrada" / slug_limpo,
         niche_dir=niche_dir,
-        base_dir=BASE_DIR,
+        base_dir=base_dir,
         pasta_entrada=base_dir / "entrada",
         pasta_cache=base_dir / "cache",
         pasta_blocos=blocos_dir,

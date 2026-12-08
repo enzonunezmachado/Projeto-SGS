@@ -12,50 +12,27 @@
 
 <div style="margin-bottom: 16px;">
   <div class="filter-tabs" role="tablist" aria-label="Modo de cadastro">
-    <button type="button" class="filter-tab ativo" data-aba="intake">1. Colar texto (Gemini)</button>
-    <button type="button" class="filter-tab" data-aba="manual">2. Cadastro manual</button>
+    <button type="button" class="filter-tab ativo" data-aba="manual">1. Cadastro rápido + Preencher com IA</button>
+    <button type="button" class="filter-tab" data-aba="intake">2. Rascunho direto (Gemini)</button>
     <button type="button" class="filter-tab" data-aba="json">3. Importar JSON pronto</button>
   </div>
 </div>
 
-<section id="painel-intake" class="panel">
-  <h2 class="panel-title">Extração automática a partir de texto bruto</h2>
-  <p class="panel-sub">Cole a ficha do Google Maps ou mensagens do WhatsApp. Campos ausentes ficam vazios para revisão.</p>
+<section id="painel-manual" class="panel">
+  <h2 class="panel-title">Cadastro rápido com preenchimento por IA</h2>
+  <p class="panel-sub">Cole a ficha do Google Maps ou mensagens do WhatsApp para preencher os campos abaixo em 1 clique, revise e salve.</p>
 
-  <div id="intake-feedback" class="alert" style="display: none;"></div>
-  <div id="intake-resultado" style="display: none; margin-bottom: 16px;"></div>
-
-  <form id="form-intake">
-    <div class="grid-2">
-      <div class="field">
-        <label for="intake-nicho">Nicho do comércio</label>
-        <select id="intake-nicho" name="nicho">
-          {% for n in nichos %}
-          <option value="{{ n.slug }}">{{ n.nome_exibicao }} ({{ n.slug }})</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="field">
-        <label for="intake-slug">Identificador / slug (opcional)</label>
-        <input id="intake-slug" name="slug" type="text" placeholder="Gerado automaticamente pelo nome se ficar vazio">
-      </div>
+  <div id="box-preencher-ia" style="padding: 14px; border: 1px solid var(--border, #d8dee6); border-radius: 10px; margin-bottom: 18px; background: rgba(15, 23, 42, 0.02);">
+    <div class="field" style="margin-bottom: 10px;">
+      <label for="preencher-ia-texto">Colar texto solto (Google Maps, ficha da empresa ou conversa do WhatsApp)</label>
+      <textarea id="preencher-ia-texto" rows="4" placeholder="Ex.: Serralheria Exemplo — Nota 4,9 (87 avaliações)&#10;Av. Paulista, 1000 - Bela Vista, São Paulo - SP&#10;Seg a Sex 8h às 18h · Portões automáticos, escadas e coberturas metálicas"></textarea>
     </div>
-
-    <div class="field">
-      <label for="intake-texto">Texto bruto do cliente</label>
-      <textarea id="intake-texto" name="texto_bruto" rows="8" placeholder="Ex.: Serralheria Exemplo&#10;Av. Paulista, 1000 - Bela Vista, São Paulo - SP&#10;WhatsApp: (11) 99999-8888&#10;Seg a Sex 8h às 18h&#10;Serviços: portão basculante, cobertura metálica..."></textarea>
+    <div class="actions-bar" style="margin-top: 0;">
+      <span class="field-hint">A IA preenche os inputs abaixo sem salvar ainda — campos ausentes ficam destacados para você completar.</span>
+      <button id="btn-preencher-ia" type="button" class="btn btn-primary">Preencher com IA</button>
     </div>
-
-    <div class="actions-bar">
-      <span class="field-hint">Salva diretamente como rascunho em inputs/&lt;slug&gt;/.</span>
-      <button id="btn-intake" type="submit" class="btn btn-primary">Extrair e criar rascunho</button>
-    </div>
-  </form>
-</section>
-
-<section id="painel-manual" class="panel" style="display: none;">
-  <h2 class="panel-title">Cadastro manual direto</h2>
-  <p class="panel-sub">Preencha os dados reais do cliente para criar o rascunho inicial.</p>
+    <div id="preencher-ia-feedback" class="alert" style="display: none; margin-top: 10px; margin-bottom: 0;"></div>
+  </div>
 
   <div id="manual-feedback" class="alert" style="display: none;"></div>
 
@@ -117,10 +94,37 @@
       </div>
     </div>
 
-    <div class="field">
-      <label for="man-endereco">Endereço completo *</label>
-      <input id="man-endereco" name="endereco_completo" type="text" required>
-      <span class="field-error" data-erro="endereco_completo"></span>
+    <div class="grid-3">
+      <div class="field" style="grid-column: span 2;">
+        <label for="man-endereco">Endereço completo *</label>
+        <input id="man-endereco" name="endereco_completo" type="text" required>
+        <span class="field-error" data-erro="endereco_completo"></span>
+      </div>
+      <div class="field">
+        <label for="man-motor">Motor visual</label>
+        <select id="man-motor" name="motor_visual">
+          <option value="v3_modular" selected>Motor v3 (Modular — padrão)</option>
+          <option value="v2_preset">Motor v2 (Preset clássico)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="man-nota">Nota no Google (opcional)</label>
+        <input id="man-nota" name="nota_google" type="text" placeholder="ex.: 4.9">
+        <span class="field-error" data-erro="nota_google"></span>
+      </div>
+      <div class="field">
+        <label for="man-total-av">Total de avaliações (opcional)</label>
+        <input id="man-total-av" name="total_avaliacoes" type="text" placeholder="ex.: 87">
+        <span class="field-error" data-erro="total_avaliacoes"></span>
+      </div>
+      <div class="field">
+        <label for="man-anos">Anos de experiência (opcional)</label>
+        <input id="man-anos" name="anos_experiencia" type="text" placeholder="ex.: 15">
+        <span class="field-error" data-erro="anos_experiencia"></span>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -138,7 +142,42 @@
 
     <div class="actions-bar">
       <span class="field-hint">Todos os campos marcados com * são validados pelo contrato ClientFacts.</span>
-      <button id="btn-manual" type="submit" class="btn btn-primary">Criar rascunho manual</button>
+      <button id="btn-manual" type="submit" class="btn btn-primary">Criar cliente</button>
+    </div>
+  </form>
+</section>
+
+<section id="painel-intake" class="panel" style="display: none;">
+  <h2 class="panel-title">Extração automática direta (cria rascunho em 1 passo)</h2>
+  <p class="panel-sub">Cole a ficha do Google Maps ou mensagens do WhatsApp. Campos ausentes ficam vazios para revisão.</p>
+
+  <div id="intake-feedback" class="alert" style="display: none;"></div>
+  <div id="intake-resultado" style="display: none; margin-bottom: 16px;"></div>
+
+  <form id="form-intake">
+    <div class="grid-2">
+      <div class="field">
+        <label for="intake-nicho">Nicho do comércio</label>
+        <select id="intake-nicho" name="nicho">
+          {% for n in nichos %}
+          <option value="{{ n.slug }}">{{ n.nome_exibicao }} ({{ n.slug }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="intake-slug">Identificador / slug (opcional)</label>
+        <input id="intake-slug" name="slug" type="text" placeholder="Gerado automaticamente pelo nome se ficar vazio">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="intake-texto">Texto bruto do cliente</label>
+      <textarea id="intake-texto" name="texto_bruto" rows="8" placeholder="Ex.: Serralheria Exemplo&#10;Av. Paulista, 1000 - Bela Vista, São Paulo - SP&#10;WhatsApp: (11) 99999-8888&#10;Seg a Sex 8h às 18h&#10;Serviços: portão basculante, cobertura metálica..."></textarea>
+    </div>
+
+    <div class="actions-bar">
+      <span class="field-hint">Salva diretamente como rascunho em inputs/&lt;slug&gt;/.</span>
+      <button id="btn-intake" type="submit" class="btn btn-primary">Extrair e criar rascunho</button>
     </div>
   </form>
 </section>
@@ -327,10 +366,11 @@
       fbManual.style.display = "";
     } finally {
       btnManual.disabled = false;
-      btnManual.textContent = "Criar rascunho manual";
+      btnManual.textContent = "Criar cliente";
     }
   });
 })();
 </script>
+<script src="/static/novo_preencher_ia.js"></script>
 <script src="/static/novo_json.js"></script>
 {% endblock %}

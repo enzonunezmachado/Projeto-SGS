@@ -14,6 +14,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
+from core.custom_overrides import montar_hub_previas_subpasta
 from core.presets import PRESETS_CURADOS
 from core.workspace import (
     WorkspaceError,
@@ -203,12 +204,15 @@ async def api_deploy_cloudflare(request: Request, slug: str) -> JSONResponse:
         )
 
     project_name = slug_limpo
+    modo_subpasta = False
     try:
         body = await request.json()
-        if isinstance(body, dict) and body.get("project_name") is not None:
-            cand = str(body.get("project_name")).strip().lower()
-            if cand:
-                project_name = cand
+        if isinstance(body, dict):
+            if body.get("project_name") is not None:
+                cand = str(body.get("project_name")).strip().lower()
+                if cand:
+                    project_name = cand
+            modo_subpasta = bool(body.get("modo_subpasta", False))
     except Exception:
         pass
 
@@ -221,7 +225,15 @@ async def api_deploy_cloudflare(request: Request, slug: str) -> JSONResponse:
             },
         )
 
-    cmd = _localizar_comando_wrangler(paths.dist_dir, project_name)
+    pasta_deploy = paths.dist_dir
+    if modo_subpasta:
+        try:
+            hub_root, _ = montar_hub_previas_subpasta(slug_limpo, base_dir=base_dir)
+            pasta_deploy = hub_root
+        except WorkspaceError as exc:
+            return JSONResponse(status_code=400, content={"ok": False, "erro": str(exc)})
+
+    cmd = _localizar_comando_wrangler(pasta_deploy, project_name)
     if cmd is None:
         return JSONResponse(
             status_code=400,
@@ -285,7 +297,8 @@ async def api_deploy_cloudflare(request: Request, slug: str) -> JSONResponse:
         return JSONResponse(status_code=400, content={"ok": False, "erro": msg, "saida": saida_resumo})
 
     match_url = _PAGES_DEV_URL_RE.search(saida_completa)
-    deploy_url = match_url.group(0).rstrip("/") if match_url else f"https://{project_name}.pages.dev"
+    base_url = match_url.group(0).rstrip("/") if match_url else f"https://{project_name}.pages.dev"
+    deploy_url = f"{base_url}/{slug_limpo}/" if modo_subpasta else base_url
     meta = registrar_deploy(slug_limpo, deploy_url, base_dir=base_dir)
 
     return JSONResponse(
@@ -295,6 +308,7 @@ async def api_deploy_cloudflare(request: Request, slug: str) -> JSONResponse:
             "slug": slug_limpo,
             "status": meta.status,
             "project_name": project_name,
+            "modo_subpasta": modo_subpasta,
             "deploy_url": meta.deploy_url,
             "saida": saida_resumo,
         },

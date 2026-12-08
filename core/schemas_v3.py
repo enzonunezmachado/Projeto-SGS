@@ -68,3 +68,20 @@ class DesignV3Config(BaseModel):
     ordem: OrdemSecoesV3 = "A"
     ajustes: AjustesV3 = Field(default_factory=AjustesV3)
     travas: list[TravaKeyV3] = Field(default_factory=list, max_length=10)
+
+
+class DirecaoArteV3AI(BaseModel):
+    """Sugestão opcional de direção de arte retornada pelo Gemini na chamada única de copy."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    dna: Optional[DNAId] = None
+    header: Optional[str] = Field(default=None, max_length=40)
+    hero: Optional[str] = Field(default=None, max_length=40)
+    servicos: Optional[str] = Field(default=None, max_length=40)
+    galeria: Optional[str] = Field(default=None, max_length=40)
+    avaliacoes: Optional[str] = Field(default=None, max_length=40)
+    qualificador: Optional[str] = Field(default=None, max_length=40)
+    rodape: Optional[str] = Field(default=None, max_length=40)
+    ordem: Optional[OrdemSecoesV3] = None
+    justificativa: Optional[str] = Field(default=None, max_length=180)

@@ -30,6 +30,9 @@
   <link rel="stylesheet" href="{{ google_fonts_fallback_url }}" />
   {% endif %}
   <link rel="stylesheet" href="{{ css_href | default('styles.css') }}" />
+  {% if tem_custom_css %}
+  <link rel="stylesheet" href="custom.css" />
+  {% endif %}
   <style>
     {% if font_face_css %}{{ font_face_css | safe }}{% endif %}
     :root {
@@ -43,6 +46,7 @@
     {{ json_ld_str | safe }}
   </script>
   {% endif %}
+  {% if custom_head_html %}{{ custom_head_html | safe }}{% endif %}
 </head>
 <body class="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--ink)]">
   <a
@@ -57,5 +61,6 @@
   <main id="conteudo-principal" class="flex-1">
     {% block content %}{% endblock %}
   </main>
+  {% if custom_body_html %}{{ custom_body_html | safe }}{% endif %}
 </body>
 </html>

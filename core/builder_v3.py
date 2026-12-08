@@ -39,6 +39,15 @@ from core.catalogo_v3 import (
     obter_servicos_v3,
     resolver_hero_v3,
 )
+from core.custom_overrides import (
+    aplicar_custom_css_no_dist,
+    carregar_custom_cliente,
+)
+from core.direcao_arte_v3 import (
+    montar_bloco_direcao_arte_prompt,
+    registrar_composicao_v3,
+    resolver_design_inicial_v3,
+)
 from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.presets import LogoProtection
@@ -161,9 +170,6 @@ def construir_site_v3(
         raise BuilderError(f"Templates do Motor v3 não encontrados em {pasta_blocos / 'v3'}.")
 
     design = facts.design_v3
-    dna = obter_dna(dna_override or (design.dna if design else None))
-    ordem_chave = design.ordem if design else "A"
-    section_order = ORDENS_V3.get(ordem_chave, ORDENS_V3["A"])
     modo_logo_solicitado: LogoModoV3 = logo_modo_override or (design.logo_modo if design else "auto")
 
     logo_original_path = _localizar_logo_original(
@@ -194,6 +200,9 @@ def construir_site_v3(
             max_galeria=12,
         )
 
+    hero_img_abs = (dist_dir / assets.hero_rel_path) if assets.hero_rel_path else None
+    qtd_fotos_totais = len(assets.galeria_rel_paths) + (1 if assets.hero_rel_path else 0)
+
     if copy_override is not None:
         outcome = WriterOutcome(
             copy=copy_override,
@@ -204,6 +213,11 @@ def construir_site_v3(
             cache_path=pasta_cache / f"{facts.slug}_copy.json",
         )
     else:
+        contexto_v3 = (
+            montar_bloco_direcao_arte_prompt(facts, qtd_fotos=qtd_fotos_totais, base_dir=base_dir)
+            if not sem_ia
+            else None
+        )
         try:
             outcome = gerar_copy_site(
                 facts,
@@ -213,11 +227,33 @@ def construir_site_v3(
                 force_refresh=forcar_ia,
                 sem_ia=sem_ia,
                 client=ai_client,
+                contexto_v3=contexto_v3,
             )
         except AIWriterError as exc:
             raise BuilderError(str(exc)) from exc
 
     copy = outcome.copy
+    if design is None and dna_override is None and facts.motor_visual == "v3_modular":
+        design = resolver_design_inicial_v3(
+            facts,
+            copy.direcao_arte_v3,
+            hero_image_abs=hero_img_abs,
+            qtd_fotos_galeria=len(assets.galeria_rel_paths),
+            base_dir=base_dir,
+        )
+        # Persiste o design inicial no workspace do cliente (se existir em inputs/)
+        if (base_dir / "inputs" / facts.slug / "dados.json").is_file():
+            from core.workspace import salvar_cliente
+
+            salvar_cliente(
+                facts.slug,
+                facts.model_copy(update={"motor_visual": "v3_modular", "design_v3": design}),
+                base_dir=base_dir,
+            )
+
+    dna = obter_dna(dna_override or (design.dna if design else None))
+    ordem_chave = design.ordem if design else "A"
+    section_order = ORDENS_V3.get(ordem_chave, ORDENS_V3["A"])
     usar_logo_no_tema = bool(not facts.forcar_wordmark and logo_original_path is not None)
     cores_para_tema = cores_logo_bruta if usar_logo_no_tema else (None, None)
     if (
@@ -278,7 +314,6 @@ def construir_site_v3(
     )
 
     header_spec = obter_header_v3(header_override or (design.blocos.header if design else None))
-    hero_img_abs = (dist_dir / assets.hero_rel_path) if assets.hero_rel_path else None
     hero_res = resolver_hero_v3(
         hero_override or (design.blocos.hero if design else None),
         hero_image_abs=hero_img_abs,
@@ -290,6 +325,9 @@ def construir_site_v3(
     avaliacoes_spec = obter_avaliacoes_v3(avaliacoes_override or (design.blocos.avaliacoes if design else None))
     qualificador_spec = obter_qualificador_v3(qualificador_override or (design.blocos.qualificador if design else None))
     rodape_spec = obter_rodape_v3(rodape_override or (design.blocos.rodape if design else None))
+
+    custom_overrides = carregar_custom_cliente(facts.slug, base_dir=base_dir, client_dir=client_dir)
+    tem_custom_css = aplicar_custom_css_no_dist(custom_overrides, dist_dir)
 
     env = Environment(
         loader=FileSystemLoader(str(pasta_blocos)),
@@ -308,6 +346,9 @@ def construir_site_v3(
         google_fonts_fallback_url=google_fonts_fallback_url,
         json_ld_str=json_ld_str,
         css_href="styles.css",
+        tem_custom_css=tem_custom_css,
+        custom_head_html=custom_overrides.head_html,
+        custom_body_html=custom_overrides.body_html,
         section_order=section_order,
         logo_protection=logo_protection,
         deploy_url=deploy_url,
@@ -343,15 +384,21 @@ def construir_site_v3(
     index_path = dist_dir / "index.html"
     index_path.write_text(html, encoding="utf-8")
 
+    from core.builder import BASE_DIR as REPO_BASE_DIR
+
     css_path = dist_dir / "styles.css"
     compilador = css_compiler or compilar_tailwind
+    tw_base_dir = base_dir if (base_dir / "bin").is_dir() else REPO_BASE_DIR
     css_bytes = compilador(
         tokens_v3_path,
         css_path,
-        base_dir=base_dir,
+        base_dir=tw_base_dir,
         tailwind_bin=tailwind_bin,
         content_html_path=index_path,
     )
+
+    if design is not None and not facts.slug.startswith("teste-") and dist_dir.parent.name == "dist":
+        registrar_composicao_v3(facts, design, base_dir=base_dir)
 
     return BuildResult(
         slug=facts.slug,

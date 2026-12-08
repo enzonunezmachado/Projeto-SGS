@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from core import intake_parser
 from core.compositor_v3 import resumir_receita_v3
+from core.custom_overrides import carregar_custom_cliente
 from core.intake_parser import IntakeParserError, normalizar_telefone_br
 from core.presets import PRESETS_CURADOS, resolver_preset
 from core.schemas import ClientFacts
@@ -210,6 +211,11 @@ def _normalizar_payload_edicao(
             val_bool = raw.get(campo_bool)
             dados[campo_bool] = val_bool in (True, "true", "True", "1", "on")
 
+    if "motor_visual" in raw:
+        mv = _limpar_opt_str(raw.get("motor_visual"))
+        if mv in ("v2_preset", "v3_modular"):
+            dados["motor_visual"] = mv
+
     dados["slug"] = slug
     return dados
 
@@ -355,6 +361,7 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
     logo_arq, fotos = descobrir_midia_cliente(paths.inputs_dir, avisar_truncamento=False)
     preset_efetivo = resolver_preset(facts).nome
     resumo_v3 = resumir_receita_v3(facts.design_v3) if facts.design_v3 is not None else None
+    custom_estado = carregar_custom_cliente(slug_limpo, base_dir=base_dir)
     modelo_raw = (request.query_params.get("modelo_escolhido") or "").strip()
     modelo_escolhido = modelo_raw if modelo_raw.isdigit() and 1 <= int(modelo_raw) <= 30 else None
 
@@ -368,6 +375,7 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
             "presets": list(PRESETS_CURADOS.values()),
             "preset_efetivo": preset_efetivo,
             "resumo_v3": resumo_v3,
+            "custom_estado": custom_estado,
             "modelo_escolhido": modelo_escolhido,
             "nichos": _listar_nichos(base_dir),
             "servicos_texto": "\n".join(facts.servicos_brutos),
