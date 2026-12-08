@@ -1,5 +1,6 @@
 {% set lbl = niche.labels %}
 {% if assets.galeria_rel_paths %}
+{% set total_fotos = assets.galeria_rel_paths | length %}
 <section id="galeria" class="v3-section bg-[var(--surface)]" data-galeria-variante="galeria_mosaico">
   <div class="v3-container">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -10,15 +11,17 @@
         </h2>
       </div>
       <p class="text-xs font-medium text-[var(--muted)] sm:text-sm">
-        {{ assets.galeria_rel_paths | length }} fotos reais {{ lbl.galeria_unidade }}
+        {{ total_fotos }} fotos reais {{ lbl.galeria_unidade }}
       </p>
     </div>
 
-    <div class="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
+    <div class="mt-8 grid grid-cols-2 gap-3 sm:mt-9 sm:gap-4 lg:grid-cols-12" data-mosaico-grid>
       {% for foto in assets.galeria_rel_paths %}
-      {% set destaque = loop.first and (assets.galeria_rel_paths | length >= 4) %}
+      {% set destaque = loop.first and (total_fotos >= 4) %}
+      {% set oculta_mobile = loop.index > 4 %}
       <figure
-        class="v3-card reveal overflow-hidden {% if destaque %}sm:col-span-2 lg:col-span-8 lg:row-span-2{% else %}lg:col-span-4{% endif %}"
+        class="v3-card reveal overflow-hidden {% if destaque %}col-span-2 lg:col-span-8 lg:row-span-2{% else %}col-span-1 lg:col-span-4{% endif %} {% if oculta_mobile %}hidden sm:block{% endif %}"
+        {% if oculta_mobile %}data-mosaico-extra{% endif %}
       >
         <img
           src="{{ foto }}"
@@ -27,11 +30,31 @@
           height="675"
           loading="lazy"
           decoding="async"
-          class="{% if destaque %}aspect-[4/3] h-full w-full object-cover lg:aspect-auto lg:min-h-[420px]{% else %}aspect-[4/3] h-full w-full object-cover{% endif %}"
+          class="{% if destaque %}aspect-[16/10] h-full w-full object-cover sm:aspect-[4/3] lg:aspect-auto lg:min-h-[420px]{% else %}aspect-[4/3] h-full w-full object-cover{% endif %}"
         />
       </figure>
       {% endfor %}
     </div>
+
+    {% if total_fotos > 4 %}
+    <div class="mt-5 text-center sm:hidden">
+      <button type="button" class="v3-btn-secondary w-full" data-mosaico-expandir>
+        Ver todas as {{ total_fotos }} fotos
+      </button>
+    </div>
+    <script>
+      (function () {
+        var btn = document.querySelector('[data-mosaico-expandir]');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-mosaico-extra]').forEach(function (el) {
+            el.classList.remove('hidden');
+          });
+          btn.hidden = true;
+        });
+      })();
+    </script>
+    {% endif %}
   </div>
 </section>
 {% endif %}

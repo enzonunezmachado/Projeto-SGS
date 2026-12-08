@@ -40,6 +40,9 @@ from core.galeria_blocos import construir_bancada_blocos
 from core.galeria_fixtures_data import obter_facts_e_copy_perfil
 from core.galeria_teste import garantir_fixtures_galeria
 from core.image_processor import processar_midia_cliente
+from core.schemas import ClientFacts
+from core.schemas_v3 import BlocosV3, DesignV3Config
+from core.workspace import carregar_cliente, salvar_cliente
 from painel_web.app import criar_app
 
 
@@ -51,9 +54,9 @@ def _fake_css_compiler(_tokens: Path, out_css: Path, **_kwargs) -> int:
 class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
     """Valida 14 variantes de corpo, suporte 6-12 fotos, chips de toque, mapa lazy e aba Blocos."""
 
-    def test_catalogo_completo_22_variantes_templates_e_aliases(self) -> None:
-        self.assertEqual(len(ORDEM_SERVICOS_V3), 4)
-        self.assertEqual(len(ORDEM_GALERIAS_V3), 3)
+    def test_catalogo_completo_24_variantes_templates_e_aliases(self) -> None:
+        self.assertEqual(len(ORDEM_SERVICOS_V3), 5)
+        self.assertEqual(len(ORDEM_GALERIAS_V3), 4)
         self.assertEqual(len(ORDEM_AVALIACOES_V3), 3)
         self.assertEqual(len(ORDEM_QUALIFICADORES_V3), 2)
         self.assertEqual(len(ORDEM_RODAPES_V3), 2)
@@ -67,7 +70,7 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
             *QUALIFICADORES_V3.values(),
             *RODAPES_V3.values(),
         )
-        self.assertEqual(len(todas), 22)
+        self.assertEqual(len(todas), 24)
 
         blocos_dir = BASE_DIR / "blocos"
         for spec in todas:
@@ -79,8 +82,10 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
         # Aliases retrocompatíveis (Etapas 1-3 -> Etapa 4)
         self.assertEqual(obter_servicos_v3("services_v3").id, "servicos_grade")
         self.assertEqual(obter_servicos_v3("bento").id, "servicos_bento")
+        self.assertEqual(obter_servicos_v3("carrossel").id, "servicos_carrossel")
         self.assertEqual(obter_galeria_v3("gallery_v3").id, "galeria_mosaico")
         self.assertEqual(obter_galeria_v3("miniaturas").id, "galeria_destaque_miniaturas")
+        self.assertEqual(obter_galeria_v3("cinema").id, "galeria_faixa_cinema")
         self.assertEqual(obter_avaliacoes_v3("reviews_v3").id, "avaliacoes_grade")
         self.assertEqual(obter_qualificador_v3("qualifier_v3").id, "qualificador_etapas")
         self.assertEqual(obter_qualificador_v3("chips").id, "qualificador_chips_toque")
@@ -195,6 +200,12 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
                 self.assertIn(f'data-servicos-variante="{sid}"', html)
                 self.assertEqual(res.services_template, SERVICOS_V3[sid].template)
                 self.assertLessEqual(res.ctas_count, 4)
+                if sid == "servicos_grade" and len(copy.servicos) == 4:
+                    # 4 serviços em 2x2 no PC (zero card órfão) + swipe horizontal no celular
+                    self.assertIn("lg:grid-cols-2", html)
+                    self.assertIn("v3-mobile-swipe", html)
+                if sid == "servicos_carrossel":
+                    self.assertIn("data-srv-carrossel-track", html)
 
             for aid in ORDEM_AVALIACOES_V3:
                 res, html = _build(f"av_{aid}", avaliacoes_override=aid)
@@ -276,7 +287,7 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
                     f"Padrão proibido '{padrao.pattern}' encontrado em {path.relative_to(BASE_DIR)}",
                 )
 
-    def test_bancada_blocos_14_variantes_rotas_e_seguranca(self) -> None:
+    def test_bancada_blocos_16_variantes_rotas_e_seguranca(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)
             celulas = construir_bancada_blocos(
@@ -287,9 +298,9 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
                 usar_rembg=False,
                 css_compiler=_fake_css_compiler,
             )
-            self.assertEqual(len(celulas), 14)
+            self.assertEqual(len(celulas), 16)
             galerias = [c for c in celulas if c["categoria"] == "galeria"]
-            self.assertEqual(len(galerias), 3)
+            self.assertEqual(len(galerias), 4)
             for g in galerias:
                 self.assertGreaterEqual(g["fotos_galeria"], 11)
 
@@ -299,6 +310,8 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
             pagina = client.get("/galeria-teste?aba=blocos&dna_blocos=editorial&perfil_blocos=teste-texturizado")
             self.assertEqual(pagina.status_code, 200)
             self.assertIn("Blocos do Corpo", pagina.text)
+            self.assertIn("servicos_carrossel", pagina.text)
+            self.assertIn("galeria_faixa_cinema", pagina.text)
             self.assertIn("qualificador_chips_toque", pagina.text)
             self.assertIn("rodape_mapa_dividido", pagina.text)
 
@@ -307,6 +320,12 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
             )
             self.assertEqual(prev_chips.status_code, 200)
             self.assertIn('data-qualificador-variante="qualificador_chips_toque"', prev_chips.text)
+
+            prev_cinema = client.get(
+                "/galeria-teste/blocos-preview/editorial/teste-texturizado/galeria/galeria_faixa_cinema/"
+            )
+            self.assertEqual(prev_cinema.status_code, 200)
+            self.assertIn('data-galeria-variante="galeria_faixa_cinema"', prev_cinema.text)
 
             prev_rod = client.get(
                 "/galeria-teste/blocos-preview/editorial/teste-texturizado/rodape/rodape_mapa_dividido/"
@@ -326,6 +345,72 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
 
             bad_post = client.post("/api/galeria-teste/gerar-blocos", json={"categoria": "inexistente"})
             self.assertEqual(bad_post.status_code, 400)
+
+    def test_editor_rapido_avaliacoes_reais_preserva_layout_travado(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            design_travado = DesignV3Config(
+                dna="industrial",
+                seed=909,
+                blocos=BlocosV3(
+                    servicos="servicos_carrossel",
+                    galeria="galeria_faixa_cinema",
+                ),
+                travas=["dna", "servicos"],
+            )
+            facts = ClientFacts(
+                slug="serralheria-reviews",
+                nicho="serralheria",
+                nome_empresa="Serralheria Forte",
+                whatsapp_e164="5511999998888",
+                telefone_exibicao="(11) 99999-8888",
+                cidade="Embu das Artes",
+                uf="SP",
+                bairro="Centro",
+                endereco_completo="Av. Elias Yazbek, 1200 - Centro, Embu das Artes - SP",
+                horario_funcionamento="Seg a Sex 08h às 18h",
+                servicos_brutos=["Portão basculante", "Estrutura metálica"],
+                motor_visual="v3_modular",
+                design_v3=design_travado,
+            )
+            salvar_cliente("serralheria-reviews", facts, base_dir=workspace)
+
+            app = criar_app(base_dir=workspace)
+            client = TestClient(app)
+
+            pagina = client.get("/clientes/serralheria-reviews")
+            self.assertEqual(pagina.status_code, 200)
+            self.assertIn("Avaliações reais do Google", pagina.text)
+
+            texto_longo = "Atendimento excelente e instalação muito limpa no portão basculante. " * 6
+            r_add = client.post(
+                "/api/clientes/serralheria-reviews/avaliacoes",
+                json={
+                    "autor": "Carlos Eduardo",
+                    "nota": 5,
+                    "texto": texto_longo,
+                    "data_relativa": "há 1 mês",
+                },
+            )
+            self.assertEqual(r_add.status_code, 200)
+            payload = r_add.json()
+            self.assertTrue(payload["ok"])
+            self.assertEqual(len(payload["avaliacoes"]), 1)
+            self.assertLessEqual(len(payload["avaliacoes"][0]["texto"]), 240)
+
+            r_list = client.get("/api/clientes/serralheria-reviews/avaliacoes")
+            self.assertEqual(r_list.status_code, 200)
+            self.assertEqual(r_list.json()["avaliacoes"][0]["autor"], "Carlos Eduardo")
+
+            recarregado, _ = carregar_cliente("serralheria-reviews", base_dir=workspace)
+            self.assertEqual(len(recarregado.avaliacoes_reais), 1)
+            self.assertIsNotNone(recarregado.design_v3)
+            self.assertEqual(recarregado.design_v3.dna, "industrial")
+            self.assertEqual(recarregado.design_v3.blocos.servicos, "servicos_carrossel")
+
+            r_del = client.delete("/api/clientes/serralheria-reviews/avaliacoes/0")
+            self.assertEqual(r_del.status_code, 200)
+            self.assertEqual(len(r_del.json()["avaliacoes"]), 0)
 
 
 if __name__ == "__main__":

@@ -81,6 +81,14 @@ SERVICOS_V3: dict[str, BlocoVarianteSpec] = {
         template="v3/servicos/servicos_abas.html",
         familia_layout="abas_interativas",
     ),
+    "servicos_carrossel": BlocoVarianteSpec(
+        id="servicos_carrossel",
+        categoria="servicos",
+        nome="Carrossel Deslizante",
+        descricao="Deck horizontal com setas e loop suave tanto no PC quanto no celular (zero card órfão).",
+        template="v3/servicos/servicos_carrossel.html",
+        familia_layout="carrossel_servicos",
+    ),
 }
 
 ORDEM_SERVICOS_V3: tuple[str, ...] = (
@@ -88,6 +96,7 @@ ORDEM_SERVICOS_V3: tuple[str, ...] = (
     "servicos_bento",
     "servicos_lista_numerada",
     "servicos_abas",
+    "servicos_carrossel",
 )
 
 GALERIAS_V3: dict[str, BlocoVarianteSpec] = {
@@ -121,12 +130,23 @@ GALERIAS_V3: dict[str, BlocoVarianteSpec] = {
         min_fotos=1,
         max_fotos=12,
     ),
+    "galeria_faixa_cinema": BlocoVarianteSpec(
+        id="galeria_faixa_cinema",
+        categoria="galeria",
+        nome="Slide Cinema 16:9",
+        descricao="Apresentação em tela única 16:9 com setas, índice numerado e swipe fluido no celular.",
+        template="v3/galerias/galeria_faixa_cinema.html",
+        familia_layout="faixa_cinema",
+        min_fotos=1,
+        max_fotos=12,
+    ),
 }
 
 ORDEM_GALERIAS_V3: tuple[str, ...] = (
     "galeria_carrossel",
     "galeria_mosaico",
     "galeria_destaque_miniaturas",
+    "galeria_faixa_cinema",
 )
 
 AVALIACOES_V3: dict[str, BlocoVarianteSpec] = {
@@ -216,6 +236,7 @@ ALIASES_SERVICOS_V3: dict[str, str] = {
     "bento": "servicos_bento",
     "lista_numerada": "servicos_lista_numerada",
     "abas": "servicos_abas",
+    "carrossel": "servicos_carrossel",
 }
 
 ALIASES_GALERIA_V3: dict[str, str] = {
@@ -224,6 +245,8 @@ ALIASES_GALERIA_V3: dict[str, str] = {
     "mosaico": "galeria_mosaico",
     "destaque_miniaturas": "galeria_destaque_miniaturas",
     "miniaturas": "galeria_destaque_miniaturas",
+    "faixa_cinema": "galeria_faixa_cinema",
+    "cinema": "galeria_faixa_cinema",
 }
 
 ALIASES_AVALIACOES_V3: dict[str, str] = {

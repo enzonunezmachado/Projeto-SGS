@@ -447,3 +447,27 @@
   background-color: var(--accent);
 }
 
+/* Mobile-first anti-fadiga: cards deslizam na horizontal no celular e viram grade no PC */
+@media (max-width: 639px) {
+  .v3-mobile-swipe {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.875rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .v3-mobile-swipe::-webkit-scrollbar {
+    display: none;
+  }
+
+  .v3-mobile-swipe > * {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+}
+
+

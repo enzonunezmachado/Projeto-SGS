@@ -1,0 +1,61 @@
+<section class="panel" id="painel-avaliacoes-reais" data-slug="{{ facts.slug }}">
+  <div class="panel-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+    <div>
+      <h2 class="panel-title" style="margin-bottom:2px;">Avaliações reais do Google</h2>
+      <p class="field-hint" style="margin:0;">
+        Copie o nome e o depoimento do Google Maps e cole aqui (até 6 avaliações, 0 tokens de IA, sem mexer no layout).
+      </p>
+    </div>
+    <span class="mono" id="av-contador" style="font-size:12px;opacity:.75;">
+      {{ facts.avaliacoes_reais | length }}/6 salvas
+    </span>
+  </div>
+
+  <div id="av-feedback" class="alert" style="display:none;margin-bottom:12px;"></div>
+
+  <div class="grid-3" style="margin-bottom:10px;">
+    <div class="field">
+      <label for="av-autor">Nome da pessoa *</label>
+      <input id="av-autor" type="text" maxlength="60" placeholder="Ex: Carlos Eduardo M.">
+    </div>
+    <div class="field">
+      <label for="av-nota">Nota *</label>
+      <select id="av-nota">
+        <option value="5" selected>5 estrelas (★★★★★)</option>
+        <option value="4">4 estrelas (★★★★)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="av-data">Quando (opcional)</label>
+      <input id="av-data" type="text" maxlength="30" placeholder="Ex: há 2 meses">
+    </div>
+  </div>
+
+  <div class="field" style="margin-bottom:10px;">
+    <label for="av-texto">Texto copiado do Google *</label>
+    <textarea id="av-texto" rows="3" maxlength="240" placeholder="Cole aqui o depoimento real do cliente..."></textarea>
+  </div>
+
+  <div class="actions-bar" style="margin-bottom:16px;">
+    <span class="field-hint">Salva na hora no JSON do cliente. Depois clique em "Atualizar site" no topo.</span>
+    <button id="btn-av-adicionar" type="button" class="btn btn-primary">+ Adicionar avaliação</button>
+  </div>
+
+  <div id="av-lista" style="display:grid;gap:10px;">
+    {% if facts.avaliacoes_reais %}
+      {% for rev in facts.avaliacoes_reais %}
+      <article class="av-item" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--border, #d8dee6);border-radius:8px;">
+        <div>
+          <div style="font-size:13px;font-weight:600;">
+            {{ rev.autor }} · {{ "★" * rev.nota }}{% if rev.data_relativa %} · <span style="font-weight:400;opacity:.75;">{{ rev.data_relativa }}</span>{% endif %}
+          </div>
+          <p style="margin:4px 0 0;font-size:13px;line-height:1.45;">“{{ rev.texto }}”</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-av-remover="{{ loop.index0 }}">Remover</button>
+      </article>
+      {% endfor %}
+    {% else %}
+      <p class="field-hint" style="margin:0;">Nenhuma avaliação cadastrada ainda. Cole a primeira acima.</p>
+    {% endif %}
+  </div>
+</section>

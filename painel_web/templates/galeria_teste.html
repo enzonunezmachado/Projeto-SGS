@@ -22,7 +22,7 @@
       Gerar / Atualizar Topo (8 peças)
     </button>
     <button id="btn-gerar-blocos" type="button" class="btn btn-primary is-hidden">
-      Gerar / Atualizar Blocos (14)
+      Gerar / Atualizar Blocos (16)
     </button>
   </div>
 </div>
@@ -62,7 +62,7 @@
     data-aba-btn="blocos"
     aria-selected="false"
   >
-    Blocos do Corpo <span class="mono">(14)</span>
+    Blocos do Corpo <span class="mono">(16)</span>
   </button>
 </div>
 
@@ -164,7 +164,7 @@
     <div class="control-group is-hidden" data-only-aba="blocos">
       <span class="control-label">Categoria</span>
       <div class="filter-tabs" role="group" aria-label="Filtrar categoria de bloco">
-        <button type="button" class="filter-tab ativo" data-blocos-cat-filter="todas">Todas (14)</button>
+        <button type="button" class="filter-tab ativo" data-blocos-cat-filter="todas">Todas (16)</button>
         {% for cat in categorias_corpo %}
         <button type="button" class="filter-tab" data-blocos-cat-filter="{{ cat.id }}">
           {{ cat.titulo }} ({{ cat.variantes | length }})

@@ -10,7 +10,7 @@
     dna: raiz.getAttribute("data-dna-blocos") || "clean",
     perfil: raiz.getAttribute("data-perfil-blocos") || "teste-texturizado",
     filtroCat: "todas",
-    carregado: Number(raiz.getAttribute("data-blocos-prontos") || "0") >= 14,
+    carregado: Number(raiz.getAttribute("data-blocos-prontos") || "0") >= 16,
   };
 
   function mostrarFeedback(tipo, texto) {

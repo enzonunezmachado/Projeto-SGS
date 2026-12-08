@@ -1,5 +1,6 @@
 {% from "icons.html" import render_icon %}
 {% set lbl = niche.labels %}
+{% set qtd = copy.servicos | length %}
 <section id="servicos" class="v3-section bg-[var(--surface)]" data-servicos-variante="servicos_bento">
   <div class="v3-container">
     <div class="flex flex-col gap-4 border-b border-[var(--border)] pb-8 lg:flex-row lg:items-end lg:justify-between">
@@ -12,12 +13,26 @@
       </p>
     </div>
 
-    <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-6">
+    <p class="mt-6 text-xs font-medium text-[var(--muted)] sm:hidden">
+      Deslize para o lado para ver todos os serviços →
+    </p>
+
+    <div class="v3-mobile-swipe mt-3 grid gap-5 sm:mt-10 sm:grid-cols-2 md:grid-cols-6">
       {% for item in copy.servicos %}
       {% set destaque = loop.first %}
-      {% set largo = (loop.index == 4 and copy.servicos|length == 4) or (loop.index == 5 and copy.servicos|length == 5) %}
+      {% if qtd == 2 %}
+        {% set span_cls = 'md:col-span-3' %}
+      {% elif qtd == 3 %}
+        {% set span_cls = 'md:col-span-6' if loop.first else 'md:col-span-3' %}
+      {% elif qtd == 4 %}
+        {% set span_cls = 'md:col-span-4' if (loop.index == 1 or loop.index == 4) else 'md:col-span-2' %}
+      {% elif qtd == 5 %}
+        {% set span_cls = 'md:col-span-4' if loop.first else 'md:col-span-2' %}
+      {% else %}
+        {% set span_cls = 'md:col-span-4' if loop.first else ('md:col-span-2' if loop.index == 2 else 'md:col-span-3') %}
+      {% endif %}
       <article
-        class="reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7 {% if destaque %}v3-surface-deep border v3-border-deep md:col-span-4{% elif largo %}v3-card md:col-span-4{% else %}v3-card md:col-span-2{% endif %}"
+        class="reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7 {{ span_cls }} {% if destaque %}v3-surface-deep border v3-border-deep{% else %}v3-card{% endif %}"
       >
         <div>
           <div class="flex items-center justify-between gap-3">

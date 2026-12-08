@@ -1,6 +1,8 @@
 {% from "icons.html" import render_icon %}
 {% set lbl = niche.labels %}
 {% set centro = (ajustes_v3 is defined and ajustes_v3 and ajustes_v3.alinhamento_titulo == 'centro') %}
+{% set qtd = copy.servicos | length %}
+{% set grid_cols = 'sm:grid-cols-2 lg:grid-cols-2' if qtd in [2, 4] else ('sm:grid-cols-2 lg:grid-cols-6' if qtd == 5 else 'sm:grid-cols-2 lg:grid-cols-3') %}
 <section id="servicos" class="v3-section bg-[var(--surface)]" data-servicos-variante="servicos_grade">
   <div class="v3-container">
     <div class="max-w-2xl {% if centro %}mx-auto text-center{% endif %}">
@@ -11,9 +13,14 @@
       </p>
     </div>
 
-    <div class="v3-grid-matrix mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <p class="mt-6 text-xs font-medium text-[var(--muted)] sm:hidden">
+      Deslize para o lado para ver os {{ qtd }} serviços →
+    </p>
+
+    <div class="v3-grid-matrix v3-mobile-swipe mt-3 grid gap-5 sm:mt-10 {{ grid_cols }}">
       {% for item in copy.servicos %}
-      <article class="v3-card reveal flex flex-col justify-between p-6">
+      {% set span_5 = ('lg:col-span-2' if loop.index <= 3 else 'lg:col-span-3') if qtd == 5 else '' %}
+      <article class="v3-card reveal flex flex-col justify-between p-6 {{ span_5 }}">
         <div>
           <div class="flex items-center justify-between gap-3">
             <span class="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]">
