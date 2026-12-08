@@ -90,7 +90,7 @@ def _copy_teste() -> SiteCopyAI:
                 "titulo": "Monte seu orçamento",
                 "subtitulo": "Escolha o serviço para adiantar seu atendimento.",
                 "etapa1_pergunta": "Qual serviço você precisa?",
-                "etapa1_opcoes": ["Portão Basculante", "Corrimão", "Cobertura"],
+                "etapa1_opcoes": ["Portão Basculante", "Portão Deslizante", "Corrimão", "Cobertura"],
                 "etapa1_opcao_indeciso": "Ainda estou avaliando",
                 "etapa2_pergunta": "Qual o porte aproximado?",
                 "etapa2_opcoes": ["Até 3m", "3m a 6m", "Acima de 6m"],
@@ -99,10 +99,22 @@ def _copy_teste() -> SiteCopyAI:
                 "cta_label": "Enviar no WhatsApp",
             },
             "faq": [
-                {"pergunta": "Fazem medição no local?", "resposta": "Sim, agendamos visita técnica."},
-                {"pergunta": "Atendem residências?", "resposta": "Sim, casas e empresas."},
-                {"pergunta": "Dão garantia?", "resposta": "Sim, garantia estrutural."},
-                {"pergunta": "Como pedir orçamento?", "resposta": "Direto pelo WhatsApp."},
+                {
+                    "pergunta": "Vocês fazem medição no local?",
+                    "resposta": "Sim, agendamos visita técnica presencial para conferir medidas exatas antes da fabricação.",
+                },
+                {
+                    "pergunta": "Atendem residências e comércios?",
+                    "resposta": "Sim, atendemos casas, condomínios, lojas e galpões com instalação completa e equipe própria.",
+                },
+                {
+                    "pergunta": "Os serviços possuem garantia?",
+                    "resposta": "Sim, oferecemos garantia estrutural de fabricação e instalação em todos os projetos entregues.",
+                },
+                {
+                    "pergunta": "Como posso pedir um orçamento?",
+                    "resposta": "Basta chamar direto no WhatsApp informando o serviço desejado e o bairro para agilizar o cálculo.",
+                },
             ],
             "cta_final": {
                 "headline": "Peça seu orçamento direto",

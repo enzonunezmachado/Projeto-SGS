@@ -25,7 +25,7 @@ from core.logo_modes import (
     rgb_para_cielab,
 )
 from core.schemas import ClientFacts
-from core.schemas_v3 import DesignV3Config
+from core.schemas_v3 import BlocosV3, DesignV3Config
 from core.workspace import carregar_cliente, salvar_cliente
 from painel_web.app import criar_app
 
@@ -238,10 +238,9 @@ class TestMotorV3Etapa2LogoModes(unittest.TestCase):
             design_travado = DesignV3Config(
                 dna="editorial",
                 seed=777,
-                header_variante="centralizado",
-                hero_variante="split",
                 logo_modo="auto",
-                ordem_secoes=["hero", "services", "gallery", "reviews", "footer"],
+                blocos=BlocosV3(header="centralizado", hero="split"),
+                ordem="B",
                 travas=["dna", "hero"],
             )
             facts = ClientFacts(
@@ -283,8 +282,9 @@ class TestMotorV3Etapa2LogoModes(unittest.TestCase):
             # Layout travado permanece 100% intacto
             self.assertEqual(facts_recarregado.design_v3.dna, "editorial")
             self.assertEqual(facts_recarregado.design_v3.seed, 777)
-            self.assertEqual(facts_recarregado.design_v3.header_variante, "centralizado")
-            self.assertEqual(facts_recarregado.design_v3.hero_variante, "split")
+            self.assertEqual(facts_recarregado.design_v3.blocos.header, "centralizado")
+            self.assertEqual(facts_recarregado.design_v3.blocos.hero, "split")
+            self.assertEqual(facts_recarregado.design_v3.ordem, "B")
             self.assertEqual(facts_recarregado.design_v3.travas, ["dna", "hero"])
             self.assertTrue(facts_recarregado.manter_fundo_logo)
             self.assertFalse(facts_recarregado.forcar_wordmark)

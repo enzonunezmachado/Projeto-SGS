@@ -220,7 +220,7 @@ def _perfil_texturizado() -> tuple[ClientFacts, SiteCopyAI]:
                 {"valor": "45°", "rotulo": "Acabamento meia-esquadria", "icone": "ruler"},
                 {"valor": "Na obra", "rotulo": "Medição e assentamento", "icone": "building-2"},
             ],
-            "servicos_titulo": "Peças sob medida em pedra natural e quartzo",
+            "servicos_titulo": "Peças em pedra natural e quartzo",
             "servicos": [
                 {
                     "titulo": "Bancadas de Cozinha",
