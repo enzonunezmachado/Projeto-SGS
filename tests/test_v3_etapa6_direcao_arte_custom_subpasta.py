@@ -75,7 +75,7 @@ def _criar_midias_basicas(client_dir: Path, *, hero_largo: bool = True) -> None:
 
 
 def _facts_concorrente(slug: str, nome: str, cidade: str = "Campinas") -> ClientFacts:
-    base_facts, _ = obter_facts_e_copy_perfil("industrial")
+    base_facts, _ = obter_facts_e_copy_perfil("teste-ideal")
     return base_facts.model_copy(
         update={
             "slug": slug,
@@ -94,7 +94,7 @@ class TestMotorV3Etapa6(unittest.TestCase):
     """Valida todos os entregáveis da Etapa 6 sem depender de API externa."""
 
     def test_direcao_arte_e_antirepeticao_dois_concorrentes_mesma_cidade(self) -> None:
-        _, copy_base = obter_facts_e_copy_perfil("industrial")
+        _, copy_base = obter_facts_e_copy_perfil("teste-ideal")
         sugestao_repetida = DirecaoArteV3AI(
             dna="industrial",
             header="header_faixa_utilidade",
@@ -222,7 +222,7 @@ class TestMotorV3Etapa6(unittest.TestCase):
             self.assertNotEqual(design.blocos.hero, "hero_foto_cheia")
 
     def test_custom_overrides_sobrevive_rebuilds_e_respeita_limites(self) -> None:
-        _, copy_base = obter_facts_e_copy_perfil("industrial")
+        _, copy_base = obter_facts_e_copy_perfil("teste-ideal")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             niche_dir = BASE_DIR / "nichos" / "serralheria"
