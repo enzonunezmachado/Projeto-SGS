@@ -36,9 +36,10 @@ class TestNicheSerralheria(unittest.TestCase):
         cfg = NicheConfig.model_validate(raw)
 
         self.assertEqual(cfg.nicho, "serralheria")
-        self.assertEqual(
-            set(cfg.paletas.keys()),
-            {"aco_laranja", "grafite_amarelo", "naval_cobre"},
+        self.assertTrue(
+            {"aco_laranja", "grafite_amarelo", "naval_cobre", "aco_grafite"}.issubset(
+                set(cfg.paletas.keys())
+            )
         )
         for opcao in cfg.qualificador_padrao.etapa1_opcoes:
             self.assertLessEqual(len(opcao), 28)

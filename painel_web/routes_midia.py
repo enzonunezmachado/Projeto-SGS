@@ -362,6 +362,8 @@ async def api_gerar_site(request: Request, slug: str) -> JSONResponse:
 
     duracao_ms = int((time.perf_counter() - inicio) * 1000)
     css_kb = f"{resultado.css_bytes / 1024:.1f} KB".replace(".", ",")
+    assets_obj = getattr(resultado, "assets", None)
+    theme_obj = getattr(resultado, "theme", None)
     return JSONResponse(
         status_code=200,
         content={
@@ -375,12 +377,12 @@ async def api_gerar_site(request: Request, slug: str) -> JSONResponse:
             "ctas_count": resultado.ctas_count,
             "cache_hit": resultado.cache_hit,
             "duracao_ms": duracao_ms,
-            "usar_wordmark": resultado.assets.usar_wordmark,
-            "logo_origem": resultado.assets.logo_origem,
-            "tema_origem": resultado.theme.origem,
-            "tema_brand": resultado.theme.brand,
-            "hero_origem": resultado.assets.hero_origem,
-            "fotos_galeria": len(resultado.assets.galeria_rel_paths),
+            "usar_wordmark": getattr(assets_obj, "usar_wordmark", False),
+            "logo_origem": getattr(assets_obj, "logo_origem", None),
+            "tema_origem": getattr(theme_obj, "origem", None),
+            "tema_brand": getattr(theme_obj, "brand", None),
+            "hero_origem": getattr(assets_obj, "hero_origem", None),
+            "fotos_galeria": len(getattr(assets_obj, "galeria_rel_paths", []) or []),
             "resumo": f"Site gerado em {duracao_ms} ms com preset '{resultado.preset_nome}' ({css_kb}).",
         },
     )

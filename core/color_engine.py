@@ -243,8 +243,11 @@ def extrair_dupla_cores_logo(logo_path: Path | str) -> tuple[Optional[str], Opti
         if a < 180:
             continue
         total_opacos += 1
+        max_c = max(r, g, b)
+        min_c = min(r, g, b)
+        s_hsv = ((max_c - min_c) / max_c) if max_c > 0 else 0.0
         _, l, s = colorsys.rgb_to_hls(r / 255.0, g / 255.0, b / 255.0)
-        if l > 0.90 or l < 0.08 or s < 0.16:
+        if l > 0.90 or l < 0.08 or s < 0.16 or s_hsv < 0.22:
             continue
 
         total_cromaticos += 1

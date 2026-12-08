@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@source "../blocos";
+@source "../blocos/*.html";
 
 :root {
   --brand: #C2410C;
