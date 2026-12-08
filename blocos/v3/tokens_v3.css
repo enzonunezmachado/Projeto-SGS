@@ -196,8 +196,40 @@
 }
 
 .v3-header-bar {
-  background-color: color-mix(in srgb, var(--surface-alt) 94%, transparent);
-  border-bottom: var(--border-w) solid var(--border);
+  background-color: var(--header-bg, color-mix(in srgb, var(--surface-alt) 94%, transparent));
+  color: var(--header-ink, var(--ink));
+  border-bottom: var(--border-w) solid var(--header-border, var(--border));
+}
+
+.v3-header-link {
+  color: var(--header-muted, var(--muted));
+  transition: color 150ms ease;
+}
+
+.v3-header-link:hover {
+  color: var(--header-ink, var(--ink));
+}
+
+.v3-logo-feathered {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.v3-logo-selo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-alt);
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.14);
 }
 
 .v3-input {

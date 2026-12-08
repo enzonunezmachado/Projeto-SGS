@@ -6,16 +6,40 @@
 
 <div class="page-head">
   <div>
-    <h1 class="page-title">Galeria de Teste — 4 DNAs Visuais (Etapa 1)</h1>
+    <h1 class="page-title">Galeria de Teste — Motor v3</h1>
     <p class="page-sub">
-      3 empresas fixas de estresse × 4 DNAs = <strong class="tabular">{{ total_celulas }} telas</strong> geradas localmente com <strong>0 tokens de IA</strong>.
+      3 empresas fixas de estresse testadas localmente com <strong>0 tokens de IA</strong> — Matriz 4 DNAs e Bancada de Logo (4 modos CIELAB).
     </p>
   </div>
   <div class="build-actions">
     <button id="btn-gerar-matriz" type="button" class="btn btn-primary">
-      Gerar / Atualizar 12 previews
+      Gerar / Atualizar 12 DNAs
+    </button>
+    <button id="btn-gerar-logos" type="button" class="btn btn-primary is-hidden">
+      Gerar / Atualizar Bancada de Logo (12)
     </button>
   </div>
+</div>
+
+<div class="galeria-tabs" role="tablist" aria-label="Modo da Galeria de Teste">
+  <button
+    type="button"
+    role="tab"
+    class="galeria-tab ativo"
+    data-aba-btn="dnas"
+    aria-selected="true"
+  >
+    Matriz 4 DNAs <span class="mono">({{ total_celulas }})</span>
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="galeria-tab"
+    data-aba-btn="logos"
+    aria-selected="false"
+  >
+    Bancada de Logo — 4 Modos <span class="mono">(12)</span>
+  </button>
 </div>
 
 <section class="panel galeria-toolbar-panel">
@@ -38,7 +62,7 @@
       </div>
     </div>
 
-    <div class="control-group">
+    <div class="control-group" data-only-aba="dnas">
       <span class="control-label">DNA</span>
       <div class="filter-tabs" role="group" aria-label="Filtrar por DNA visual">
         <button type="button" class="filter-tab ativo" data-filter-dna="todos">Todos (4)</button>
@@ -47,89 +71,200 @@
         {% endfor %}
       </div>
     </div>
+
+    <div class="control-group is-hidden" data-only-aba="logos">
+      <span class="control-label">DNA da Bancada</span>
+      <div class="filter-tabs" role="group" aria-label="Escolher DNA base para a Bancada de Logo">
+        {% for d in dnas %}
+        <button
+          type="button"
+          class="filter-tab {% if dna_bancada == d.id %}ativo{% endif %}"
+          data-bancada-dna="{{ d.id }}"
+        >{{ d.nome }}</button>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 
   <div id="galeria-feedback" class="alert" style="display: none; margin-top: 14px; margin-bottom: 0;"></div>
 </section>
 
-<div id="galeria-raiz" data-total-prontos="{{ total_prontos }}" data-total-celulas="{{ total_celulas }}">
-  {% for perfil in perfis %}
-  <section class="perfil-bloco" data-perfil-bloco="{{ perfil.id }}">
-    <div class="perfil-head">
-      <div>
-        <h2 class="perfil-titulo">{{ perfil.titulo }}</h2>
-        <p class="perfil-sub">{{ perfil.resumo }} · Nicho: <span class="mono">{{ perfil.nicho }}</span></p>
+<div
+  id="galeria-raiz"
+  data-total-prontos="{{ total_prontos }}"
+  data-total-celulas="{{ total_celulas }}"
+  data-bancada-prontos="{{ bancada_prontos }}"
+  data-dna-bancada="{{ dna_bancada }}"
+>
+  <div id="painel-aba-dnas" data-aba-panel="dnas">
+    {% for perfil in perfis %}
+    <section class="perfil-bloco" data-perfil-bloco="{{ perfil.id }}">
+      <div class="perfil-head">
+        <div>
+          <h2 class="perfil-titulo">{{ perfil.titulo }}</h2>
+          <p class="perfil-sub">{{ perfil.resumo }} · Nicho: <span class="mono">{{ perfil.nicho }}</span></p>
+        </div>
+        <button type="button" class="btn btn-sm" data-regerar-perfil="{{ perfil.id }}">Regerar 4 DNAs deste perfil</button>
       </div>
-      <button type="button" class="btn btn-sm" data-regerar-perfil="{{ perfil.id }}">Regerar 4 DNAs deste perfil</button>
-    </div>
 
-    <div class="dna-grid">
-      {% for dna in dnas %}
-      {% set cel = matriz[perfil.id][dna.id] %}
-      <article class="dna-card" data-card-perfil="{{ perfil.id }}" data-card-dna="{{ dna.id }}">
-        <header class="dna-card-head">
-          <div class="dna-card-info">
-            <div class="dna-card-title-row">
-              <strong>{{ dna.nome }}</strong>
-              <span class="dna-scheme-tag {{ dna.esquema }}">{{ 'Escuro' if dna.esquema == 'dark' else 'Claro' }}</span>
+      <div class="dna-grid">
+        {% for dna in dnas %}
+        {% set cel = matriz[perfil.id][dna.id] %}
+        <article class="dna-card" data-card-perfil="{{ perfil.id }}" data-card-dna="{{ dna.id }}">
+          <header class="dna-card-head">
+            <div class="dna-card-info">
+              <div class="dna-card-title-row">
+                <strong>{{ dna.nome }}</strong>
+                <span class="dna-scheme-tag {{ dna.esquema }}">{{ 'Escuro' if dna.esquema == 'dark' else 'Claro' }}</span>
+              </div>
+              <span class="dna-font-sub">{{ dna.font_display }} + {{ dna.font_body }}</span>
             </div>
-            <span class="dna-font-sub">{{ dna.font_display }} + {{ dna.font_body }}</span>
+            <div class="dna-swatches" aria-label="Cores resolvidas">
+              <span class="swatch" data-swatch="surface" style="background: {{ cel.surface }};" title="Surface: {{ cel.surface }}"></span>
+              <span class="swatch" data-swatch="brand" style="background: {{ cel.brand }};" title="Brand: {{ cel.brand }}"></span>
+              <span class="swatch" data-swatch="accent" style="background: {{ cel.accent }};" title="Accent: {{ cel.accent }}"></span>
+            </div>
+          </header>
+
+          <div class="dna-metrics" data-metrics>
+            {% if cel.pronto %}
+            <span class="mono">CSS {{ cel.css_kb }}</span>
+            <span>·</span>
+            <span class="mono">Botão {{ cel.contraste_botao }}:1</span>
+            <span>·</span>
+            <span class="mono">Fundo {{ cel.contraste_surface }}:1</span>
+            <span>·</span>
+            <span>{{ cel.logo_modo or ('wordmark' if cel.usar_wordmark else 'logo') }} · {{ cel.fotos_galeria }} fotos</span>
+            {% else %}
+            <span>Ainda não gerado — clique em "Gerar / Atualizar 12 DNAs".</span>
+            {% endif %}
           </div>
-          <div class="dna-swatches" aria-label="Cores resolvidas">
-            <span class="swatch" data-swatch="surface" style="background: {{ cel.surface }};" title="Surface: {{ cel.surface }}"></span>
-            <span class="swatch" data-swatch="brand" style="background: {{ cel.brand }};" title="Brand: {{ cel.brand }}"></span>
-            <span class="swatch" data-swatch="accent" style="background: {{ cel.accent }};" title="Accent: {{ cel.accent }}"></span>
+
+          <div class="dna-frame-shell mode-desktop" data-frame-shell>
+            {% if cel.pronto %}
+            <iframe
+              class="dna-iframe"
+              src="{{ cel.url }}"
+              loading="lazy"
+              title="Preview {{ perfil.titulo }} — DNA {{ dna.nome }}"
+            ></iframe>
+            {% else %}
+            <div class="dna-empty">Aguardando geração…</div>
+            {% endif %}
           </div>
-        </header>
 
-        <div class="dna-metrics" data-metrics>
-          {% if cel.pronto %}
-          <span class="mono">CSS {{ cel.css_kb }}</span>
-          <span>·</span>
-          <span class="mono">Botão {{ cel.contraste_botao }}:1</span>
-          <span>·</span>
-          <span class="mono">Fundo {{ cel.contraste_surface }}:1</span>
-          <span>·</span>
-          <span>{{ 'Wordmark' if cel.usar_wordmark else 'Logo' }} · {{ cel.fotos_galeria }} fotos</span>
-          {% else %}
-          <span>Ainda não gerado — clique em "Gerar / Atualizar 12 previews".</span>
-          {% endif %}
+          <footer class="dna-card-foot">
+            <a
+              class="btn btn-sm"
+              data-open-link
+              href="{{ cel.url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Abrir tela cheia</a>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-regerar-celula
+              data-perfil="{{ perfil.id }}"
+              data-dna="{{ dna.id }}"
+            >Regerar</button>
+          </footer>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+
+  <div id="painel-aba-logos" data-aba-panel="logos" class="is-hidden">
+    {% for perfil in perfis %}
+    <section class="perfil-bloco" data-perfil-bloco="{{ perfil.id }}">
+      <div class="perfil-head">
+        <div>
+          <h2 class="perfil-titulo">{{ perfil.titulo }}</h2>
+          <p class="perfil-sub">{{ perfil.resumo }} · 4 modos de logo lado a lado</p>
         </div>
+        <button type="button" class="btn btn-sm" data-regerar-logo-perfil="{{ perfil.id }}">
+          Regerar 4 modos deste perfil
+        </button>
+      </div>
 
-        <div class="dna-frame-shell mode-desktop" data-frame-shell>
-          {% if cel.pronto %}
-          <iframe
-            class="dna-iframe"
-            src="{{ cel.url }}"
-            loading="lazy"
-            title="Preview {{ perfil.titulo }} — DNA {{ dna.nome }}"
-          ></iframe>
-          {% else %}
-          <div class="dna-empty">Aguardando geração…</div>
-          {% endif %}
-        </div>
+      <div class="dna-grid">
+        {% for modo in modos_logo %}
+        {% set lcel = bancada_logo[perfil.id][modo.id] %}
+        <article
+          class="dna-card {% if lcel.eh_recomendado %}dna-card-rec{% endif %}"
+          data-logo-card-perfil="{{ perfil.id }}"
+          data-logo-card-modo="{{ modo.id }}"
+        >
+          <header class="dna-card-head">
+            <div class="dna-card-info">
+              <div class="dna-card-title-row">
+                <strong>{{ modo.titulo }}</strong>
+                <span
+                  class="logo-mode-badge-rec {% if not lcel.eh_recomendado %}is-hidden{% endif %}"
+                  data-logo-rec-badge
+                >Recomendado CIELAB</span>
+              </div>
+              <span class="dna-font-sub">{{ modo.descricao }}</span>
+            </div>
+            <div class="borda-chip" data-borda-chip>
+              {% if lcel.cor_borda_hex %}
+              <span class="swatch" style="background: {{ lcel.cor_borda_hex }};" title="Cor da borda: {{ lcel.cor_borda_hex }}"></span>
+              <span class="mono">{{ lcel.cor_borda_hex }}</span>
+              {% else %}
+              <span class="mono">Sem borda</span>
+              {% endif %}
+            </div>
+          </header>
 
-        <footer class="dna-card-foot">
-          <a
-            class="btn btn-sm"
-            data-open-link
-            href="{{ cel.url }}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Abrir tela cheia</a>
-          <button
-            type="button"
-            class="btn btn-sm"
-            data-regerar-celula
-            data-perfil="{{ perfil.id }}"
-            data-dna="{{ dna.id }}"
-          >Regerar</button>
-        </footer>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
-  {% endfor %}
+          <div class="dna-metrics" data-logo-metrics>
+            {% if lcel.pronto %}
+            <span class="mono">CSS {{ lcel.css_kb }}</span>
+            <span>·</span>
+            <span class="mono">ΔE {{ lcel.delta_e_medio }}</span>
+            <span>·</span>
+            <span>Efetivo: <strong class="mono">{{ lcel.modo_efetivo }}</strong></span>
+            {% else %}
+            <span>Ainda não gerado — clique em "Gerar / Atualizar Bancada de Logo (12)".</span>
+            {% endif %}
+          </div>
+
+          <div class="dna-frame-shell mode-desktop" data-frame-shell>
+            {% if lcel.pronto %}
+            <iframe
+              class="dna-iframe"
+              src="{{ lcel.url }}"
+              loading="lazy"
+              title="Bancada Logo {{ perfil.titulo }} — Modo {{ modo.titulo }}"
+            ></iframe>
+            {% else %}
+            <div class="dna-empty">Aguardando geração da Bancada de Logo…</div>
+            {% endif %}
+          </div>
+
+          <footer class="dna-card-foot">
+            <a
+              class="btn btn-sm"
+              data-logo-open-link
+              href="{{ lcel.url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Abrir tela cheia</a>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-regerar-logo-celula
+              data-perfil="{{ perfil.id }}"
+              data-modo="{{ modo.id }}"
+            >Regerar</button>
+          </footer>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}
 

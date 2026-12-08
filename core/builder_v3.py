@@ -31,8 +31,10 @@ from core.dna import (
     resolver_tema_dna,
 )
 from core.image_processor import ProcessedAssets, processar_midia_cliente
+from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.presets import LogoProtection
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
+from core.schemas_v3 import LogoModoV3
 
 ORDENS_V3: dict[str, tuple[str, ...]] = {
     "A": (
@@ -116,6 +118,7 @@ def construir_site_v3(
     pasta_blocos: Path,
     dist_dir: Path,
     dna_override: Optional[str] = None,
+    logo_modo_override: Optional[LogoModoV3] = None,
     sem_ia: bool = False,
     forcar_ia: bool = False,
     forcar_paleta_nicho: bool = False,
@@ -145,6 +148,7 @@ def construir_site_v3(
     dna = obter_dna(dna_override or (design.dna if design else None))
     ordem_chave = design.ordem if design else "A"
     section_order = ORDENS_V3.get(ordem_chave, ORDENS_V3["A"])
+    modo_logo_solicitado: LogoModoV3 = logo_modo_override or (design.logo_modo if design else "auto")
 
     logo_original_path = _localizar_logo_original(
         facts.slug, facts.logo_arquivo, pasta_entrada, client_dir, base_dir
@@ -168,9 +172,9 @@ def construir_site_v3(
             slug=facts.slug,
             logo_arquivo=facts.logo_arquivo,
             fotos_arquivos=facts.fotos_arquivos,
-            forcar_wordmark=facts.forcar_wordmark,
+            forcar_wordmark=facts.forcar_wordmark or (modo_logo_solicitado == "wordmark"),
             usar_rembg=usar_rembg,
-            manter_fundo_logo=facts.manter_fundo_logo,
+            manter_fundo_logo=False if modo_logo_solicitado == "recortar" else facts.manter_fundo_logo,
         )
 
     if copy_override is not None:
@@ -197,7 +201,7 @@ def construir_site_v3(
             raise BuilderError(str(exc)) from exc
 
     copy = outcome.copy
-    usar_logo_no_tema = bool(not facts.forcar_wordmark and not assets.usar_wordmark)
+    usar_logo_no_tema = bool(not facts.forcar_wordmark and logo_original_path is not None)
     cores_para_tema = cores_logo_bruta if usar_logo_no_tema else (None, None)
     if (
         usar_logo_no_tema
@@ -224,7 +228,27 @@ def construir_site_v3(
         cores_extraidas_logo=cores_para_tema,
     )
     theme = resolver_tema_dna(theme_base, dna)
+    logo_v3: ResolvedLogoV3 = resolver_logo_v3(
+        modo_solicitado=modo_logo_solicitado,
+        logo_original_path=logo_original_path,
+        logo_recortada_rel=assets.logo_rel_path,
+        logo_recortada_abs=assets.logo_caminho_absoluto,
+        forcar_wordmark=facts.forcar_wordmark,
+        output_assets_dir=assets_dir,
+        default_header_bg=theme.surface_alt,
+    )
     theme_css_vars = montar_css_vars_v3(theme, dna)
+    if logo_v3.header_bg_override:
+        theme_css_vars["--header-bg"] = logo_v3.header_bg_override
+        if logo_v3.header_ink_override:
+            theme_css_vars["--header-ink"] = logo_v3.header_ink_override
+        if logo_v3.header_muted_override:
+            theme_css_vars["--header-muted"] = logo_v3.header_muted_override
+        if logo_v3.header_border_override:
+            theme_css_vars["--header-border"] = logo_v3.header_border_override
+        if logo_v3.brand_deep_override:
+            theme_css_vars["--brand-deep"] = logo_v3.brand_deep_override
+
     logo_protection = _proteger_logo_v3(dna, theme, assets)
 
     font_face_css, google_fonts_fallback_url = preparar_fontes_dna(
@@ -245,6 +269,7 @@ def construir_site_v3(
         niche=niche_config,
         copy=copy,
         assets=assets,
+        logo_v3=logo_v3,
         theme=theme,
         dna=dna,
         theme_css_vars=theme_css_vars,
@@ -304,5 +329,5 @@ def construir_site_v3(
         services_template="v3/services_v3.html",
         ctas_count=ctas_count,
         preset_nome=f"v3:{dna.id}",
-        header_style=dna.esquema,
+        header_style=logo_v3.modo_efetivo,
     )

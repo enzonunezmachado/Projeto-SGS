@@ -66,6 +66,7 @@
     if (midiaResumoStat) {
       midiaResumoStat.textContent = (estado.logo ? "Logo ok" : "Sem logo") + " · " + estado.total + " foto(s)";
     }
+    document.dispatchEvent(new CustomEvent("sgs:logo-updated", { detail: estado }));
 
     if (heroBox) {
       heroBox.textContent = "";

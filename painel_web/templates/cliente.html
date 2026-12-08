@@ -2,6 +2,7 @@
 {% block title %}{{ facts.nome_empresa }} — Painel SGS{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="/static/logo_modes.css">
 <div class="page-head">
   <div>
     <h1 class="page-title">{{ facts.nome_empresa }}</h1>
@@ -86,6 +87,8 @@
       </div>
     </div>
   </div>
+
+  <div id="logo-modos-container" class="logo-modos-box" data-slug="{{ facts.slug }}"></div>
 
   <div id="hero-atual-box"></div>
   <div id="galeria-grade" class="thumb-grid"></div>
@@ -346,4 +349,5 @@
 })();
 </script>
 <script src="/static/midia.js"></script>
+<script src="/static/logo_modes.js"></script>
 {% endblock %}
