@@ -220,7 +220,7 @@ class TestMotorV3Etapa3HeadersHeroes(unittest.TestCase):
                 update={
                     "slug": "serralheria-1050",
                     "logo_arquivo": "logo.png",
-                    "fotos_arquivos": ["01_capa.jpg"],
+                    "fotos_arquivos": ["fotos/01_capa.jpg"],
                 }
             )
             dist_narrow = root / "dist" / "narrow_fullbleed"
