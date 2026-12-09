@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 from fastapi.testclient import TestClient
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from core.builder import construir_site
 from core.builder_v3 import construir_site_v3
@@ -297,7 +297,9 @@ class TestV2CrmEEntrega(unittest.TestCase):
             self.assertIn(quote("[Site] Olá, Oficina Demo!"), html_demo)
             self.assertIn('"[Site] Olá, " + (cfg.nomeEmpresa || "")', html_demo)
 
-            Image.new("RGBA", (360, 120), (30, 58, 138, 255)).save(cdir / "logo.png")
+            logo_img = Image.new("RGBA", (360, 120), (0, 0, 0, 0))
+            ImageDraw.Draw(logo_img).rectangle([40, 20, 320, 100], fill=(30, 58, 138, 255))
+            logo_img.save(cdir / "logo.png")
             facts_prod = facts_demo.model_copy(
                 update={"modo_demonstracao": False, "forcar_wordmark": False, "logo_arquivo": "logo.png"}
             )

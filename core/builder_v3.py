@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -275,6 +275,7 @@ def construir_site_v3(
             theme_css_vars["--header-border"] = logo_v3.header_border_override
         if logo_v3.brand_deep_override:
             theme_css_vars["--brand-deep"] = logo_v3.brand_deep_override
+            theme = replace(theme, brand_deep=logo_v3.brand_deep_override)
 
     logo_protection = _proteger_logo_v3(dna, theme, assets)
 

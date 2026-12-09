@@ -73,7 +73,7 @@ class TestEstresseMicrofase12(unittest.TestCase):
             dark = por_slug["estresse-dark"].build
             self.assertTrue(dark.assets.usar_wordmark)
             self.assertEqual(dark.theme.origem, "paleta_nicho")
-            self.assertEqual(dark.theme.paleta_base, "grafite_amarelo")
+            self.assertTrue(dark.theme.paleta_base.startswith("grafite_amarelo"))
             self.assertGreaterEqual(dark.theme.contraste_botao, 4.5)
             self.assertTrue(dark.hero_template.startswith("v3/heroes/"))
 

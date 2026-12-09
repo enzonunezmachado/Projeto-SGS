@@ -17,8 +17,9 @@
   {% set og_img_url = (base_deploy.rstrip('/') ~ '/' ~ assets.hero_rel_path.lstrip('/')) if base_deploy else assets.hero_rel_path %}
   <meta property="og:image" content="{{ og_img_url }}" />
   {% endif %}
-  {% if not assets.usar_wordmark and assets.logo_rel_path %}
-  <link rel="icon" type="image/webp" href="{{ assets.logo_rel_path }}" />
+  {% set fav_logo = assets.logo_rel_path if (not assets.usar_wordmark and assets.logo_rel_path) else (logo_v3.logo_rel_path if (logo_v3 is defined and logo_v3 and not logo_v3.usar_wordmark and logo_v3.logo_rel_path) else none) %}
+  {% if fav_logo %}
+  <link rel="icon" type="image/webp" href="{{ fav_logo }}" />
   {% else %}
   {% set fav_letra = (facts.nome_empresa[:1] | upper) if facts.nome_empresa else 'S' %}
   {% set fav_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="' ~ theme.brand ~ '"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="' ~ theme.brand_ink ~ '">' ~ fav_letra ~ '</text></svg>' %}

@@ -97,8 +97,8 @@ class TestMotorV3Etapa6(unittest.TestCase):
         _, copy_base = obter_facts_e_copy_perfil("teste-ideal")
         sugestao_repetida = DirecaoArteV3AI(
             dna="industrial",
-            header="header_faixa_utilidade",
-            hero="hero_foto_cheia",
+            header="header_barra_info",
+            hero="hero_tela_cheia",
             servicos="servicos_carrossel",
             galeria="galeria_destaque_miniaturas",
             avaliacoes="avaliacoes_grade",
@@ -112,8 +112,7 @@ class TestMotorV3Etapa6(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            niche_dir = BASE_DIR / "nichos" / "serralheria"
-            niche_cfg = carregar_config_nicho(niche_dir)
+            niche_cfg, niche_dir = carregar_config_nicho("serralheria", BASE_DIR / "nichos")
 
             f1 = _facts_concorrente("serralheria-alpha-campinas", "Serralheria Alpha Campinas")
             f2 = _facts_concorrente("serralheria-beta-campinas", "Serralheria Beta Campinas")
@@ -210,7 +209,7 @@ class TestMotorV3Etapa6(unittest.TestCase):
             img_estreita = root / "hero_estreito.jpg"
             Image.new("RGB", (640, 480), (40, 50, 60)).save(img_estreita, quality=85)
             facts = _facts_concorrente("serralheria-estreita", "Serralheria Estreita")
-            sugestao = DirecaoArteV3AI(dna="industrial", hero="hero_foto_cheia")
+            sugestao = DirecaoArteV3AI(dna="industrial", hero="hero_tela_cheia")
 
             design = resolver_design_inicial_v3(
                 facts,
@@ -219,14 +218,13 @@ class TestMotorV3Etapa6(unittest.TestCase):
                 qtd_fotos_galeria=4,
                 base_dir=root,
             )
-            self.assertNotEqual(design.blocos.hero, "hero_foto_cheia")
+            self.assertNotEqual(design.blocos.hero, "hero_tela_cheia")
 
     def test_custom_overrides_sobrevive_rebuilds_e_respeita_limites(self) -> None:
         _, copy_base = obter_facts_e_copy_perfil("teste-ideal")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            niche_dir = BASE_DIR / "nichos" / "serralheria"
-            niche_cfg = carregar_config_nicho(niche_dir)
+            niche_cfg, niche_dir = carregar_config_nicho("serralheria", BASE_DIR / "nichos")
 
             facts = _facts_concorrente("oficina-custom-campinas", "Oficina Custom")
             salvar_cliente(facts.slug, facts, base_dir=root)
