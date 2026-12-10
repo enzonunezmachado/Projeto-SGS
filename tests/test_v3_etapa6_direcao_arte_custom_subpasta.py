@@ -84,6 +84,7 @@ def _facts_concorrente(slug: str, nome: str, cidade: str = "Campinas") -> Client
             "cidade": cidade,
             "uf": "SP",
             "bairro": "Taquaral",
+            "fotos_arquivos": [],
             "motor_visual": "v3_modular",
             "design_v3": None,
         }
