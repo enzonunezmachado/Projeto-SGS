@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import mimetypes
 import re
 import urllib.parse
@@ -228,7 +229,12 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
         return JSONResponse({"ok": False, "erro": str(exc)}, status_code=422)
 
     raw_dir = _pasta_raw_maps(slug_limpo, base_dir)
-    resultado = coletar_midia_e_dados_maps(url_maps, raw_dir, max_fotos=max_fotos)
+    resultado = await asyncio.to_thread(
+        coletar_midia_e_dados_maps,
+        url_maps,
+        raw_dir,
+        max_fotos=max_fotos,
+    )
 
     # Atualiza link_maps e preenche dados faltantes sem sobrescrever edições do operador
     updates: dict[str, Any] = {}

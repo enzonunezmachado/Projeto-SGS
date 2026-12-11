@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import tempfile
 import unittest
@@ -106,6 +107,9 @@ class TestWizardFase3(unittest.TestCase):
 
             # Simula coletor baixando 1 foto horizontal + 1 foto vertical
             def _fake_coletar(url: str, destino_raw_dir: Path, **_kwargs) -> MapsCollectionResult:
+                # Garante execução fora do asyncio loop (exigência do Playwright Sync API)
+                with self.assertRaises(RuntimeError):
+                    asyncio.get_running_loop()
                 destino_raw_dir.mkdir(parents=True, exist_ok=True)
                 Image.new("RGB", (1600, 1000), (40, 90, 160)).save(destino_raw_dir / "maps_01.jpg")
                 Image.new("RGB", (900, 1400), (160, 80, 40)).save(destino_raw_dir / "maps_02.jpg")
