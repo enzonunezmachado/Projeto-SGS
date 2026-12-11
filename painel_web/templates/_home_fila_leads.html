@@ -1,0 +1,80 @@
+<section id="aba-fila-planilha" class="panel aba-painel" hidden aria-label="Fila da Planilha de Prospecção">
+  <div class="build-bar" style="margin-bottom: 14px;">
+    <div>
+      <h2 class="panel-title">Fila da Planilha (Google Sheets / CSV)</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">
+        Planilha somente leitura: recarregar nunca sobrescreve clientes já salvos no painel.
+      </p>
+    </div>
+    <div class="build-actions">
+      <button id="btn-recarregar-sheets" type="button" class="btn btn-primary btn-sm">Recarregar Planilha</button>
+      <label class="btn btn-sm" for="input-csv-offline" style="cursor: pointer;">
+        Subir CSV offline
+        <input id="input-csv-offline" type="file" accept=".csv" hidden>
+      </label>
+    </div>
+  </div>
+
+  <form id="form-sheets-config" class="sheets-config-bar">
+    <input
+      id="input-sheets-url"
+      class="sheets-url-input"
+      type="text"
+      placeholder="Cole o link do Google Sheets (https://docs.google.com/spreadsheets/d/.../edit)"
+      aria-label="Link da planilha do Google Sheets"
+    >
+    <button id="btn-salvar-sheets-url" type="submit" class="btn btn-sm">Salvar link</button>
+  </form>
+
+  <div id="sheets-feedback" class="alert" style="display: none;"></div>
+  <div id="sheets-meta-resumo" class="sheets-meta-line">Carregando fila de prospecção...</div>
+
+  <div class="toolbar">
+    <input
+      id="busca-leads-sheets"
+      class="search-input"
+      type="text"
+      placeholder="Buscar empresa, dono, rua, cidade ou subnicho..."
+      aria-label="Buscar leads da planilha"
+    >
+    <select id="filtro-nicho-sheets" class="filter-select" aria-label="Filtrar por nicho">
+      <option value="">Nicho: Todos</option>
+      {% for n in nichos %}
+      <option value="{{ n.slug }}">{{ n.nome_exibicao }}</option>
+      {% endfor %}
+    </select>
+    <select id="filtro-site-sheets" class="filter-select" aria-label="Filtrar por presença de site">
+      <option value="">Tem Site?: Todos</option>
+      <option value="não">Sem site (Não)</option>
+      <option value="site ruim">Site Ruim</option>
+      <option value="instagram">Só Instagram</option>
+      <option value="sim">Já tem site (Sim)</option>
+    </select>
+    <select id="filtro-status-sheets" class="filter-select" aria-label="Filtrar por status na fila">
+      <option value="">Status: Todos</option>
+      <option value="novo">Novos (não salvos)</option>
+      <option value="salvo">Já salvos no painel</option>
+      <option value="em negociação">Em negociação</option>
+      <option value="aguardando">Aguardando pagamento</option>
+      <option value="sem interesse">Sem interesse</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa / Localização</th>
+          <th>Google / Site</th>
+          <th>Status / Follow-up</th>
+          <th class="num-col">Ações rápidas</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-fila-leads">
+        <tr>
+          <td colspan="4" class="empty-state">Clique em "Recarregar Planilha" ou envie um CSV para ver seus leads.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

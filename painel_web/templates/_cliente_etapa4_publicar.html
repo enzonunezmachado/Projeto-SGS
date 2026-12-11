@@ -1,0 +1,66 @@
+<section id="painel-etapa4-checklist" class="panel" data-wizard-step="4" data-slug="{{ facts.slug }}">
+  <div class="build-bar" style="margin-bottom: 14px;">
+    <div>
+      <h2 class="panel-title">Checklist Anti-Erro antes de Enviar</h2>
+      <p id="checklist-resumo-sub" class="panel-sub" style="margin-bottom: 0;">
+        Conferência automática de WhatsApp, cidade/bairro, orientação da capa, fotos, logo e serviços.
+      </p>
+    </div>
+    <button id="btn-atualizar-checklist" type="button" class="btn btn-sm">Atualizar checklist</button>
+  </div>
+  <div id="checklist-grade" class="checklist-grid"></div>
+</section>
+
+<section id="painel-etapa4-publicar" class="panel" data-wizard-step="4" data-slug="{{ facts.slug }}">
+  <h2 class="panel-title">Publicação no Cloudflare Pages &amp; Envio no WhatsApp</h2>
+  <p class="panel-sub">
+    O nome do projeto fica gravado no cliente para nunca sobrescrever o site de outra empresa.
+  </p>
+
+  <div id="etapa4-feedback" class="alert" style="display: none;"></div>
+
+  <div class="publish-box">
+    <div class="publish-card">
+      <div class="field" style="margin-bottom: 4px;">
+        <label for="etapa4-cf-project">Projeto Cloudflare Pages (fixo)</label>
+        <input
+          id="etapa4-cf-project"
+          type="text"
+          class="mono"
+          value="{{ meta.cloudflare_project_name or facts.slug }}"
+          placeholder="{{ facts.slug }}"
+        >
+        <span class="field-hint">Apenas letras minúsculas, números e hífens.</span>
+      </div>
+      <div class="build-actions">
+        <button id="btn-etapa4-deploy" type="button" class="btn btn-primary btn-sm">Publicar no Cloudflare Pages</button>
+        <a id="link-etapa4-preview" class="btn btn-sm" href="/clientes/{{ facts.slug }}/preview">Preview completo</a>
+        <a
+          id="link-etapa4-publicado"
+          class="btn btn-sm btn-accent"
+          href="{{ meta.deploy_url or '#' }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          {% if not meta.deploy_url %}style="display: none;"{% endif %}
+        >Abrir site publicado</a>
+      </div>
+    </div>
+
+    <div class="publish-card">
+      <label for="etapa4-wpp-msg" style="font-size: 13px; font-weight: 700;">Mensagem de envio da prévia (WhatsApp 1 clique)</label>
+      <textarea id="etapa4-wpp-msg" class="wpp-msg-preview" rows="4" aria-label="Mensagem pronta para enviar no WhatsApp"></textarea>
+      <div class="build-actions">
+        <a
+          id="btn-etapa4-wpp-abrir"
+          class="btn btn-primary btn-sm"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="display: none;"
+        >Enviar Prévia no WhatsApp</a>
+        <button id="btn-etapa4-copiar-msg" type="button" class="btn btn-sm">Copiar mensagem</button>
+        <button id="btn-etapa4-marcar-enviado" type="button" class="btn btn-sm btn-accent">Marcar como Enviado</button>
+      </div>
+    </div>
+  </div>
+</section>

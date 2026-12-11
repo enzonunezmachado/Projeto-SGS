@@ -1,0 +1,32 @@
+<section id="painel-maps-hd" class="panel" data-wizard-step="1" data-slug="{{ facts.slug }}">
+  <div class="build-bar" style="margin-bottom: 12px;">
+    <div>
+      <h2 class="panel-title">Fotos em HD do Google Maps (Opcional)</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">
+        Baixa até 12 fotos em alta definição direto do link do Maps, identifica fotos horizontais para a Capa e otimiza só as selecionadas para .webp.
+      </p>
+    </div>
+  </div>
+
+  <div class="maps-bar">
+    <div class="field">
+      <label for="wizard-link-maps">Link do Google Maps da empresa</label>
+      <input
+        id="wizard-link-maps"
+        type="text"
+        value="{{ facts.link_maps or '' }}"
+        placeholder="https://maps.app.goo.gl/... ou https://www.google.com/maps/place/..."
+      >
+    </div>
+    <button id="btn-buscar-maps-hd" type="button" class="btn btn-primary">Buscar Fotos do Maps (HD)</button>
+  </div>
+
+  <div id="maps-hd-feedback" class="alert" style="display: none;"></div>
+  <div id="maps-hd-acoes" class="actions-bar" style="display: none; border-top: 0; padding-top: 0; margin-bottom: 10px;">
+    <span id="maps-hd-resumo" class="field-hint"></span>
+    <button id="btn-aplicar-maps-hd" type="button" class="btn btn-primary btn-sm">
+      Otimizar (.webp) e Aplicar Selecionadas
+    </button>
+  </div>
+  <div id="maps-hd-grade" class="maps-grid"></div>
+</section>

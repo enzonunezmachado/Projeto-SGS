@@ -3,6 +3,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="/static/logo_modes.css">
+<link rel="stylesheet" href="/static/wizard_home.css">
 <div class="page-head">
   <div>
     <h1 class="page-title">{{ facts.nome_empresa }}</h1>
@@ -36,98 +37,14 @@
   </div>
 </section>
 
-<section class="panel" aria-label="Geração do site">
-  <div class="build-bar">
-    <div>
-      <h2 class="panel-title">Gerar site estático</h2>
-      <p class="panel-sub" style="margin-bottom: 0;">Compila HTML + CSS sob medida em dist/{{ facts.slug }}/ usando os dados e mídias salvos.</p>
-    </div>
-    <div class="build-actions">
-      <button id="btn-gerar-sem-ia" type="button" class="btn">Gerar rascunho (sem IA)</button>
-      <button id="btn-gerar-com-ia" type="button" class="btn btn-primary">Gerar com IA</button>
-      <a class="btn" href="/clientes/{{ facts.slug }}/cardapio-30">Cardápio de 30 Previews</a>
-      <a class="btn" href="/clientes/{{ facts.slug }}/preview">Abrir Preview e Publicação</a>
-    </div>
-  </div>
-  <div id="build-feedback" class="alert" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
-</section>
-
-{% include "_cliente_compositor_v3.html" %}
-
-<section id="secao-midia" class="panel" data-slug="{{ facts.slug }}">
-  <div class="toolbar" style="margin-bottom: 12px;">
-    <div>
-      <h2 class="panel-title">Logo e Galeria de Fotos</h2>
-      <p class="panel-sub" style="margin-bottom: 0;">Arraste ou clique para enviar imagens (.jpg, .png, .webp até 10 MB).</p>
-    </div>
-    <span id="galeria-contador" class="mono" style="font-weight: 700;">{{ midia.qtd_fotos }} / 12 fotos</span>
-  </div>
-
-  <div id="midia-feedback" class="alert" style="display: none;"></div>
-
-  <div class="paste-bar">
-    <span class="paste-label">Atalho Ctrl+V envia para:</span>
-    <div class="paste-toggle" role="group" aria-label="Destino ao colar imagem com Ctrl+V">
-      <button type="button" class="paste-opt ativo" data-paste-alvo="galeria" aria-pressed="true">Galeria</button>
-      <button type="button" class="paste-opt" data-paste-alvo="logo" aria-pressed="false">Logo</button>
-    </div>
-  </div>
-
-  <div class="grid-2">
-    <div>
-      <div id="dropzone-logo" class="dropzone" tabindex="0" role="button" aria-label="Enviar logo">
-        <strong>Enviar Logo da Empresa</strong>
-        <span>Arraste, clique ou aperte Ctrl+V para substituir a logo atual</span>
-        <input id="input-logo" type="file" accept=".jpg,.jpeg,.png,.webp" hidden>
-      </div>
-      <div id="logo-preview"></div>
-    </div>
-    <div>
-      <div id="dropzone-fotos" class="dropzone" tabindex="0" role="button" aria-label="Enviar fotos da galeria">
-        <strong>Adicionar Fotos da Galeria (máx. 12)</strong>
-        <span>Arraste, clique ou aperte Ctrl+V para adicionar fotos</span>
-        <input id="input-fotos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden>
-      </div>
-    </div>
-  </div>
-
-  <div id="logo-modos-container" class="logo-modos-box" data-slug="{{ facts.slug }}"></div>
-
-  <div id="hero-atual-box"></div>
-  <div id="galeria-grade" class="thumb-grid"></div>
-</section>
+{% include "_cliente_wizard_bar.html" %}
 
 <div id="editor-feedback" class="alert" style="display: none;"></div>
 
-<form id="form-cliente">
-  <section class="panel">
-    <h2 class="panel-title">Cores da marca</h2>
-    <p class="panel-sub">Deixe vazio para extrair automaticamente da logo, ou fixe cores manuais no padrão #RRGGBB (adaptadas com contraste WCAG AA ao DNA ativo do Motor v3).</p>
-
-    <div class="grid-2">
-      <div class="field">
-        <label for="cor-primaria">Cor primária da marca (#RRGGBB)</label>
-        <div class="color-row">
-          <input id="picker-primaria" type="color" value="{{ facts.cor_primaria or '#1E3A8A' }}" aria-label="Seletor de cor primária">
-          <input id="cor-primaria" name="cor_primaria" type="text" value="{{ facts.cor_primaria or '' }}" placeholder="Automática pela logo se vazio">
-          <button type="button" class="btn btn-sm" data-limpar-cor="cor-primaria">Limpar</button>
-        </div>
-        <span class="field-error" data-erro="cor_primaria"></span>
-      </div>
-      <div class="field">
-        <label for="cor-secundaria">Cor secundária / destaque (#RRGGBB)</label>
-        <div class="color-row">
-          <input id="picker-secundaria" type="color" value="{{ facts.cor_secundaria or '#D97706' }}" aria-label="Seletor de cor secundária">
-          <input id="cor-secundaria" name="cor_secundaria" type="text" value="{{ facts.cor_secundaria or '' }}" placeholder="Automática se vazio">
-          <button type="button" class="btn btn-sm" data-limpar-cor="cor-secundaria">Limpar</button>
-        </div>
-        <span class="field-error" data-erro="cor_secundaria"></span>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2 class="panel-title">Dados da empresa e contato</h2>
+<form id="form-cliente" novalidate>
+  <!-- ETAPA 1 (FORM): Dados essenciais da empresa, contato e localização -->
+  <section class="panel" data-wizard-step="1">
+    <h2 class="panel-title">1. Dados da empresa, contato e localização</h2>
     <p class="panel-sub">Fatos determinísticos validados pelo schema ClientFacts. Atualizado em {{ build_info.atualizado_em }}.</p>
 
     <div class="grid-3">
@@ -163,21 +80,6 @@
         <input id="ed-tel" name="telefone_exibicao" type="text" value="{{ facts.telefone_exibicao }}" required>
         <span class="field-error" data-erro="telefone_exibicao"></span>
       </div>
-    </div>
-
-    <div class="checks-grid">
-      <label class="check-tile" for="ed-wm">
-        <input id="ed-wm" name="forcar_wordmark" type="checkbox" {% if facts.forcar_wordmark %}checked{% endif %}>
-        <span>Usar wordmark no cabeçalho (ignorar imagem da logo)</span>
-      </label>
-      <label class="check-tile" for="ed-manter-fundo">
-        <input id="ed-manter-fundo" name="manter_fundo_logo" type="checkbox" {% if facts.manter_fundo_logo %}checked{% endif %}>
-        <span>Não remover fundo da logo</span>
-      </label>
-      <label class="check-tile" for="ed-demo">
-        <input id="ed-demo" name="modo_demonstracao" type="checkbox" {% if facts.modo_demonstracao %}checked{% endif %}>
-        <span>Modo demonstração (noindex no Google)</span>
-      </label>
     </div>
 
     <div class="grid-3">
@@ -236,6 +138,70 @@
       </div>
     </div>
 
+    <div class="field">
+      <label for="ed-link-maps">Link do Google Maps</label>
+      <input id="ed-link-maps" name="link_maps" type="text" value="{{ facts.link_maps or '' }}" placeholder="https://maps.app.goo.gl/...">
+      <span class="field-error" data-erro="link_maps"></span>
+    </div>
+
+    <div class="actions-bar">
+      <span class="field-hint">Salva com segurança em inputs/{{ facts.slug }}/dados.json e meta.json.</span>
+      <button id="btn-salvar" type="submit" class="btn btn-primary">Salvar alterações</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 2 (FORM): Cores da marca e opções de logo/indexação -->
+  <section class="panel" data-wizard-step="2">
+    <h2 class="panel-title">Cores da marca e comportamento da logo</h2>
+    <p class="panel-sub">Deixe vazio para extrair automaticamente da logo, ou fixe cores manuais (#RRGGBB) — ideal para clientes sem logo (modo wordmark).</p>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="cor-primaria">Cor primária da marca (#RRGGBB)</label>
+        <div class="color-row">
+          <input id="picker-primaria" type="color" value="{{ facts.cor_primaria or '#1E3A8A' }}" aria-label="Seletor de cor primária">
+          <input id="cor-primaria" name="cor_primaria" type="text" value="{{ facts.cor_primaria or '' }}" placeholder="Automática pela logo se vazio">
+          <button type="button" class="btn btn-sm" data-limpar-cor="cor-primaria">Limpar</button>
+        </div>
+        <span class="field-error" data-erro="cor_primaria"></span>
+      </div>
+      <div class="field">
+        <label for="cor-secundaria">Cor secundária / destaque (#RRGGBB)</label>
+        <div class="color-row">
+          <input id="picker-secundaria" type="color" value="{{ facts.cor_secundaria or '#D97706' }}" aria-label="Seletor de cor secundária">
+          <input id="cor-secundaria" name="cor_secundaria" type="text" value="{{ facts.cor_secundaria or '' }}" placeholder="Automática se vazio">
+          <button type="button" class="btn btn-sm" data-limpar-cor="cor-secundaria">Limpar</button>
+        </div>
+        <span class="field-error" data-erro="cor_secundaria"></span>
+      </div>
+    </div>
+
+    <div class="checks-grid">
+      <label class="check-tile" for="ed-wm">
+        <input id="ed-wm" name="forcar_wordmark" type="checkbox" {% if facts.forcar_wordmark %}checked{% endif %}>
+        <span>Usar wordmark no cabeçalho (ignorar imagem da logo)</span>
+      </label>
+      <label class="check-tile" for="ed-manter-fundo">
+        <input id="ed-manter-fundo" name="manter_fundo_logo" type="checkbox" {% if facts.manter_fundo_logo %}checked{% endif %}>
+        <span>Não remover fundo da logo</span>
+      </label>
+      <label class="check-tile" for="ed-demo">
+        <input id="ed-demo" name="modo_demonstracao" type="checkbox" {% if facts.modo_demonstracao %}checked{% endif %}>
+        <span>Modo demonstração (noindex no Google)</span>
+      </label>
+    </div>
+
+    <div class="actions-bar">
+      <span class="field-hint">As cores e preferências ficam gravadas no perfil do cliente.</span>
+      <button type="submit" class="btn btn-primary">Salvar cores e opções</button>
+    </div>
+  </section>
+
+  <!-- ETAPA 3 (FORM): Serviços e diferenciais reais -->
+  <section class="panel" data-wizard-step="3">
+    <h2 class="panel-title">3. Serviços oferecidos e diferenciais do negócio</h2>
+    <p class="panel-sub">Edite manualmente sem precisar rodar a IA — evita serviços inventados e protege contra limite de cota (429).</p>
+
     <div class="grid-2">
       <div class="field">
         <label for="ed-servicos">Serviços oferecidos (um por linha, máx. 12) *</label>
@@ -250,14 +216,91 @@
     </div>
 
     <div class="actions-bar">
-      <span class="field-hint">Persistência atômica em inputs/{{ facts.slug }}/dados.json e meta.json.</span>
-      <button id="btn-salvar" type="submit" class="btn btn-primary">Salvar alterações</button>
+      <span class="field-hint">Salva textos estruturados sem gastar tokens do Gemini.</span>
+      <button type="submit" class="btn btn-primary">Salvar sem rodar IA</button>
     </div>
   </section>
 </form>
 
-{% include "_cliente_avaliacoes.html" %}
-{% include "_cliente_custom.html" %}
+<!-- ETAPA 1 (MÍDIA): Coletor Maps HD + Upload Drag & Drop / Galeria -->
+{% include "_cliente_maps_hd.html" %}
+
+<section id="secao-midia" class="panel" data-wizard-step="1" data-slug="{{ facts.slug }}">
+  <div class="toolbar" style="margin-bottom: 12px;">
+    <div>
+      <h2 class="panel-title">Fotos da Galeria e Capa (Upload / WhatsApp / Ctrl+V)</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">Arraste fotos do WhatsApp/PC ou cole com Ctrl+V (.jpg, .png, .webp até 10 MB).</p>
+    </div>
+    <span id="galeria-contador" class="mono" style="font-weight: 700;">{{ midia.qtd_fotos }} / 12 fotos</span>
+  </div>
+
+  <div id="midia-feedback" class="alert" style="display: none;"></div>
+
+  <div class="paste-bar">
+    <span class="paste-label">Atalho Ctrl+V envia para:</span>
+    <div class="paste-toggle" role="group" aria-label="Destino ao colar imagem com Ctrl+V">
+      <button type="button" class="paste-opt ativo" data-paste-alvo="galeria" aria-pressed="true">Galeria</button>
+      <button type="button" class="paste-opt" data-paste-alvo="logo" aria-pressed="false">Logo</button>
+    </div>
+  </div>
+
+  <div id="dropzone-fotos" class="dropzone" tabindex="0" role="button" aria-label="Enviar fotos da galeria">
+    <strong>Adicionar Fotos da Galeria (máx. 12)</strong>
+    <span>Arraste fotos do PC/WhatsApp, clique ou aperte Ctrl+V para adicionar</span>
+    <input id="input-fotos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden>
+  </div>
+
+  <div id="hero-atual-box"></div>
+  <div id="galeria-grade" class="thumb-grid"></div>
+</section>
+
+<!-- ETAPA 2 (LOGO & COMPOSITOR V3): Upload da Logo + 4 Modos + Cadeados v3 -->
+<section id="painel-logo-wizard" class="panel" data-wizard-step="2">
+  <h2 class="panel-title">2. Logo da empresa e Estilo do Cabeçalho</h2>
+  <p class="panel-sub">Envie a logo ou avance sem logo no modo Wordmark usando as cores da marca acima.</p>
+  <div id="dropzone-logo" class="dropzone" tabindex="0" role="button" aria-label="Enviar logo">
+    <strong>Enviar Logo da Empresa</strong>
+    <span>Arraste, clique ou aperte Ctrl+V (com destino Logo) para trocar na hora</span>
+    <input id="input-logo" type="file" accept=".jpg,.jpeg,.png,.webp" hidden>
+  </div>
+  <div id="logo-preview"></div>
+  <div id="logo-modos-container" class="logo-modos-box" data-slug="{{ facts.slug }}"></div>
+</section>
+
+<div data-wizard-step="2">
+  {% include "_cliente_compositor_v3.html" %}
+</div>
+
+<!-- ETAPA 3 (TEXTOS EXTRAS): Avaliações reais e personalização de textos -->
+<div data-wizard-step="3">
+  {% include "_cliente_avaliacoes.html" %}
+  {% include "_cliente_custom.html" %}
+</div>
+
+<!-- ETAPA 4 (REVISÃO, BUILD & PUBLICAÇÃO): Checklist + Build + Cloudflare + WhatsApp -->
+<section class="panel" data-wizard-step="4" aria-label="Geração do site">
+  <div class="build-bar">
+    <div>
+      <h2 class="panel-title">4. Gerar site estático (Motor v3)</h2>
+      <p class="panel-sub" style="margin-bottom: 0;">Compila HTML + CSS sob medida em dist/{{ facts.slug }}/ usando os dados e mídias salvos.</p>
+    </div>
+    <div class="build-actions">
+      <button id="btn-gerar-sem-ia" type="button" class="btn">Gerar rascunho (sem IA)</button>
+      <button id="btn-gerar-com-ia" type="button" class="btn btn-primary">Gerar com IA</button>
+      <a class="btn" href="/clientes/{{ facts.slug }}/cardapio-30">Cardápio de 30 Previews</a>
+      <a class="btn" href="/clientes/{{ facts.slug }}/preview">Abrir Preview e Publicação</a>
+    </div>
+  </div>
+  <div id="build-feedback" class="alert" style="display: none; margin-top: 12px; margin-bottom: 0;"></div>
+</section>
+
+{% include "_cliente_etapa4_publicar.html" %}
+
+<div class="wizard-nav-footer">
+  <button id="btn-wizard-prev" type="button" class="btn">← Etapa anterior</button>
+  <span id="wizard-step-indicator" class="field-hint tabular">Etapa 1 de 4</span>
+  <button id="btn-wizard-next" type="button" class="btn btn-primary">Próxima etapa →</button>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -283,8 +326,8 @@
   }
 
   const form = document.getElementById("form-cliente");
-  const btnSalvar = document.getElementById("btn-salvar");
   const fb = document.getElementById("editor-feedback");
+  const submitBtns = Array.from(form.querySelectorAll('button[type="submit"]'));
 
   form.addEventListener("submit", async function (ev) {
     ev.preventDefault();
@@ -298,8 +341,8 @@
     payload.manter_fundo_logo = document.getElementById("ed-manter-fundo").checked;
     payload.modo_demonstracao = document.getElementById("ed-demo").checked;
 
-    btnSalvar.disabled = true;
-    btnSalvar.textContent = "Salvando...";
+    const textosOrig = submitBtns.map(function (b) { return b.textContent; });
+    submitBtns.forEach(function (b) { b.disabled = true; b.textContent = "Salvando..."; });
 
     try {
       const resp = await fetch("/api/clientes/{{ facts.slug }}", {
@@ -325,13 +368,12 @@
       fb.className = "alert alert-ok";
       fb.textContent = "Alterações salvas com sucesso em inputs/{{ facts.slug }}/.";
       fb.style.display = "";
-    } catch (err) {
+    } catch (_err) {
       fb.className = "alert alert-err";
       fb.textContent = "Erro de comunicação com o servidor local.";
       fb.style.display = "";
     } finally {
-      btnSalvar.disabled = false;
-      btnSalvar.textContent = "Salvar alterações";
+      submitBtns.forEach(function (b, idx) { b.disabled = false; b.textContent = textosOrig[idx]; });
     }
   });
 })();
@@ -341,4 +383,5 @@
 <script src="/static/avaliacoes_editor.js"></script>
 <script src="/static/compositor_v3.js"></script>
 <script src="/static/custom_editor.js"></script>
+<script src="/static/wizard_cliente.js"></script>
 {% endblock %}

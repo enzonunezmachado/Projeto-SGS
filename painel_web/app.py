@@ -23,6 +23,7 @@ from painel_web.routes_galeria_blocos import router as galeria_blocos_router
 from painel_web.routes_logo_v3 import router as logo_v3_router
 from painel_web.routes_midia import router as midia_router
 from painel_web.routes_sheets import router as sheets_router
+from painel_web.routes_wizard import router as wizard_router
 
 PAINEL_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = PAINEL_DIR / "templates"
@@ -50,6 +51,7 @@ def criar_app(base_dir: Optional[Path] = None) -> FastAPI:
     application.include_router(galeria_blocos_router)
     application.include_router(logo_v3_router)
     application.include_router(sheets_router)
+    application.include_router(wizard_router)
     return application
 
 

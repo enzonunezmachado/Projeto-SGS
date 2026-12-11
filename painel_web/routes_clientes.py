@@ -33,6 +33,7 @@ from painel_web.routes_crm import (
     STATUS_VENDA_ROTULOS,
     calcular_resumo_crm,
 )
+from painel_web.routes_wizard import calcular_alerta_followup
 
 router = APIRouter()
 
@@ -187,7 +188,7 @@ def _normalizar_payload_edicao(
         if not dados.get("telefone_exibicao") and exib_norm:
             dados["telefone_exibicao"] = exib_norm
 
-    for campo in ("observacoes_dono", "cor_primaria", "cor_secundaria", "preset"):
+    for campo in ("observacoes_dono", "cor_primaria", "cor_secundaria", "preset", "link_maps"):
         if campo in raw:
             dados[campo] = _limpar_opt_str(raw.get(campo))
 
@@ -237,34 +238,39 @@ async def _ler_corpo(request: Request) -> dict[str, Any]:
 async def dashboard(request: Request) -> HTMLResponse:
     base_dir = _base_dir(request)
     clientes_raw = listar_clientes(base_dir=base_dir)
-    clientes = [
-        {
-            "slug": c.slug,
-            "nome_empresa": c.nome_empresa,
-            "nicho": c.nicho,
-            "status": c.status,
-            "status_rotulo": _STATUS_ROTULOS.get(c.status, c.status.title()),
-            "preset": c.preset or "v3",
-            "preset_titulo": _rotulo_dna_v3(c.preset),
-            "ultimo_build_fmt": _formatar_data_curta(c.ultimo_build_em),
-            "css_kb_fmt": _formatar_css_kb(c.ultimo_build_css_bytes),
-            "qtd_fotos": c.qtd_fotos,
-            "tem_logo": c.tem_logo,
-            "deploy_url": c.deploy_url,
-            "status_venda": c.status_venda,
-            "status_venda_rotulo": STATUS_VENDA_ROTULOS.get(c.status_venda, c.status_venda),
-            "valor_venda": c.valor_venda,
-            "valor_venda_input": f"{c.valor_venda:.2f}" if c.valor_venda is not None else "",
-            "notas_comerciais": c.notas_comerciais or "",
-        }
-        for c in clientes_raw
-    ]
+    clientes = []
+    for c in clientes_raw:
+        precisa_followup, dias_envio = calcular_alerta_followup(c.status_venda, c.enviado_em)
+        clientes.append(
+            {
+                "slug": c.slug,
+                "nome_empresa": c.nome_empresa,
+                "nicho": c.nicho,
+                "status": c.status,
+                "status_rotulo": _STATUS_ROTULOS.get(c.status, c.status.title()),
+                "preset": c.preset or "v3",
+                "preset_titulo": _rotulo_dna_v3(c.preset),
+                "ultimo_build_fmt": _formatar_data_curta(c.ultimo_build_em),
+                "css_kb_fmt": _formatar_css_kb(c.ultimo_build_css_bytes),
+                "qtd_fotos": c.qtd_fotos,
+                "tem_logo": c.tem_logo,
+                "deploy_url": c.deploy_url,
+                "status_venda": c.status_venda,
+                "status_venda_rotulo": STATUS_VENDA_ROTULOS.get(c.status_venda, c.status_venda),
+                "valor_venda": c.valor_venda,
+                "valor_venda_input": f"{c.valor_venda:.2f}" if c.valor_venda is not None else "",
+                "notas_comerciais": c.notas_comerciais or "",
+                "precisa_followup": precisa_followup,
+                "dias_desde_envio": dias_envio,
+            }
+        )
     resumo_crm = calcular_resumo_crm(clientes_raw)
     contagem = {
         "total": len(clientes),
         "rascunho": sum(1 for c in clientes if c["status"] == "rascunho"),
         "gerado": sum(1 for c in clientes if c["status"] == "gerado"),
         "publicado": sum(1 for c in clientes if c["status"] == "publicado"),
+        "followup_pendente": sum(1 for c in clientes if c["precisa_followup"]),
         **resumo_crm,
     }
     return _templates(request).TemplateResponse(
@@ -273,6 +279,7 @@ async def dashboard(request: Request) -> HTMLResponse:
         {
             "clientes": clientes,
             "contagem": contagem,
+            "nichos": _listar_nichos(base_dir),
             "status_venda_opcoes": STATUS_VENDA_OPCOES,
             "pagina_ativa": "clientes",
         },

@@ -2,14 +2,44 @@
 {% block title %}Clientes — Painel SGS{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="/static/wizard_home.css">
 <div class="page-head">
   <div>
-    <h1 class="page-title">Clientes cadastrados</h1>
-    <p class="page-sub">Gerencie prospecção, layouts Motor v3, build e faturamento dos sites.</p>
+    <h1 class="page-title">Painel de Produção e Prospecção</h1>
+    <p class="page-sub">
+      Gerencie leads da planilha, sites salvos, follow-ups e faturamento em um só lugar.
+      {% if contagem.followup_pendente %}
+      · <strong class="followup-flag">{{ contagem.followup_pendente }} follow-up(s) pendente(s) há 2+ dias</strong>
+      {% endif %}
+    </p>
   </div>
   <a class="btn btn-primary" href="/novo">+ Novo cliente</a>
 </div>
 
+<div class="workspace-tabs" role="tablist" aria-label="Visões do painel">
+  <button
+    type="button"
+    class="workspace-tab ativa"
+    role="tab"
+    aria-selected="true"
+    aria-controls="aba-clientes-salvos"
+    data-home-tab="salvos"
+  >
+    Clientes Salvos <span class="workspace-tab-count">({{ contagem.total }})</span>
+  </button>
+  <button
+    type="button"
+    class="workspace-tab"
+    role="tab"
+    aria-selected="false"
+    aria-controls="aba-fila-planilha"
+    data-home-tab="fila"
+  >
+    Fila da Planilha <span id="tab-count-fila" class="workspace-tab-count">0</span>
+  </button>
+</div>
+
+<div id="aba-clientes-salvos" class="aba-painel">
 <section class="stats-strip stats-strip-5" aria-label="Resumo comercial e carteira">
   <div class="stat-card">
     <div class="stat-label">Total</div>
@@ -84,6 +114,9 @@
             <strong>{{ c.nome_empresa }}</strong><br>
             <span class="mono" style="color: var(--muted); font-size: 12px;">{{ c.slug }}</span>
             <span style="color: var(--muted); font-size: 12px;"> · {{ c.preset_titulo }}</span>
+            {% if c.precisa_followup %}
+            <div class="followup-flag">Follow-up pendente (enviado há {{ c.dias_desde_envio }}d)</div>
+            {% endif %}
           </td>
           <td data-label="Nicho">{{ c.nicho }}</td>
           <td data-label="Situação"><span class="status-txt status-{{ c.status }}">{{ c.status_rotulo }}</span></td>
@@ -139,13 +172,17 @@
   {% else %}
   <div class="empty-state">
     <p><strong>Nenhum cliente cadastrado neste workspace.</strong></p>
-    <p>Cole os dados do Google Maps/WhatsApp ou crie um cadastro manual para começar.</p>
+    <p>Abra a aba "Fila da Planilha" para importar leads do Google Sheets ou crie um cadastro manual.</p>
     <a class="btn btn-primary" href="/novo">Cadastrar primeiro cliente</a>
   </div>
   {% endif %}
 </section>
+</div>
+
+{% include "_home_fila_leads.html" %}
 {% endblock %}
 
 {% block scripts %}
 <script src="/static/crm.js"></script>
+<script src="/static/fila_leads.js"></script>
 {% endblock %}
