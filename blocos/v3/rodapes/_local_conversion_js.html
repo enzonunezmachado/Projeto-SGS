@@ -1,5 +1,6 @@
 <script>
   (function () {
+    {% if secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa %}
     // 1) Carregamento sob demanda do mapa (zero iframe antes do clique)
     document.querySelectorAll("[data-map-lazy]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -19,6 +20,7 @@
         btn.hidden = true;
       });
     });
+    {% endif %}
 
     // 2) Indicador dinâmico "Aberto agora" a partir do texto de horário
     var statusEl = document.querySelector("[data-status-horario]");
