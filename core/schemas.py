@@ -78,6 +78,8 @@ class ClientFacts(BaseModel):
     preset: Optional[str] = Field(default=None, max_length=40)
     motor_visual: MotorVisual = "v3_modular"
     design_v3: Optional[DesignV3Config] = None
+    link_maps: Optional[str] = Field(default=None, max_length=320)
+    lead_source_id: Optional[str] = Field(default=None, max_length=120)
 
     @field_validator("motor_visual", mode="before")
     @classmethod
@@ -154,6 +156,10 @@ class ClientMeta(BaseModel):
     ] = "a_prospectar"
     valor_venda: Optional[float] = Field(default=None, ge=0.0)
     notas_comerciais: Optional[str] = Field(default=None, max_length=600)
+    lead_source_id: Optional[str] = Field(default=None, max_length=120)
+    cloudflare_project_name: Optional[str] = Field(default=None, max_length=64)
+    custom_domain: Optional[str] = Field(default=None, max_length=120)
+    enviado_em: Optional[str] = None
 
 
 class NichePalette(BaseModel):

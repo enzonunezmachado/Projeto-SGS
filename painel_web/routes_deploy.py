@@ -298,7 +298,12 @@ async def api_deploy_cloudflare(request: Request, slug: str) -> JSONResponse:
     match_url = _PAGES_DEV_URL_RE.search(saida_completa)
     base_url = match_url.group(0).rstrip("/") if match_url else f"https://{project_name}.pages.dev"
     deploy_url = f"{base_url}/{slug_limpo}/" if modo_subpasta else base_url
-    meta = registrar_deploy(slug_limpo, deploy_url, base_dir=base_dir)
+    meta = registrar_deploy(
+        slug_limpo,
+        deploy_url,
+        cloudflare_project_name=project_name,
+        base_dir=base_dir,
+    )
 
     return JSONResponse(
         status_code=200,

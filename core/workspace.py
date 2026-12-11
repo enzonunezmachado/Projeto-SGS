@@ -66,6 +66,9 @@ class ClientSummary:
     status_venda: str = "a_prospectar"
     valor_venda: Optional[float] = None
     notas_comerciais: Optional[str] = None
+    lead_source_id: Optional[str] = None
+    cloudflare_project_name: Optional[str] = None
+    enviado_em: Optional[str] = None
 
 
 def agora_iso_utc() -> str:
@@ -191,6 +194,7 @@ def _hidratar_meta_padrao(facts: ClientFacts, paths: WorkspacePaths) -> ClientMe
         preset=facts.preset,
         criado_em=agora,
         atualizado_em=agora,
+        lead_source_id=facts.lead_source_id,
     )
 
 
@@ -330,6 +334,7 @@ def registrar_deploy(
     slug: str,
     deploy_url: str,
     *,
+    cloudflare_project_name: Optional[str] = None,
     base_dir: Path = BASE_DIR,
 ) -> ClientMeta:
     """Atualiza `meta.json` com status `publicado`, `deploy_url` e timestamp."""
@@ -340,12 +345,14 @@ def registrar_deploy(
 
     agora = agora_iso_utc()
     facts, meta_atual = carregar_cliente(paths.slug, base_dir=base_dir)
+    projeto_limpo = (cloudflare_project_name or "").strip() or meta_atual.cloudflare_project_name
     meta_atualizado = meta_atual.model_copy(
         update={
             "slug": paths.slug,
             "nicho": facts.nicho,
             "status": "publicado",
             "deploy_url": url_limpa,
+            "cloudflare_project_name": projeto_limpo,
             "atualizado_em": agora,
         }
     )
@@ -370,6 +377,8 @@ def atualizar_venda(
     dados = meta_atual.model_dump(mode="json")
     if status_venda is not _NAO_ALTERADO:
         dados["status_venda"] = status_venda
+        if status_venda == "enviado" and not dados.get("enviado_em"):
+            dados["enviado_em"] = agora_iso_utc()
     if valor_venda is not _NAO_ALTERADO:
         dados["valor_venda"] = valor_venda
     if notas_comerciais is not _NAO_ALTERADO:
@@ -444,6 +453,9 @@ def listar_clientes(base_dir: Path = BASE_DIR) -> list[ClientSummary]:
                 status_venda=meta.status_venda,
                 valor_venda=meta.valor_venda,
                 notas_comerciais=meta.notas_comerciais,
+                lead_source_id=meta.lead_source_id or facts.lead_source_id,
+                cloudflare_project_name=meta.cloudflare_project_name,
+                enviado_em=meta.enviado_em,
             )
         )
     return resumos
