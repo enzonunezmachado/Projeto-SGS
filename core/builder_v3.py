@@ -51,7 +51,24 @@ from core.direcao_arte_v3 import (
 from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
-from core.schemas_v3 import ORDENS_V3, LogoModoV3
+from core.schemas_v3 import ORDENS_V3, LogoModoV3, SecoesVisiveisV3
+
+
+def _aplicar_cor_header_manual(theme_css_vars: dict[str, str], header_hex: str) -> None:
+    """Aplica cor manual de cabeçalho garantindo contraste WCAG AA automático no texto e links."""
+    cor = header_hex.strip().upper()
+    contraste_claro = razao_contraste(cor, "#FFFFFF")
+    contraste_escuro = razao_contraste(cor, "#0F172A")
+    if contraste_claro >= contraste_escuro:
+        theme_css_vars["--header-bg"] = cor
+        theme_css_vars["--header-ink"] = "#FFFFFF"
+        theme_css_vars["--header-muted"] = "#E2E8F0" if razao_contraste(cor, "#E2E8F0") >= CONTRASTE_MINIMO_WCAG_AA else "#FFFFFF"
+        theme_css_vars["--header-border"] = "rgba(255,255,255,0.16)"
+    else:
+        theme_css_vars["--header-bg"] = cor
+        theme_css_vars["--header-ink"] = "#0F172A"
+        theme_css_vars["--header-muted"] = "#334155" if razao_contraste(cor, "#334155") >= CONTRASTE_MINIMO_WCAG_AA else "#0F172A"
+        theme_css_vars["--header-border"] = "rgba(15,23,42,0.14)"
 
 
 @dataclass(frozen=True)
@@ -227,7 +244,17 @@ def construir_site_v3(
 
     dna = obter_dna(dna_override or (design.dna if design else None))
     ordem_chave = design.ordem if design else "A"
-    section_order = ORDENS_V3.get(ordem_chave, ORDENS_V3["A"])
+    secoes_visiveis = design.secoes_visiveis if design else SecoesVisiveisV3()
+    ocultas = {
+        sec
+        for sec, ativo in (
+            ("gallery", secoes_visiveis.galeria),
+            ("qualifier", secoes_visiveis.qualificador_orcamento),
+            ("reviews", secoes_visiveis.avaliacoes),
+        )
+        if not ativo
+    }
+    section_order = tuple(sec for sec in ORDENS_V3.get(ordem_chave, ORDENS_V3["A"]) if sec not in ocultas)
     usar_logo_no_tema = bool(not facts.forcar_wordmark and logo_original_path is not None)
     cores_para_tema = cores_logo_bruta if usar_logo_no_tema else (None, None)
     if (
@@ -276,6 +303,9 @@ def construir_site_v3(
         if logo_v3.brand_deep_override:
             theme_css_vars["--brand-deep"] = logo_v3.brand_deep_override
             theme = replace(theme, brand_deep=logo_v3.brand_deep_override)
+
+    if design and design.cor_header_override:
+        _aplicar_cor_header_manual(theme_css_vars, design.cor_header_override)
 
     logo_protection = _proteger_logo_v3(dna, theme, assets)
 
@@ -337,6 +367,8 @@ def construir_site_v3(
         header_spec_v3=header_spec,
         hero_res_v3=hero_res,
         ajustes_v3=design.ajustes if design else None,
+        design_v3=design,
+        secoes_visiveis=secoes_visiveis,
     )
 
     ctas_count = len(re.findall(r'data-cta="[^"]+"', html))

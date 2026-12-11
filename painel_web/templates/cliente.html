@@ -13,7 +13,10 @@
       {% if meta.deploy_url %}· Publicado em {{ meta.deploy_url }}{% endif %}
     </p>
   </div>
-  <a class="btn" href="/">Voltar para clientes</a>
+  <div class="build-actions">
+    <a class="btn btn-primary" href="/clientes/{{ facts.slug }}/estudio">Abrir Estúdio</a>
+    <a class="btn" href="/">Voltar para clientes</a>
+  </div>
 </div>
 
 <section class="stats-strip" aria-label="Metadados e mídias">

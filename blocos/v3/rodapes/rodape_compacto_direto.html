@@ -44,6 +44,7 @@
         <p class="v3-on-deep-muted">{{ facts.horario_funcionamento }}</p>
       </div>
 
+      {% if secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa %}
       <div class="flex flex-wrap items-center gap-3 md:justify-end">
         <button
           type="button"
@@ -63,9 +64,12 @@
           Abrir rota no Google Maps
         </a>
       </div>
+      {% endif %}
     </div>
 
+    {% if secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa %}
     <div id="v3-mapa-compacto" hidden class="mt-6 overflow-hidden rounded-[var(--radius-card)] border v3-border-deep"></div>
+    {% endif %}
 
     <div class="v3-on-deep-muted mt-8 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-5 text-xs">
       <span>{{ facts.nome_empresa }} · {{ facts.cidade }} - {{ facts.uf }}</span>

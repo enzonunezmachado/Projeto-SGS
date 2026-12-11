@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+{% block title %}Estúdio — {{ facts.nome_empresa }} — Painel SGS{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/estudio.css">
+
+<div class="page-head estudio-head">
+  <div>
+    <h1 class="page-title">Estúdio Pós-Venda — {{ facts.nome_empresa }}</h1>
+    <p class="page-sub">
+      <span class="mono">{{ facts.slug }}</span> ·
+      <span>Ajustes seguros sem gastar IA</span> ·
+      <span id="est-css-kb" class="tabular">CSS: {{ css_kb }}</span>
+      {% if meta.deploy_url %}
+      · <a id="est-header-deploy-link" href="{{ meta.deploy_url }}" target="_blank" rel="noopener noreferrer">{{ meta.deploy_url }}</a>
+      {% endif %}
+    </p>
+  </div>
+  <div class="build-actions">
+    <a class="btn btn-sm" href="/clientes/{{ facts.slug }}">Voltar ao Wizard</a>
+    <a class="btn btn-sm" href="/api/clientes/{{ facts.slug }}/exportar-zip">Baixar ZIP</a>
+    <a class="btn btn-sm" href="/">Clientes</a>
+  </div>
+</div>
+
+<div id="est-feedback" class="alert" style="display: none;"></div>
+
+<div class="est-mobile-switcher" role="tablist" aria-label="Alternar entre controles e preview no celular">
+  <button type="button" class="est-mobile-tab ativa" data-est-pane="controles" aria-selected="true">Controles</button>
+  <button type="button" class="est-mobile-tab" data-est-pane="preview" aria-selected="false">Preview ao Vivo</button>
+</div>
+
+<div
+  id="estudio-root"
+  class="est-layout"
+  data-slug="{{ facts.slug }}"
+  data-cf-project="{{ cf_project_name }}"
+  data-link-maps="{{ facts.link_maps or '' }}"
+  data-tem-dist="{{ '1' if tem_dist else '0' }}"
+>
+  <!-- COLUNA ESQUERDA: Controles Seguros em 3 sub-abas -->
+  <section class="panel est-controls-col" data-est-col="controles" aria-label="Controles seguros do estúdio">
+    <div class="est-subtabs" role="tablist" aria-label="Categorias de edição">
+      <button type="button" class="est-subtab ativa" role="tab" aria-selected="true" data-est-tab="visual">
+        Visual &amp; Estrutura
+      </button>
+      <button type="button" class="est-subtab" role="tab" aria-selected="false" data-est-tab="textos">
+        Textos
+      </button>
+      <button type="button" class="est-subtab" role="tab" aria-selected="false" data-est-tab="fotos">
+        Fotos <span id="est-fotos-count" class="est-tab-num">({{ midia.total }})</span>
+      </button>
+    </div>
+
+    <!-- SUB-ABA 1: VISUAL & ESTRUTURA -->
+    <div class="est-tab-panel" data-est-panel="visual">
+      <div class="est-group">
+        <h2 class="est-group-title">Cores da marca e cabeçalho</h2>
+        <div class="est-color-row">
+          <div class="est-color-field">
+            <label for="est-cor-primaria-hex">Cor primária</label>
+            <div class="est-color-pair">
+              <input id="est-cor-primaria-picker" type="color" value="{{ facts.cor_primaria or '#2563EB' }}" aria-label="Selecionar cor primária">
+              <input id="est-cor-primaria-hex" type="text" class="mono" value="{{ facts.cor_primaria or '' }}" placeholder="Automática">
+              <button type="button" class="btn btn-sm est-clear-btn" data-clear-color="est-cor-primaria-hex" title="Voltar para automático">Auto</button>
+            </div>
+          </div>
+          <div class="est-color-field">
+            <label for="est-cor-secundaria-hex">Cor de destaque</label>
+            <div class="est-color-pair">
+              <input id="est-cor-secundaria-picker" type="color" value="{{ facts.cor_secundaria or '#D97706' }}" aria-label="Selecionar cor de destaque">
+              <input id="est-cor-secundaria-hex" type="text" class="mono" value="{{ facts.cor_secundaria or '' }}" placeholder="Automática">
+              <button type="button" class="btn btn-sm est-clear-btn" data-clear-color="est-cor-secundaria-hex" title="Voltar para automático">Auto</button>
+            </div>
+          </div>
+          <div class="est-color-field">
+            <label for="est-cor-header-hex">Cor do cabeçalho (Header)</label>
+            <div class="est-color-pair">
+              <input id="est-cor-header-picker" type="color" value="{{ design.cor_header_override or '#0F172A' }}" aria-label="Selecionar cor do cabeçalho">
+              <input id="est-cor-header-hex" type="text" class="mono" value="{{ design.cor_header_override or '' }}" placeholder="Automática">
+              <button type="button" class="btn btn-sm est-clear-btn" data-clear-color="est-cor-header-hex" title="Usar cor automática do cabeçalho">Auto</button>
+            </div>
+            <span class="field-hint">O texto do menu ajusta o contraste automaticamente (WCAG AA).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="est-group">
+        <h2 class="est-group-title">Estilo visual (Preset / DNA)</h2>
+        <div class="est-dna-grid" role="radiogroup" aria-label="Preset visual do site">
+          {% for d in dnas %}
+          <label class="est-choice-card {% if design.dna == d.id %}ativa{% endif %}">
+            <input type="radio" name="est_dna" value="{{ d.id }}" {% if design.dna == d.id %}checked{% endif %}>
+            <span class="est-choice-title">{{ d.nome }}</span>
+            <span class="est-choice-desc">{{ d.resumo }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="est-group">
+        <h2 class="est-group-title">Logo no cabeçalho</h2>
+        <div class="field">
+          <label for="est-logo-modo">Acabamento da logo</label>
+          <select id="est-logo-modo">
+            {% for m in modos_logo %}
+            <option value="{{ m.id }}" {% if design.logo_modo == m.id %}selected{% endif %}>
+              {{ m.titulo }} — {{ m.descricao }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Tamanho da logo</label>
+          <div class="est-seg-group" role="radiogroup" aria-label="Tamanho da logo">
+            {% for tam, desc in [('P', 'Pequena (P)'), ('M', 'Média (M)'), ('G', 'Grande (G)')] %}
+            <label class="est-seg-btn {% if design.tamanho_logo == tam %}ativa{% endif %}">
+              <input type="radio" name="est_tamanho_logo" value="{{ tam }}" {% if design.tamanho_logo == tam %}checked{% endif %}>
+              <span>{{ desc }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="est-group">
+        <h2 class="est-group-title">Seções da página (Ligar / Desligar)</h2>
+        <div class="est-switch-list">
+          <label class="est-switch-row" for="est-sec-galeria">
+            <span>
+              <strong>Galeria de obras / fotos</strong>
+              <small>Mostra as fotos reais executadas pela empresa</small>
+            </span>
+            <input id="est-sec-galeria" type="checkbox" class="est-switch" {% if design.secoes_visiveis.galeria %}checked{% endif %}>
+          </label>
+
+          <label class="est-switch-row" for="est-sec-qualificador">
+            <span>
+              <strong>Simulador / Qualificador de orçamento</strong>
+              <small>Bloco interativo que envia o pedido pronto no WhatsApp</small>
+            </span>
+            <input id="est-sec-qualificador" type="checkbox" class="est-switch" {% if design.secoes_visiveis.qualificador_orcamento %}checked{% endif %}>
+          </label>
+
+          <label class="est-switch-row" for="est-sec-mapa">
+            <span>
+              <strong>Mapa de localização no rodapé</strong>
+              <small>Botão de carregar mapa interativo e rota no Google Maps</small>
+            </span>
+            <input id="est-sec-mapa" type="checkbox" class="est-switch" {% if design.secoes_visiveis.mapa %}checked{% endif %}>
+          </label>
+
+          <label class="est-switch-row" for="est-sec-avaliacoes">
+            <span>
+              <strong>Avaliações de clientes</strong>
+              <small>Depoimentos reais e nota do Google</small>
+            </span>
+            <input id="est-sec-avaliacoes" type="checkbox" class="est-switch" {% if design.secoes_visiveis.avaliacoes %}checked{% endif %}>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-ABA 2: TEXTOS -->
+    <div class="est-tab-panel" data-est-panel="textos" hidden>
+      <div class="est-group">
+        <h2 class="est-group-title">Topo da página (Hero)</h2>
+        <div class="field">
+          <div class="est-label-bar">
+            <label for="est-headline">Título principal (Headline)</label>
+            <span class="est-char-count mono" data-count-for="est-headline" data-max="48"></span>
+          </div>
+          <input id="est-headline" type="text" maxlength="48" value="{{ copy_resumo.headline }}">
+        </div>
+        <div class="field">
+          <div class="est-label-bar">
+            <label for="est-subheadline">Subtítulo</label>
+            <span class="est-char-count mono" data-count-for="est-subheadline" data-max="135"></span>
+          </div>
+          <textarea id="est-subheadline" rows="3" maxlength="135">{{ copy_resumo.subheadline }}</textarea>
+        </div>
+        <div class="field">
+          <div class="est-label-bar">
+            <label for="est-cta-label">Texto do botão principal</label>
+            <span class="est-char-count mono" data-count-for="est-cta-label" data-max="26"></span>
+          </div>
+          <input id="est-cta-label" type="text" maxlength="26" value="{{ copy_resumo.cta_label }}">
+        </div>
+      </div>
+
+      <div class="est-group">
+        <h2 class="est-group-title">Serviços e chamada final</h2>
+        <div class="field">
+          <div class="est-label-bar">
+            <label for="est-servicos-titulo">Título da seção de serviços</label>
+            <span class="est-char-count mono" data-count-for="est-servicos-titulo" data-max="42"></span>
+          </div>
+          <input id="est-servicos-titulo" type="text" maxlength="42" value="{{ copy_resumo.servicos_titulo }}">
+        </div>
+
+        <div class="est-cards-edit" id="est-servicos-cards">
+          {% for srv in copy_resumo.servicos_cards %}
+          <div class="est-srv-card" data-srv-idx="{{ loop.index0 }}" data-srv-icone="{{ srv.icone }}">
+            <input type="text" class="est-srv-titulo" maxlength="34" value="{{ srv.titulo }}" placeholder="Título do serviço" aria-label="Título do serviço {{ loop.index }}">
+            <textarea class="est-srv-desc" rows="2" maxlength="115" placeholder="Descrição objetiva" aria-label="Descrição do serviço {{ loop.index }}">{{ srv.descricao }}</textarea>
+            <input type="text" class="est-srv-destaque" maxlength="32" value="{{ srv.destaque_tecnico }}" placeholder="Destaque técnico" aria-label="Destaque técnico {{ loop.index }}">
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="field">
+          <div class="est-label-bar">
+            <label for="est-cta-final-head">Chamada final (Rodapé)</label>
+            <span class="est-char-count mono" data-count-for="est-cta-final-head" data-max="46"></span>
+          </div>
+          <input id="est-cta-final-head" type="text" maxlength="46" value="{{ copy_resumo.cta_final_headline }}">
+        </div>
+        <div class="field">
+          <div class="est-label-bar">
+            <label for="est-cta-final-sub">Texto de apoio / Sobre no rodapé</label>
+            <span class="est-char-count mono" data-count-for="est-cta-final-sub" data-max="110"></span>
+          </div>
+          <textarea id="est-cta-final-sub" rows="2" maxlength="110">{{ copy_resumo.cta_final_subtext }}</textarea>
+        </div>
+      </div>
+
+      <div class="est-group">
+        <h2 class="est-group-title">Dados de contato e WhatsApp</h2>
+        <div class="est-grid-2">
+          <div class="field">
+            <label for="est-nome-empresa">Nome da empresa</label>
+            <input id="est-nome-empresa" type="text" value="{{ facts.nome_empresa }}">
+          </div>
+          <div class="field">
+            <label for="est-whatsapp">WhatsApp (com DDD)</label>
+            <input id="est-whatsapp" type="text" class="mono" value="{{ facts.whatsapp_e164 }}">
+          </div>
+          <div class="field">
+            <label for="est-telefone">Telefone exibido</label>
+            <input id="est-telefone" type="text" value="{{ facts.telefone_exibicao }}">
+          </div>
+          <div class="field">
+            <label for="est-horario">Horário de atendimento</label>
+            <input id="est-horario" type="text" value="{{ facts.horario_funcionamento }}">
+          </div>
+          <div class="field">
+            <label for="est-cidade">Cidade</label>
+            <input id="est-cidade" type="text" value="{{ facts.cidade }}">
+          </div>
+          <div class="field">
+            <label for="est-bairro">Bairro</label>
+            <input id="est-bairro" type="text" value="{{ facts.bairro }}">
+          </div>
+        </div>
+        <div class="field">
+          <label for="est-endereco">Endereço completo</label>
+          <input id="est-endereco" type="text" value="{{ facts.endereco_completo }}">
+        </div>
+        <label class="est-check-inline" for="est-modo-demo">
+          <input id="est-modo-demo" type="checkbox" {% if facts.modo_demonstracao %}checked{% endif %}>
+          <span>Modo demonstração (noindex no Google) — desmarque após o cliente pagar</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- SUB-ABA 3: FOTOS -->
+    <div class="est-tab-panel" data-est-panel="fotos" hidden>
+      <div class="est-group">
+        <h2 class="est-group-title">Capa (Hero) e Galeria</h2>
+        <p class="field-hint">Defina qual foto abre no topo, reordene a galeria ou remova fotos antigas. Clique em "Salvar e Atualizar Preview" para aplicar.</p>
+        <div id="est-hero-box" class="est-hero-box"></div>
+        <div id="est-galeria-lista" class="est-galeria-lista"></div>
+      </div>
+
+      <div class="est-group">
+        <h2 class="est-group-title">Adicionar novas fotos ou logo</h2>
+        <div class="est-upload-actions">
+          <label class="btn btn-sm est-file-btn">
+            <span>+ Subir fotos do PC</span>
+            <input id="est-input-fotos" type="file" accept=".jpg,.jpeg,.png,.webp" multiple hidden>
+          </label>
+          <label class="btn btn-sm est-file-btn">
+            <span>Trocar Logo</span>
+            <input id="est-input-logo" type="file" accept=".jpg,.jpeg,.png,.webp" hidden>
+          </label>
+          <button id="est-btn-maps" type="button" class="btn btn-sm">Buscar fotos no Maps</button>
+        </div>
+        <div id="est-midia-feedback" class="alert" style="display: none; margin-top: 10px;"></div>
+        <div id="est-maps-wrap" class="est-maps-wrap" hidden>
+          <p class="field-hint">Fotos coletadas do Maps — clique em "Aplicar" para otimizar em .webp:</p>
+          <div id="est-maps-grid" class="est-maps-grid"></div>
+          <button id="est-btn-maps-aplicar" type="button" class="btn btn-sm btn-primary" style="margin-top: 8px;">Aplicar selecionadas (.webp)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="est-controls-footer">
+      <button id="btn-est-salvar-preview" type="button" class="btn btn-primary est-btn-full">
+        Salvar e Atualizar Preview
+      </button>
+    </div>
+  </section>
+
+  <!-- COLUNA DIREITA: Preview ao Vivo + Publicação Travada -->
+  <section class="panel est-preview-col" data-est-col="preview" aria-label="Preview ao vivo e publicação">
+    <div class="est-preview-toolbar">
+      <div class="filter-tabs" role="group" aria-label="Largura do preview ao vivo">
+        <button type="button" class="filter-tab ativo" data-est-viewport="mobile">Celular (390px)</button>
+        <button type="button" class="filter-tab" data-est-viewport="desktop">Computador (100%)</button>
+      </div>
+      <div class="est-preview-meta">
+        <span id="est-viewport-label" class="mono">390px</span>
+        <a id="est-open-tab" class="btn btn-sm" href="/preview/{{ facts.slug }}/" target="_blank" rel="noopener noreferrer">Nova aba</a>
+      </div>
+    </div>
+
+    <div class="est-preview-stage">
+      {% if tem_dist %}
+      <iframe
+        id="est-preview-frame"
+        class="est-preview-frame is-mobile"
+        src="/preview/{{ facts.slug }}/"
+        title="Preview ao vivo de {{ facts.nome_empresa }}"
+      ></iframe>
+      <div id="est-preview-empty" class="empty-state" hidden>
+        <p><strong>Nenhum preview gerado ainda.</strong></p>
+        <p>Clique em "Salvar e Atualizar Preview" para montar o site localmente sem usar IA.</p>
+      </div>
+      {% else %}
+      <iframe
+        id="est-preview-frame"
+        class="est-preview-frame is-mobile"
+        src="about:blank"
+        title="Preview ao vivo de {{ facts.nome_empresa }}"
+        hidden
+      ></iframe>
+      <div id="est-preview-empty" class="empty-state">
+        <p><strong>Preview ainda não gerado para este cliente.</strong></p>
+        <p>Clique em "Salvar e Atualizar Preview" ao lado para gerar o site localmente sem chamar a IA.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="est-publish-bar">
+      <div class="est-cf-lock">
+        <label for="est-cf-project">Projeto Cloudflare travado</label>
+        <input id="est-cf-project" type="text" class="mono" value="{{ cf_project_name }}" placeholder="{{ facts.slug }}">
+      </div>
+      <div class="est-publish-actions">
+        <button id="btn-est-publicar" type="button" class="btn btn-accent">
+          Publicar Alterações
+        </button>
+        <a
+          id="btn-est-whatsapp"
+          class="btn btn-sm"
+          href="{{ whatsapp_previa_url or '#' }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          {% if not whatsapp_previa_url or not meta.deploy_url %}hidden{% endif %}
+        >
+          Enviar link no WhatsApp
+        </a>
+      </div>
+    </div>
+    <div id="est-deploy-feedback" class="alert" style="display: none; margin-top: 10px; margin-bottom: 0;"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/estudio.js"></script>
+<script src="/static/estudio_midia.js"></script>
+{% endblock %}

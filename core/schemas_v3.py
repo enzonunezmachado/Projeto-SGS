@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MotorVisual = Literal["v3_modular"]
 DNAId = Literal["industrial", "editorial", "clean", "grade_tecnica"]
 LogoModoV3 = Literal["auto", "recortar", "integrar_fundo", "selo", "wordmark"]
+LogoTamanhoV3 = Literal["P", "M", "G"]
 OrdemSecoesV3 = Literal["A", "B", "C"]
 TravaKeyV3 = Literal[
     "dna",
@@ -97,6 +98,17 @@ class AjustesV3(BaseModel):
     densidade: Literal["compacta", "normal"] = "normal"
 
 
+class SecoesVisiveisV3(BaseModel):
+    """Chaves seguras de ligar/desligar seções opcionais no Estúdio Pós-Venda."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    galeria: bool = True
+    qualificador_orcamento: bool = True
+    mapa: bool = True
+    avaliacoes: bool = True
+
+
 class BlocosV3(BaseModel):
     """Mapa nomeado de variantes estruturais escolhidas para o cliente no Motor v3."""
 
@@ -123,10 +135,23 @@ class DesignV3Config(BaseModel):
     dna: DNAId = "clean"
     seed: int = Field(default=101, ge=0, le=999_999_999)
     logo_modo: LogoModoV3 = "auto"
+    tamanho_logo: LogoTamanhoV3 = "M"
+    cor_header_override: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    secoes_visiveis: SecoesVisiveisV3 = Field(default_factory=SecoesVisiveisV3)
     blocos: BlocosV3 = Field(default_factory=BlocosV3)
     ordem: OrdemSecoesV3 = "A"
     ajustes: AjustesV3 = Field(default_factory=AjustesV3)
     travas: list[TravaKeyV3] = Field(default_factory=list, max_length=10)
+
+    @field_validator("cor_header_override", mode="before")
+    @classmethod
+    def _normalizar_cor_header(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            limpo = value.strip()
+            return limpo.upper() if limpo else None
+        return value
 
 
 class DirecaoArteV3AI(BaseModel):

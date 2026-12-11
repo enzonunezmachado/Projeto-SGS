@@ -57,6 +57,7 @@
         </div>
       </div>
 
+      {% if secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa %}
       <div class="lg:col-span-7">
         <div class="overflow-hidden rounded-[var(--radius-card)] border v3-border-deep">
           <div id="v3-mapa-palco" hidden></div>
@@ -88,6 +89,7 @@
           </div>
         </div>
       </div>
+      {% endif %}
     </div>
 
     <div class="v3-on-deep-muted mt-10 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-6 text-xs">

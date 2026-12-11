@@ -18,6 +18,7 @@ from painel_web.routes_clientes import router as clientes_router
 from painel_web.routes_crm import router as crm_router
 from painel_web.routes_deploy import router as deploy_router
 from painel_web.routes_etapa6_v3 import router as etapa6_v3_router
+from painel_web.routes_estudio import router as estudio_router
 from painel_web.routes_galeria import router as galeria_router
 from painel_web.routes_galeria_blocos import router as galeria_blocos_router
 from painel_web.routes_logo_v3 import router as logo_v3_router
@@ -52,6 +53,7 @@ def criar_app(base_dir: Optional[Path] = None) -> FastAPI:
     application.include_router(logo_v3_router)
     application.include_router(sheets_router)
     application.include_router(wizard_router)
+    application.include_router(estudio_router)
     return application
 
 

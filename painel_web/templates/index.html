@@ -150,6 +150,7 @@
           <td class="num-col">
             <div class="row-actions">
               <a class="btn btn-sm" href="/clientes/{{ c.slug }}">Editar</a>
+              <a class="btn btn-sm" href="/clientes/{{ c.slug }}/estudio">Estúdio</a>
               {% if c.status in ('gerado', 'publicado') %}
               <a class="btn btn-sm btn-primary" href="/clientes/{{ c.slug }}/preview">Preview</a>
               {% endif %}
