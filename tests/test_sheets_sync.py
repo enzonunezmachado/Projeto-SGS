@@ -254,7 +254,7 @@ class TestSheetsSyncFase2(unittest.TestCase):
             self.assertEqual(facts.nota_google, 5.0)
             self.assertEqual(facts.total_avaliacoes, 24)
             self.assertEqual(facts.link_maps, "https://www.google.com/maps/place/Serralheria+Muniz")
-            self.assertEqual(facts.servicos[0], "Estruturas Metálicas")
+            self.assertEqual(facts.servicos_brutos[0], "Estruturas Metálicas")
 
             # Filtro tem_site funciona na API REST
             salvar_csv_offline(csv_real, base_dir=root)

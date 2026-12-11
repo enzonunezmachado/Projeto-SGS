@@ -132,8 +132,8 @@ def _listar_raw_photos(slug: str, raw_dir: Path) -> list[dict[str, Any]]:
             "width": f.width,
             "height": f.height,
             "orientation": f.orientation,
-            "suggested_hero": f.suggested_hero,
-            "size_bytes": f.size_bytes,
+            "suggested_hero": f.sugerida_hero,
+            "size_bytes": (raw_dir / f.filename).stat().st_size if (raw_dir / f.filename).is_file() else 0,
             "url": f"/api/clientes/{slug}/maps-fotos/{f.filename}",
         }
         for f in marcadas
@@ -241,7 +241,7 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
         if facts.total_avaliacoes is None and dn.total_avaliacoes is not None:
             updates["total_avaliacoes"] = dn.total_avaliacoes
         if (facts.endereco_completo or "").strip().lower() in _PLACEHOLDER_CIDADES and dn.endereco:
-            updates["endereco_completo"] = dn.endereco[:160]
+            updates["endereco_completo"] = dn.endereco[:140]
     if updates:
         try:
             salvar_cliente(slug_limpo, facts.model_copy(update=updates), meta=meta, base_dir=base_dir)
