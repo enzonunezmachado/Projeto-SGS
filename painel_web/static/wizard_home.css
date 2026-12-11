@@ -1,4 +1,4 @@
-/* Estilos da Fase 3: Home em 2 abas (Fila + Salvos) e Wizard de 4 Etapas */
+/* Estilos da Fase 3 + Rodada UX/UI: Home em 2 abas, Wizard de 4 Etapas e Divulgação Progressiva */
 
 .workspace-tabs {
   display: inline-flex;
@@ -16,7 +16,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
+  min-height: 40px;
   padding: 8px 16px;
   border: 0;
   border-radius: 7px;
@@ -44,6 +44,11 @@
 
 .aba-painel[hidden] { display: none !important; }
 
+/* Separação visual de segurança (Lei de Fitts): afasta botão destrutivo das ações principais */
+.row-actions .btn-danger {
+  margin-left: 6px;
+}
+
 .sheets-config-bar {
   display: flex;
   flex-wrap: wrap;
@@ -57,8 +62,8 @@
 }
 
 .sheets-url-input {
-  flex: 1 1 320px;
-  min-width: 220px;
+  flex: 1 1 280px;
+  min-width: 0;
 }
 
 .sheets-meta-line {
@@ -74,7 +79,7 @@
 .meta-sep { color: var(--border-strong); }
 
 .lead-name { font-weight: 700; color: var(--ink); }
-.lead-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.lead-sub { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 
 .followup-flag {
   font-size: 12px;
@@ -91,19 +96,114 @@
 .site-flag-oportunidade { color: var(--accent); font-weight: 600; font-size: 12.5px; }
 .site-flag-neutro { color: var(--muted); font-size: 12.5px; }
 
-/* Wizard de 4 Etapas (Cliente) */
+/* Fluxo psicológico do Wizard (display: contents no form mantém 1 formulário único e ordem livre) */
+.wizard-flow {
+  display: flex;
+  flex-direction: column;
+}
+
+.wizard-form-contents {
+  display: contents;
+}
+
+.ux-order-1 { order: 1; }
+.ux-order-2 { order: 2; }
+.ux-order-3 { order: 3; }
+
+/* Agrupamento Gestalt (Proximidade + Região Comum) dentro dos formulários */
+.ux-group {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ux-group:first-of-type {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.ux-group-title {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+/* Lei de Hick: divulgação progressiva para campos secundários / opcionais */
+.ux-accordion {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+.ux-accordion-panel {
+  margin-top: 0;
+  margin-bottom: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.ux-accordion > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.ux-accordion > summary::-webkit-details-marker { display: none; }
+
+.ux-accordion > summary::after {
+  content: "+";
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.ux-accordion[open] > summary::after { content: "−"; }
+
+.ux-accordion-body {
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ux-accordion-panel .ux-accordion-body {
+  padding: 14px 16px 6px;
+}
+
+.ux-accordion-panel .panel {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+/* Barra fixa de progresso do Wizard (Lei de Jakob + Fitts) */
 .wizard-bar {
+  position: sticky;
+  top: 62px;
+  z-index: 15;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-bottom: 20px;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-sm);
 }
 
 .wizard-steps {
@@ -116,7 +216,7 @@
 .wizard-step-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 40px;
   padding: 8px 14px;
   border: 1px solid var(--border);
@@ -170,11 +270,11 @@
   border-radius: var(--radius);
 }
 
-.maps-bar .field { flex: 1 1 320px; margin-bottom: 0; }
+.maps-bar .field { flex: 1 1 280px; margin-bottom: 0; min-width: 0; }
 
 .maps-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   gap: 12px;
   margin-top: 14px;
 }
@@ -212,6 +312,7 @@
 .maps-card-meta {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .maps-orient-ok { color: var(--ok); font-weight: 600; }
@@ -229,7 +330,8 @@
 .maps-card-controls label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  min-height: 30px;
   cursor: pointer;
   font-weight: 600;
   color: var(--ink);
@@ -238,9 +340,9 @@
 /* Checklist Anti-Erro & Envio WhatsApp (Etapa 4) */
 .checklist-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .checklist-item {
@@ -248,7 +350,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px 13px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-alt);
@@ -263,7 +365,7 @@
 
 .publish-box {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
   gap: 16px;
   margin-top: 14px;
 }
@@ -276,6 +378,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .wpp-msg-preview {
@@ -284,9 +387,4 @@
   font-size: 12.5px;
   line-height: 1.45;
   background: var(--surface);
-}
-
-@media (max-width: 900px) {
-  .maps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .checklist-grid, .publish-box { grid-template-columns: 1fr; }
 }

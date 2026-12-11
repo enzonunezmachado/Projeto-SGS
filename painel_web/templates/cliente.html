@@ -41,119 +41,130 @@
 
 <div id="editor-feedback" class="alert" style="display: none;"></div>
 
-<form id="form-cliente" novalidate>
-  <!-- ETAPA 1 (FORM): Dados essenciais da empresa, contato e localização -->
-  <section class="panel" data-wizard-step="1">
-    <h2 class="panel-title">1. Dados da empresa, contato e localização</h2>
-    <p class="panel-sub">Fatos determinísticos validados pelo schema ClientFacts. Atualizado em {{ build_info.atualizado_em }}.</p>
+<div class="wizard-flow">
+<form id="form-cliente" class="wizard-form-contents" novalidate>
+  <!-- ETAPA 1 (ORDEM 1): Dados essenciais agrupados (Gestalt) + complementares retráteis (Hick) -->
+  <section class="panel ux-order-1" data-wizard-step="1">
+    <h2 class="panel-title">1. Dados essenciais do negócio</h2>
+    <p class="panel-sub">Conferência rápida dos fatos principais. Atualizado em {{ build_info.atualizado_em }}.</p>
 
-    <div class="grid-3">
-      <div class="field">
-        <label for="ed-nome">Nome da empresa *</label>
-        <input id="ed-nome" name="nome_empresa" type="text" value="{{ facts.nome_empresa }}" required>
-        <span class="field-error" data-erro="nome_empresa"></span>
+    <div class="ux-group">
+      <h3 class="ux-group-title">Identidade e contato</h3>
+      <div class="grid-3">
+        <div class="field">
+          <label for="ed-nome">Nome da empresa *</label>
+          <input id="ed-nome" name="nome_empresa" type="text" value="{{ facts.nome_empresa }}" required>
+          <span class="field-error" data-erro="nome_empresa"></span>
+        </div>
+        <div class="field">
+          <label for="ed-nicho">Nicho *</label>
+          <select id="ed-nicho" name="nicho">
+            {% for n in nichos %}
+            <option value="{{ n.slug }}" {% if facts.nicho == n.slug %}selected{% endif %}>{{ n.nome_exibicao }} ({{ n.slug }})</option>
+            {% endfor %}
+          </select>
+          <span class="field-error" data-erro="nicho"></span>
+        </div>
+        <div class="field">
+          <label for="ed-horario">Horário de funcionamento *</label>
+          <input id="ed-horario" name="horario_funcionamento" type="text" value="{{ facts.horario_funcionamento }}" required>
+          <span class="field-error" data-erro="horario_funcionamento"></span>
+        </div>
       </div>
-      <div class="field">
-        <label for="ed-nicho">Nicho *</label>
-        <select id="ed-nicho" name="nicho">
-          {% for n in nichos %}
-          <option value="{{ n.slug }}" {% if facts.nicho == n.slug %}selected{% endif %}>{{ n.nome_exibicao }} ({{ n.slug }})</option>
-          {% endfor %}
-        </select>
-        <span class="field-error" data-erro="nicho"></span>
-      </div>
-      <div class="field">
-        <label for="ed-horario">Horário de funcionamento *</label>
-        <input id="ed-horario" name="horario_funcionamento" type="text" value="{{ facts.horario_funcionamento }}" required>
-        <span class="field-error" data-erro="horario_funcionamento"></span>
-      </div>
-    </div>
 
-    <div class="grid-2">
-      <div class="field">
-        <label for="ed-wpp">WhatsApp (55 + DDD + número) *</label>
-        <input id="ed-wpp" name="whatsapp_e164" type="text" value="{{ facts.whatsapp_e164 }}" required>
-        <span class="field-error" data-erro="whatsapp_e164"></span>
-      </div>
-      <div class="field">
-        <label for="ed-tel">Telefone exibido *</label>
-        <input id="ed-tel" name="telefone_exibicao" type="text" value="{{ facts.telefone_exibicao }}" required>
-        <span class="field-error" data-erro="telefone_exibicao"></span>
-      </div>
-    </div>
-
-    <div class="grid-3">
-      <div class="field">
-        <label for="ed-cidade">Cidade *</label>
-        <input id="ed-cidade" name="cidade" type="text" value="{{ facts.cidade }}" required>
-        <span class="field-error" data-erro="cidade"></span>
-      </div>
-      <div class="field">
-        <label for="ed-uf">UF *</label>
-        <input id="ed-uf" name="uf" type="text" maxlength="2" value="{{ facts.uf }}" required>
-        <span class="field-error" data-erro="uf"></span>
-      </div>
-      <div class="field">
-        <label for="ed-bairro">Bairro *</label>
-        <input id="ed-bairro" name="bairro" type="text" value="{{ facts.bairro }}" required>
-        <span class="field-error" data-erro="bairro"></span>
-      </div>
-    </div>
-
-    <div class="grid-3">
-      <div class="field" style="grid-column: span 2;">
-        <label for="ed-endereco">Endereço completo *</label>
-        <input id="ed-endereco" name="endereco_completo" type="text" value="{{ facts.endereco_completo }}" required>
-        <span class="field-error" data-erro="endereco_completo"></span>
-      </div>
       <div class="grid-2">
         <div class="field">
-          <label for="ed-lat">Latitude</label>
-          <input id="ed-lat" name="latitude" type="text" value="{{ facts.latitude if facts.latitude is not none else '' }}">
-          <span class="field-error" data-erro="latitude"></span>
+          <label for="ed-wpp">WhatsApp (55 + DDD + número) *</label>
+          <input id="ed-wpp" name="whatsapp_e164" type="text" value="{{ facts.whatsapp_e164 }}" required>
+          <span class="field-error" data-erro="whatsapp_e164"></span>
         </div>
         <div class="field">
-          <label for="ed-lng">Longitude</label>
-          <input id="ed-lng" name="longitude" type="text" value="{{ facts.longitude if facts.longitude is not none else '' }}">
-          <span class="field-error" data-erro="longitude"></span>
+          <label for="ed-tel">Telefone exibido *</label>
+          <input id="ed-tel" name="telefone_exibicao" type="text" value="{{ facts.telefone_exibicao }}" required>
+          <span class="field-error" data-erro="telefone_exibicao"></span>
         </div>
       </div>
     </div>
 
-    <div class="grid-3">
-      <div class="field">
-        <label for="ed-nota">Nota no Google (1.0 a 5.0)</label>
-        <input id="ed-nota" name="nota_google" type="text" value="{{ facts.nota_google if facts.nota_google is not none else '' }}">
-        <span class="field-error" data-erro="nota_google"></span>
+    <div class="ux-group">
+      <h3 class="ux-group-title">Localização e Google Maps</h3>
+      <div class="grid-3">
+        <div class="field">
+          <label for="ed-cidade">Cidade *</label>
+          <input id="ed-cidade" name="cidade" type="text" value="{{ facts.cidade }}" required>
+          <span class="field-error" data-erro="cidade"></span>
+        </div>
+        <div class="field">
+          <label for="ed-uf">UF *</label>
+          <input id="ed-uf" name="uf" type="text" maxlength="2" value="{{ facts.uf }}" required>
+          <span class="field-error" data-erro="uf"></span>
+        </div>
+        <div class="field">
+          <label for="ed-bairro">Bairro *</label>
+          <input id="ed-bairro" name="bairro" type="text" value="{{ facts.bairro }}" required>
+          <span class="field-error" data-erro="bairro"></span>
+        </div>
       </div>
-      <div class="field">
-        <label for="ed-total">Total de avaliações</label>
-        <input id="ed-total" name="total_avaliacoes" type="text" value="{{ facts.total_avaliacoes if facts.total_avaliacoes is not none else '' }}">
-        <span class="field-error" data-erro="total_avaliacoes"></span>
-      </div>
-      <div class="field">
-        <label for="ed-anos">Anos de experiência</label>
-        <input id="ed-anos" name="anos_experiencia" type="text" value="{{ facts.anos_experiencia if facts.anos_experiencia is not none else '' }}">
-        <span class="field-error" data-erro="anos_experiencia"></span>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="ed-endereco">Endereço completo *</label>
+          <input id="ed-endereco" name="endereco_completo" type="text" value="{{ facts.endereco_completo }}" required>
+          <span class="field-error" data-erro="endereco_completo"></span>
+        </div>
+        <div class="field">
+          <label for="ed-link-maps">Link do Google Maps</label>
+          <input id="ed-link-maps" name="link_maps" type="text" value="{{ facts.link_maps or '' }}" placeholder="https://maps.app.goo.gl/...">
+          <span class="field-error" data-erro="link_maps"></span>
+        </div>
       </div>
     </div>
 
-    <div class="field">
-      <label for="ed-link-maps">Link do Google Maps</label>
-      <input id="ed-link-maps" name="link_maps" type="text" value="{{ facts.link_maps or '' }}" placeholder="https://maps.app.goo.gl/...">
-      <span class="field-error" data-erro="link_maps"></span>
-    </div>
+    <details class="ux-accordion">
+      <summary>Dados complementares (Nota Google, coordenadas e anos de experiência)</summary>
+      <div class="ux-accordion-body">
+        <div class="grid-3" style="margin-top: 12px;">
+          <div class="field">
+            <label for="ed-nota">Nota no Google (1.0 a 5.0)</label>
+            <input id="ed-nota" name="nota_google" type="text" value="{{ facts.nota_google if facts.nota_google is not none else '' }}">
+            <span class="field-error" data-erro="nota_google"></span>
+          </div>
+          <div class="field">
+            <label for="ed-total">Total de avaliações</label>
+            <input id="ed-total" name="total_avaliacoes" type="text" value="{{ facts.total_avaliacoes if facts.total_avaliacoes is not none else '' }}">
+            <span class="field-error" data-erro="total_avaliacoes"></span>
+          </div>
+          <div class="field">
+            <label for="ed-anos">Anos de experiência</label>
+            <input id="ed-anos" name="anos_experiencia" type="text" value="{{ facts.anos_experiencia if facts.anos_experiencia is not none else '' }}">
+            <span class="field-error" data-erro="anos_experiencia"></span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ed-lat">Latitude</label>
+            <input id="ed-lat" name="latitude" type="text" value="{{ facts.latitude if facts.latitude is not none else '' }}">
+            <span class="field-error" data-erro="latitude"></span>
+          </div>
+          <div class="field">
+            <label for="ed-lng">Longitude</label>
+            <input id="ed-lng" name="longitude" type="text" value="{{ facts.longitude if facts.longitude is not none else '' }}">
+            <span class="field-error" data-erro="longitude"></span>
+          </div>
+        </div>
+      </div>
+    </details>
 
-    <div class="actions-bar">
+    <div class="actions-bar" style="margin-top: 16px;">
       <span class="field-hint">Salva com segurança em inputs/{{ facts.slug }}/dados.json e meta.json.</span>
       <button id="btn-salvar" type="submit" class="btn btn-primary">Salvar alterações</button>
     </div>
   </section>
 
-  <!-- ETAPA 2 (FORM): Cores da marca e opções de logo/indexação -->
-  <section class="panel" data-wizard-step="2">
+  <!-- ETAPA 2 (ORDEM 2): Cores da marca logo abaixo da Logo -->
+  <section class="panel ux-order-2" data-wizard-step="2">
     <h2 class="panel-title">Cores da marca e comportamento da logo</h2>
-    <p class="panel-sub">Deixe vazio para extrair automaticamente da logo, ou fixe cores manuais (#RRGGBB) — ideal para clientes sem logo (modo wordmark).</p>
+    <p class="panel-sub">Deixe vazio para extrair automaticamente da logo, ou fixe cores manuais (#RRGGBB) — ideal para clientes sem logo (wordmark).</p>
 
     <div class="grid-2">
       <div class="field">
@@ -197,8 +208,8 @@
     </div>
   </section>
 
-  <!-- ETAPA 3 (FORM): Serviços e diferenciais reais -->
-  <section class="panel" data-wizard-step="3">
+  <!-- ETAPA 3 (ORDEM 1): Serviços e diferenciais (80% das edições da etapa) -->
+  <section class="panel ux-order-1" data-wizard-step="3">
     <h2 class="panel-title">3. Serviços oferecidos e diferenciais do negócio</h2>
     <p class="panel-sub">Edite manualmente sem precisar rodar a IA — evita serviços inventados e protege contra limite de cota (429).</p>
 
@@ -222,10 +233,10 @@
   </section>
 </form>
 
-<!-- ETAPA 1 (MÍDIA): Coletor Maps HD + Upload Drag & Drop / Galeria -->
+<!-- ETAPA 1 (ORDEM 2 e 3): Coletor Maps HD + Upload / Galeria atual -->
 {% include "_cliente_maps_hd.html" %}
 
-<section id="secao-midia" class="panel" data-wizard-step="1" data-slug="{{ facts.slug }}">
+<section id="secao-midia" class="panel ux-order-3" data-wizard-step="1" data-slug="{{ facts.slug }}">
   <div class="toolbar" style="margin-bottom: 12px;">
     <div>
       <h2 class="panel-title">Fotos da Galeria e Capa (Upload / WhatsApp / Ctrl+V)</h2>
@@ -254,10 +265,10 @@
   <div id="galeria-grade" class="thumb-grid"></div>
 </section>
 
-<!-- ETAPA 2 (LOGO & COMPOSITOR V3): Upload da Logo + 4 Modos + Cadeados v3 -->
-<section id="painel-logo-wizard" class="panel" data-wizard-step="2">
+<!-- ETAPA 2 (ORDEM 1 e 3): Logo primeiro, depois Cores (form), depois Compositor Motor v3 -->
+<section id="painel-logo-wizard" class="panel ux-order-1" data-wizard-step="2">
   <h2 class="panel-title">2. Logo da empresa e Estilo do Cabeçalho</h2>
-  <p class="panel-sub">Envie a logo ou avance sem logo no modo Wordmark usando as cores da marca acima.</p>
+  <p class="panel-sub">Envie a logo ou avance sem logo no modo Wordmark usando as cores da marca logo abaixo.</p>
   <div id="dropzone-logo" class="dropzone" tabindex="0" role="button" aria-label="Enviar logo">
     <strong>Enviar Logo da Empresa</strong>
     <span>Arraste, clique ou aperte Ctrl+V (com destino Logo) para trocar na hora</span>
@@ -267,21 +278,30 @@
   <div id="logo-modos-container" class="logo-modos-box" data-slug="{{ facts.slug }}"></div>
 </section>
 
-<div data-wizard-step="2">
+<div class="ux-order-3" data-wizard-step="2">
   {% include "_cliente_compositor_v3.html" %}
 </div>
 
-<!-- ETAPA 3 (TEXTOS EXTRAS): Avaliações reais e personalização de textos -->
-<div data-wizard-step="3">
-  {% include "_cliente_avaliacoes.html" %}
-  {% include "_cliente_custom.html" %}
-</div>
+<!-- ETAPA 3 (ORDEM 2 e 3): Divulgação progressiva para Avaliações e Personalização Fina -->
+<details class="ux-accordion ux-accordion-panel ux-order-2" data-wizard-step="3">
+  <summary>Avaliações reais do Google (opcional)</summary>
+  <div class="ux-accordion-body">
+    {% include "_cliente_avaliacoes.html" %}
+  </div>
+</details>
 
-<!-- ETAPA 4 (REVISÃO, BUILD & PUBLICAÇÃO): Checklist + Build + Cloudflare + WhatsApp -->
-<section class="panel" data-wizard-step="4" aria-label="Geração do site">
+<details class="ux-accordion ux-accordion-panel ux-order-3" data-wizard-step="3">
+  <summary>Personalização fina de textos e seções (opcional)</summary>
+  <div class="ux-accordion-body">
+    {% include "_cliente_custom.html" %}
+  </div>
+</details>
+
+<!-- ETAPA 4 (ORDEM 1, 2 e 3): Checklist primeiro -> Gerar Site -> Publicar & WhatsApp -->
+<section class="panel ux-order-2" data-wizard-step="4" aria-label="Geração do site">
   <div class="build-bar">
     <div>
-      <h2 class="panel-title">4. Gerar site estático (Motor v3)</h2>
+      <h2 class="panel-title">Gerar site estático (Motor v3)</h2>
       <p class="panel-sub" style="margin-bottom: 0;">Compila HTML + CSS sob medida em dist/{{ facts.slug }}/ usando os dados e mídias salvos.</p>
     </div>
     <div class="build-actions">
@@ -295,6 +315,7 @@
 </section>
 
 {% include "_cliente_etapa4_publicar.html" %}
+</div>
 
 <div class="wizard-nav-footer">
   <button id="btn-wizard-prev" type="button" class="btn">← Etapa anterior</button>
@@ -356,11 +377,22 @@
         fb.textContent = data.erro || "Corrija os campos inválidos.";
         fb.style.display = "";
         if (Array.isArray(data.erros)) {
+          let primeiraEtapaErro = null;
           for (const item of data.erros) {
             const span = form.querySelector('[data-erro="' + item.campo + '"]');
             if (span) span.textContent = item.mensagem;
             const inp = form.querySelector('[name="' + item.campo + '"]');
-            if (inp) inp.classList.add("input-erro");
+            if (inp) {
+              inp.classList.add("input-erro");
+              const acc = inp.closest("details.ux-accordion");
+              if (acc) acc.open = true;
+              const sec = inp.closest("[data-wizard-step]");
+              if (sec && !primeiraEtapaErro) primeiraEtapaErro = sec.dataset.wizardStep;
+            }
+          }
+          if (primeiraEtapaErro) {
+            const btnEtapa = document.querySelector('[data-wizard-go="' + primeiraEtapaErro + '"]');
+            if (btnEtapa) btnEtapa.click();
           }
         }
         return;

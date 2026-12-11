@@ -211,6 +211,29 @@ class TestWizardFase3(unittest.TestCase):
             self.assertIn("https://wa.me/55", body2["whatsapp_previa_url"] or "")
             self.assertIn("https://oficina-chk.pages.dev", body2["mensagem_previa"])
 
+    def test_ux_e_responsividade_mobile_landscape_e_divulgacao_progressiva(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            salvar_cliente("oficina-ux", _dados_base("oficina-ux", "Oficina UX"), base_dir=root)
+            client = TestClient(criar_app(base_dir=root))
+
+            resp = client.get("/clientes/oficina-ux")
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn('class="wizard-flow"', resp.text)
+            self.assertIn('class="ux-accordion"', resp.text)
+            self.assertIn("ux-order-1", resp.text)
+            self.assertIn("ux-order-2", resp.text)
+            self.assertIn("ux-order-3", resp.text)
+
+        mobile_css = (BASE_DIR / "painel_web" / "static" / "painel_mobile.css").read_text(encoding="utf-8")
+        self.assertIn("max-width: 860px", mobile_css)
+        self.assertIn("max-width: 640px", mobile_css)
+        self.assertIn("orientation: landscape", mobile_css)
+
+        fila_js = (BASE_DIR / "painel_web" / "static" / "fila_leads.js").read_text(encoding="utf-8")
+        self.assertIn('dataset.label = "Google / Site"', fila_js)
+        self.assertIn('dataset.label = "Status"', fila_js)
+
     def test_arquivos_fase3_abaixo_de_500_linhas_e_sem_innerhtml(self) -> None:
         arquivos = (
             "painel_web/app.py",
@@ -222,6 +245,9 @@ class TestWizardFase3(unittest.TestCase):
             "painel_web/templates/_cliente_wizard_bar.html",
             "painel_web/templates/_cliente_maps_hd.html",
             "painel_web/templates/_cliente_etapa4_publicar.html",
+            "painel_web/static/painel.css",
+            "painel_web/static/painel_mobile.css",
+            "painel_web/static/preview.css",
             "painel_web/static/wizard_home.css",
             "painel_web/static/fila_leads.js",
             "painel_web/static/wizard_cliente.js",

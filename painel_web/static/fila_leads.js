@@ -165,6 +165,7 @@
 
       // Coluna 2: Nota Google + Tem Site + Link Maps
       const tdGoogle = document.createElement("td");
+      tdGoogle.dataset.label = "Google / Site";
       const gPartes = [];
       if (typeof lead.nota_google === "number") {
         const avTxt = typeof lead.total_avaliacoes === "number" ? " (" + lead.total_avaliacoes + " aval.)" : "";
@@ -192,6 +193,7 @@
 
       // Coluna 3: Status / Alerta Follow-up / Já salvo
       const tdStatus = document.createElement("td");
+      tdStatus.dataset.label = "Status";
       const stPrincipal = lead.ja_salvo
         ? ("Salvo no painel (" + (lead.status_local || "rascunho") + ")")
         : (lead.status_planilha || "Novo na fila");
@@ -207,6 +209,7 @@
       // Coluna 4: Ações rápidas (WhatsApp 1 clique + Criar/Abrir Site)
       const tdAcoes = document.createElement("td");
       tdAcoes.className = "num-col";
+      tdAcoes.dataset.label = "Ações";
       const wrap = document.createElement("div");
       wrap.className = "row-actions";
 
