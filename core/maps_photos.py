@@ -371,9 +371,20 @@ def coletar_midia_e_dados_maps(
                 page.wait_for_timeout(800)
                 url_final = str(getattr(page, "url", "") or url_validada)
 
-                if coletar_dados_extras:
-                    dados = _extrair_dados_e_avaliacoes(page)
                 urls_hd = _coletar_urls_fotos_pagina(page, max_fotos=max_fotos)
+                if coletar_dados_extras:
+                    _clicar_primeiro_visivel(
+                        page,
+                        (
+                            'button[aria-label*="Voltar" i]',
+                            'button[aria-label*="Back" i]',
+                            'div[role="tablist"] button:has-text("Visão geral")',
+                            'div[role="tablist"] button:has-text("Overview")',
+                        ),
+                        timeout_ms=2000,
+                    )
+                    page.wait_for_timeout(600)
+                    dados = _extrair_dados_e_avaliacoes(page)
             finally:
                 browser.close()
     except Exception as exc:
