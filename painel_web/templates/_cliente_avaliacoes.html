@@ -1,9 +1,9 @@
 <section class="panel" id="painel-avaliacoes-reais" data-slug="{{ facts.slug }}">
   <div class="panel-head-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
     <div>
-      <h2 class="panel-title" style="margin-bottom:2px;">Avaliações reais do Google</h2>
+      <h2 class="panel-title" style="margin-bottom:2px;">Avaliações reais do Google Maps</h2>
       <p class="field-hint" style="margin:0;">
-        Copie o nome e o depoimento do Google Maps e cole aqui (até 6 avaliações, 0 tokens de IA, sem mexer no layout).
+        Importe avaliações reais (4–5★) direto da ficha do Google Maps em 1 clique — ou gerencie manualmente abaixo (até 6 avaliações, 0 tokens de IA).
       </p>
     </div>
     <span class="mono" id="av-contador" style="font-size:12px;opacity:.75;">
@@ -12,6 +12,18 @@
   </div>
 
   <div id="av-feedback" class="alert" style="display:none;margin-bottom:12px;"></div>
+
+  <div class="maps-bar" style="margin-bottom:14px;">
+    <div class="field">
+      <label for="av-link-maps">Link do Google Maps da empresa</label>
+      <input id="av-link-maps" type="text" value="{{ facts.link_maps or '' }}" placeholder="https://maps.app.goo.gl/... ou https://www.google.com/maps/place/...">
+    </div>
+    <button id="btn-av-buscar-maps" type="button" class="btn btn-primary">Buscar do Google Maps</button>
+  </div>
+  <label class="field-hint" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;cursor:pointer;">
+    <input id="av-substituir" type="checkbox">
+    <span>Substituir avaliações já salvas pelas novas do Google Maps</span>
+  </label>
 
   <div class="grid-3" style="margin-bottom:10px;">
     <div class="field">

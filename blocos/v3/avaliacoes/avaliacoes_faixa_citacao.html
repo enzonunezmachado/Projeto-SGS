@@ -8,11 +8,18 @@
       <p class="v3-on-deep-muted text-xs font-semibold uppercase tracking-[0.12em]">
         {{ lbl.reviews_eyebrow }}
       </p>
-      {% if facts.nota_google and facts.total_avaliacoes %}
-      <p class="text-xs font-semibold text-[var(--on-deep)] sm:text-sm">
-        {{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ no Google · {{ facts.total_avaliacoes }} avaliações
-      </p>
-      {% endif %}
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
+        {% if facts.nota_google and facts.total_avaliacoes %}
+        <p class="font-semibold text-[var(--on-deep)]">
+          {{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ no Google · {{ facts.total_avaliacoes }} avaliações
+        </p>
+        {% endif %}
+        {% if facts.link_maps %}
+        <a href="{{ facts.link_maps }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--on-deep)] underline underline-offset-4 hover:opacity-80">
+          Ver no Google Maps ↗
+        </a>
+        {% endif %}
+      </div>
     </div>
 
     <div class="mt-9 max-w-4xl">

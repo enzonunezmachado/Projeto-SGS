@@ -10,6 +10,9 @@
   var inputData = document.getElementById("av-data");
   var inputTexto = document.getElementById("av-texto");
   var btnAdd = document.getElementById("btn-av-adicionar");
+  var inputLinkMaps = document.getElementById("av-link-maps");
+  var chkSubstituir = document.getElementById("av-substituir");
+  var btnBuscarMaps = document.getElementById("btn-av-buscar-maps");
   var listaEl = document.getElementById("av-lista");
   var contadorEl = document.getElementById("av-contador");
   var fbEl = document.getElementById("av-feedback");
@@ -141,7 +144,59 @@
       });
   }
 
+  function buscarAvaliacoesMaps() {
+    var link = (inputLinkMaps ? inputLinkMaps.value : "").trim();
+    if (!link) {
+      var edMaps = document.getElementById("ed-link-maps") || document.getElementById("wizard-link-maps");
+      if (edMaps && edMaps.value.trim()) {
+        link = edMaps.value.trim();
+        if (inputLinkMaps) inputLinkMaps.value = link;
+      }
+    }
+    if (!link) {
+      mostrarFb("erro", "Cole o link do Google Maps da empresa antes de buscar as avaliações.");
+      return;
+    }
+    if (btnBuscarMaps) {
+      btnBuscarMaps.disabled = true;
+      btnBuscarMaps.textContent = "Buscando no Maps...";
+    }
+    fetch("/api/clientes/" + encodeURIComponent(slug) + "/avaliacoes/coletar-maps", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        link_maps: link,
+        substituir: Boolean(chkSubstituir && chkSubstituir.checked),
+      }),
+    })
+      .then(function (r) {
+        return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+      })
+      .then(function (res) {
+        if (!res.ok || !res.data.ok) {
+          mostrarFb("erro", (res.data && res.data.erro) || "Não foi possível buscar avaliações do Google Maps.");
+          return;
+        }
+        renderLista(res.data.avaliacoes || []);
+        var edNota = document.getElementById("ed-nota");
+        var edTotal = document.getElementById("ed-total");
+        if (edNota && res.data.nota_google != null) edNota.value = String(res.data.nota_google);
+        if (edTotal && res.data.total_avaliacoes != null) edTotal.value = String(res.data.total_avaliacoes);
+        mostrarFb("ok", res.data.resumo || "Avaliações importadas do Google Maps.");
+      })
+      .catch(function () {
+        mostrarFb("erro", "Erro de conexão ao coletar avaliações do Google Maps.");
+      })
+      .finally(function () {
+        if (btnBuscarMaps) {
+          btnBuscarMaps.disabled = false;
+          btnBuscarMaps.textContent = "Buscar do Google Maps";
+        }
+      });
+  }
+
   if (btnAdd) btnAdd.addEventListener("click", adicionarAvaliacao);
+  if (btnBuscarMaps) btnBuscarMaps.addEventListener("click", buscarAvaliacoesMaps);
 
   listaEl.querySelectorAll("[data-av-remover]").forEach(function (btn) {
     btn.addEventListener("click", function () {

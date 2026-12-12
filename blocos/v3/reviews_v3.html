@@ -9,11 +9,18 @@
           {{ lbl.reviews_titulo | replace('{cidade}', facts.cidade) | replace('{uf}', facts.uf) }}
         </h2>
       </div>
-      {% if facts.nota_google and facts.total_avaliacoes %}
-      <p class="text-sm font-semibold text-[var(--ink)]">
-        {{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ · {{ facts.total_avaliacoes }} avaliações no Google
-      </p>
-      {% endif %}
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        {% if facts.nota_google and facts.total_avaliacoes %}
+        <p class="font-semibold text-[var(--ink)]">
+          {{ "%.1f"|format(facts.nota_google)|replace(".", ",") }} ★ · {{ facts.total_avaliacoes }} avaliações no Google
+        </p>
+        {% endif %}
+        {% if facts.link_maps %}
+        <a href="{{ facts.link_maps }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--brand)] underline underline-offset-4 hover:opacity-80">
+          Ver no Google Maps ↗
+        </a>
+        {% endif %}
+      </div>
     </div>
 
     <div class="v3-grid-matrix mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">

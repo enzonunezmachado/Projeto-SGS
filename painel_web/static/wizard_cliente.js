@@ -168,10 +168,13 @@
           return;
         }
         renderizarFotosMaps(data);
+        const extraAv = data.avaliacoes_coletadas > 0
+          ? (" + " + data.avaliacoes_coletadas + " avaliação(ões) reais importada(s) do Google Maps!")
+          : "";
         mostrarBox(
           mapsFb,
           "alert-ok",
-          data.total + " foto(s) em HD coletada(s)! Navegue pelas páginas, escolha até 12 fotos e clique em 'Otimizar (.webp) e Aplicar'."
+          data.total + " foto(s) em HD coletada(s)" + extraAv + " Navegue pelas páginas, escolha até 12 fotos e clique em 'Otimizar (.webp) e Aplicar'."
         );
       } catch (_err) {
         mostrarBox(mapsFb, "alert-err", "Erro ao consultar o coletor Maps HD. Suba fotos manualmente abaixo.");

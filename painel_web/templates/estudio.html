@@ -173,10 +173,13 @@
           <label class="est-switch-row" for="est-sec-avaliacoes">
             <span>
               <strong>Avaliações de clientes</strong>
-              <small>Depoimentos reais e nota do Google</small>
+              <small id="est-av-resumo">{{ facts.avaliacoes_reais | length }}/6 depoimentos reais do Google Maps</small>
             </span>
             <input id="est-sec-avaliacoes" type="checkbox" class="est-switch" {% if design.secoes_visiveis.avaliacoes %}checked{% endif %}>
           </label>
+          <div class="est-upload-actions" style="margin-top: 2px;">
+            <button id="est-btn-av-maps" type="button" class="btn btn-sm">Buscar avaliações do Google Maps</button>
+          </div>
         </div>
       </div>
     </div>

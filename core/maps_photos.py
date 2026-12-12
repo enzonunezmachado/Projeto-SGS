@@ -37,6 +37,10 @@ from core.maps_media_utils import (
     normalizar_url_foto_hd,
     validar_url_maps,
 )
+from core.maps_reviews import (
+    coletar_avaliacoes_google_maps,
+    extrair_dados_e_avaliacoes_pagina,
+)
 
 DEFAULT_TIMEOUT_MS = 30_000
 HTTP_IMAGE_TIMEOUT_SEC = 15
@@ -131,6 +135,7 @@ __all__ = [
     "analisar_foto_local",
     "chave_deduplicacao_foto",
     "classificar_orientacao",
+    "coletar_avaliacoes_google_maps",
     "coletar_midia_e_dados_maps",
     "deduplicar_e_normalizar_urls",
     "eh_url_foto_maps_valida",
@@ -212,64 +217,7 @@ def _extrair_numero_int(texto: Optional[str]) -> Optional[int]:
 
 def _extrair_dados_e_avaliacoes(page: Any) -> MapsPlaceDetails:
     """Captura metadados e até 6 avaliações 4-5★ em modo best-effort sem bloquear fotos."""
-    nome = _texto_primeiro(page, SELECTORS["place_name"])
-    endereco = _texto_primeiro(page, SELECTORS["address"])
-    telefone = _texto_primeiro(page, SELECTORS["phone"])
-    horario = _texto_primeiro(page, SELECTORS["hours"])
-    nota = _extrair_numero_float(_texto_primeiro(page, SELECTORS["rating"]))
-    total_av = _extrair_numero_int(_texto_primeiro(page, SELECTORS["reviews_count"]))
-
-    avaliacoes: list[MapsReviewInfo] = []
-    try:
-        if _clicar_primeiro_visivel(page, SELECTORS["reviews_tab"], timeout_ms=2000):
-            page.wait_for_timeout(1200)
-            for sel_card in SELECTORS["review_card"]:
-                cards = page.locator(sel_card)
-                qtd = min(cards.count(), 10)
-                if qtd == 0:
-                    continue
-                for idx in range(qtd):
-                    card = cards.nth(idx)
-                    _clicar_primeiro_visivel(card, SELECTORS["review_expand"], timeout_ms=500)
-                    autor = _texto_primeiro(card, SELECTORS["review_author"]) or ""
-                    texto = _texto_primeiro(card, SELECTORS["review_text"]) or ""
-                    data_rel = _texto_primeiro(card, SELECTORS["review_date"])
-                    stars_raw = ""
-                    for s_sel in SELECTORS["review_stars"]:
-                        try:
-                            s_loc = card.locator(s_sel).first
-                            if s_loc.count() > 0:
-                                stars_raw = s_loc.get_attribute("aria-label", timeout=800) or ""
-                                if stars_raw:
-                                    break
-                        except Exception:
-                            continue
-                    nota_av = _extrair_numero_int(stars_raw) or 5
-                    if len(autor) >= 2 and len(texto) >= 10 and nota_av in (4, 5):
-                        avaliacoes.append(
-                            MapsReviewInfo(
-                                autor=autor[:60],
-                                nota=nota_av,
-                                texto=texto[:240],
-                                data_relativa=data_rel[:30] if data_rel else None,
-                            )
-                        )
-                    if len(avaliacoes) >= MAX_AVALIACOES:
-                        break
-                if avaliacoes:
-                    break
-    except Exception:
-        pass
-
-    return MapsPlaceDetails(
-        nome=nome,
-        endereco=endereco,
-        telefone=telefone,
-        horario=horario,
-        nota_google=nota,
-        total_avaliacoes=total_av,
-        avaliacoes=avaliacoes,
-    )
+    return extrair_dados_e_avaliacoes_pagina(page, SELECTORS, max_avaliacoes=MAX_AVALIACOES)
 
 
 def _coletar_urls_fotos_pagina(page: Any, *, max_fotos: int) -> list[str]:
@@ -392,20 +340,19 @@ def coletar_midia_e_dados_maps(
                 page.wait_for_timeout(800)
                 url_final = str(getattr(page, "url", "") or url_validada)
 
-                urls_hd = _coletar_urls_fotos_pagina(page, max_fotos=max_fotos)
                 if coletar_dados_extras:
+                    dados = _extrair_dados_e_avaliacoes(page)
                     _clicar_primeiro_visivel(
                         page,
                         (
-                            'button[aria-label*="Voltar" i]',
-                            'button[aria-label*="Back" i]',
                             'div[role="tablist"] button:has-text("Visão geral")',
                             'div[role="tablist"] button:has-text("Overview")',
                         ),
-                        timeout_ms=2000,
+                        timeout_ms=1500,
                     )
-                    page.wait_for_timeout(600)
-                    dados = _extrair_dados_e_avaliacoes(page)
+                    page.wait_for_timeout(500)
+
+                urls_hd = _coletar_urls_fotos_pagina(page, max_fotos=max_fotos)
             finally:
                 browser.close()
     except Exception as exc:

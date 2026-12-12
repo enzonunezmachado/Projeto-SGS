@@ -289,6 +289,52 @@
     });
   }
 
+  var btnAvMaps = document.getElementById("est-btn-av-maps");
+  var avResumoEl = document.getElementById("est-av-resumo");
+  var estFeedbackEl = document.getElementById("est-feedback");
+
+  function mostrarAlertaEstudio(tipo, msg) {
+    var alvo = estFeedbackEl || midiaFeedbackEl;
+    if (!alvo) return;
+    alvo.className = "alert alert-" + (tipo === "ok" ? "ok" : "error");
+    alvo.textContent = msg;
+    alvo.style.display = "block";
+  }
+
+  if (btnAvMaps) {
+    btnAvMaps.addEventListener("click", async function () {
+      var linkMaps = root.getAttribute("data-link-maps") || "";
+      if (!linkMaps) {
+        mostrarAlertaEstudio("error", "Este cliente não tem Link do Google Maps salvo. Adicione na Etapa 1 do Wizard.");
+        return;
+      }
+      btnAvMaps.disabled = true;
+      btnAvMaps.textContent = "Buscando avaliações...";
+      try {
+        var resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/avaliacoes/coletar-maps", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ link_maps: linkMaps, substituir: false }),
+        });
+        var data = await resp.json();
+        if (resp.ok && data.ok) {
+          var qtd = Array.isArray(data.avaliacoes) ? data.avaliacoes.length : 0;
+          if (avResumoEl) avResumoEl.textContent = qtd + "/6 depoimentos reais do Google Maps";
+          var chkAv = document.getElementById("est-sec-avaliacoes");
+          if (chkAv) chkAv.checked = true;
+          mostrarAlertaEstudio("ok", data.resumo || "Avaliações importadas do Google Maps.");
+        } else {
+          mostrarAlertaEstudio("error", data.erro || "Não foi possível coletar avaliações do Google Maps.");
+        }
+      } catch (err) {
+        mostrarAlertaEstudio("error", "Falha ao coletar avaliações do Google Maps.");
+      } finally {
+        btnAvMaps.disabled = false;
+        btnAvMaps.textContent = "Buscar avaliações do Google Maps";
+      }
+    });
+  }
+
   carregarMidia();
   carregarMapsSalvas();
 })();

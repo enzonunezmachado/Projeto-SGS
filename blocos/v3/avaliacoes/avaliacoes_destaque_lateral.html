@@ -19,6 +19,17 @@
             <p class="mt-2 text-sm text-[var(--muted)]">
               Média verificada em {{ facts.total_avaliacoes }} avaliações no Google · {{ facts.cidade }} - {{ facts.uf }}
             </p>
+            {% if facts.link_maps %}
+            <a href="{{ facts.link_maps }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-semibold text-[var(--brand)] underline underline-offset-4 hover:opacity-80">
+              Ver avaliações no Google Maps ↗
+            </a>
+            {% endif %}
+          </div>
+          {% elif facts.link_maps %}
+          <div class="mt-6">
+            <a href="{{ facts.link_maps }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-[var(--brand)] underline underline-offset-4 hover:opacity-80">
+              Ver avaliações no Google Maps ↗
+            </a>
           </div>
           {% endif %}
         </div>

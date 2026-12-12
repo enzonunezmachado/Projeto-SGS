@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +10,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from core.maps_media_utils import validar_url_maps
+from core.maps_reviews import coletar_avaliacoes_google_maps, mesclar_avaliacoes_google
 from core.schemas import GoogleReview
 from core.workspace import WorkspaceError, carregar_cliente, salvar_cliente, validar_slug
 
@@ -128,5 +131,104 @@ async def api_remover_avaliacao(request: Request, slug: str, indice: int) -> JSO
             "slug": slug_limpo,
             "avaliacoes": [r.model_dump(mode="json") for r in lista],
             "resumo": f"Avaliação de {removida.autor} removida ({len(lista)}/{MAX_AVALIACOES_CLIENTE}).",
+        },
+    )
+
+
+@router.post("/api/clientes/{slug}/avaliacoes/coletar-maps")
+async def api_coletar_avaliacoes_maps(request: Request, slug: str) -> JSONResponse:
+    """Coleta avaliações reais 4–5★ direto do link do Google Maps do cliente (em thread separada)."""
+    base_dir = _base_dir(request)
+    slug_limpo, facts, meta = _carregar_ou_404(slug, base_dir)
+
+    try:
+        raw: Any = await request.json()
+    except Exception:
+        raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+
+    url_maps = str(raw.get("link_maps") or facts.link_maps or "").strip()
+    substituir = bool(raw.get("substituir", False))
+
+    if not url_maps:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "ok": False,
+                "erro": "Cole o link do Google Maps da empresa antes de buscar as avaliações.",
+            },
+        )
+    try:
+        url_validada = validar_url_maps(url_maps)
+    except ValueError as exc:
+        return JSONResponse(status_code=422, content={"ok": False, "erro": str(exc)})
+
+    resultado = await asyncio.to_thread(
+        coletar_avaliacoes_google_maps,
+        url_validada,
+        max_avaliacoes=MAX_AVALIACOES_CLIENTE,
+    )
+
+    dn = resultado.dados_negocio
+    updates: dict[str, Any] = {}
+    if url_validada != (facts.link_maps or ""):
+        updates["link_maps"] = url_validada
+    if dn and dn.nota_google is not None:
+        updates["nota_google"] = dn.nota_google
+    if dn and dn.total_avaliacoes is not None:
+        updates["total_avaliacoes"] = dn.total_avaliacoes
+
+    if not resultado.ok or not dn or not dn.avaliacoes:
+        if updates:
+            try:
+                salvar_cliente(slug_limpo, facts.model_copy(update=updates), meta=meta, base_dir=base_dir)
+            except WorkspaceError:
+                pass
+        return JSONResponse(
+            status_code=200,
+            content={
+                "ok": False,
+                "slug": slug_limpo,
+                "erro": resultado.erro or "Não foi possível coletar avaliações do Google Maps.",
+                "avaliacoes": [r.model_dump(mode="json") for r in facts.avaliacoes_reais],
+                "nota_google": updates.get("nota_google", facts.nota_google),
+                "total_avaliacoes": updates.get("total_avaliacoes", facts.total_avaliacoes),
+            },
+        )
+
+    lista_final, adicionadas = mesclar_avaliacoes_google(
+        facts.avaliacoes_reais,
+        dn.avaliacoes,
+        substituir=substituir,
+        limite=MAX_AVALIACOES_CLIENTE,
+    )
+    updates["avaliacoes_reais"] = lista_final
+    facts_salvo, _ = salvar_cliente(
+        slug_limpo,
+        facts.model_copy(update=updates),
+        meta=meta,
+        base_dir=base_dir,
+    )
+
+    acao_txt = (
+        f"{len(lista_final)} avaliação(ões) importada(s) direto do Google Maps"
+        if substituir
+        else (
+            f"{adicionadas} nova(s) avaliação(ões) importada(s) do Google Maps ({len(lista_final)}/{MAX_AVALIACOES_CLIENTE})"
+            if adicionadas > 0
+            else f"Todas as {len(lista_final)} avaliações do Google Maps já estavam salvas"
+        )
+    )
+    return JSONResponse(
+        status_code=200,
+        content={
+            "ok": True,
+            "slug": slug_limpo,
+            "importadas": adicionadas,
+            "avaliacoes": [r.model_dump(mode="json") for r in facts_salvo.avaliacoes_reais],
+            "nota_google": facts_salvo.nota_google,
+            "total_avaliacoes": facts_salvo.total_avaliacoes,
+            "resumo": f"{acao_txt}. Clique em 'Atualizar site' / 'Salvar e Atualizar Preview' para exibir na página.",
         },
     )

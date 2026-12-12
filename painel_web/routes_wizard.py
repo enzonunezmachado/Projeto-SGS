@@ -23,6 +23,7 @@ from core.maps_media_utils import (
     validar_url_maps,
 )
 from core.maps_photos import coletar_midia_e_dados_maps
+from core.maps_reviews import mesclar_avaliacoes_google
 from core.workspace import (
     MAX_FOTOS_GALERIA,
     WorkspaceError,
@@ -243,6 +244,8 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
     if url_maps != (facts.link_maps or ""):
         updates["link_maps"] = url_maps
     dn = resultado.dados_negocio
+    avaliacoes_novas = 0
+    total_av_salvas = len(facts.avaliacoes_reais)
     if dn:
         if facts.nota_google is None and dn.nota_google is not None:
             updates["nota_google"] = dn.nota_google
@@ -250,6 +253,13 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
             updates["total_avaliacoes"] = dn.total_avaliacoes
         if (facts.endereco_completo or "").strip().lower() in _PLACEHOLDER_CIDADES and dn.endereco:
             updates["endereco_completo"] = dn.endereco[:140]
+        if dn.avaliacoes:
+            mescladas, avaliacoes_novas = mesclar_avaliacoes_google(
+                facts.avaliacoes_reais, dn.avaliacoes, substituir=False
+            )
+            if avaliacoes_novas > 0:
+                updates["avaliacoes_reais"] = mescladas
+                total_av_salvas = len(mescladas)
     if updates:
         try:
             salvar_cliente(slug_limpo, facts.model_copy(update=updates), meta=meta, base_dir=base_dir)
@@ -267,6 +277,8 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
             "total": len(fotos),
             "hero_sugerido": hero_sugerido,
             "fotos": fotos,
+            "avaliacoes_coletadas": avaliacoes_novas,
+            "total_avaliacoes_salvas": total_av_salvas,
             "dados_preenchidos": sorted(updates.keys()),
         },
         status_code=200,
