@@ -12,12 +12,14 @@ import re
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, Optional
 
 from core.maps_media_utils import (
     DEFAULT_HD_WIDTH,
     DEFAULT_MAX_FOTOS,
+    MAX_FOTOS_COLETA,
     FinalizedMediaResult,
     MapsCollectionResult,
     MapsPhotoInfo,
@@ -271,20 +273,24 @@ def _extrair_dados_e_avaliacoes(page: Any) -> MapsPlaceDetails:
 
 
 def _coletar_urls_fotos_pagina(page: Any, *, max_fotos: int) -> list[str]:
-    """Abre a aba Fotos, rola o painel com pausas humanas e coleta URLs brutas."""
+    """Abre a aba Fotos, rola o painel profundamente com parada antecipada e coleta URLs brutas."""
     _clicar_primeiro_visivel(page, SELECTORS["photos_tab"], timeout_ms=3500)
     page.wait_for_timeout(1400)
 
+    limite_seguro = max(1, min(MAX_FOTOS_COLETA, int(max_fotos)))
     brutas: list[str] = []
-    for passo in range(8):
+    total_anterior = 0
+    sem_novas = 0
+
+    for passo in range(24):
         for sel in SELECTORS["photo_elements"]:
             try:
                 elementos = page.locator(sel)
-                total = min(elementos.count(), 60)
+                total = min(elementos.count(), 200)
                 for idx in range(total):
                     el = elementos.nth(idx)
-                    src = el.get_attribute("src", timeout=400) or ""
-                    style = el.get_attribute("style", timeout=400) or ""
+                    src = el.get_attribute("src", timeout=350) or ""
+                    style = el.get_attribute("style", timeout=350) or ""
                     if src:
                         brutas.append(src)
                     if style:
@@ -292,25 +298,40 @@ def _coletar_urls_fotos_pagina(page: Any, *, max_fotos: int) -> list[str]:
             except Exception:
                 continue
 
-        unicas = deduplicar_e_normalizar_urls(brutas, limite=max_fotos)
-        if len(unicas) >= max_fotos:
+        unicas = deduplicar_e_normalizar_urls(brutas, limite=limite_seguro)
+        if len(unicas) >= limite_seguro:
             return unicas
+
+        if len(unicas) > total_anterior:
+            total_anterior = len(unicas)
+            sem_novas = 0
+        else:
+            sem_novas += 1
+            if sem_novas >= 3 and passo >= 3:
+                return unicas
 
         rolou = False
         for sel_scroll in SELECTORS["photos_scroll_container"]:
             try:
                 cont = page.locator(sel_scroll).first
                 if cont.count() > 0:
-                    cont.evaluate("el => { el.scrollTop = el.scrollTop + 900; }")
+                    cont.evaluate("el => { el.scrollTop = el.scrollTop + 1200; }")
                     rolou = True
                     break
             except Exception:
                 continue
+        if not rolou:
+            try:
+                if hasattr(page, "mouse"):
+                    page.mouse.wheel(0, 1200)
+                    rolou = True
+            except Exception:
+                pass
         if not rolou and passo >= 2:
             break
-        page.wait_for_timeout(random.randint(350, 650))
+        page.wait_for_timeout(random.randint(320, 580))
 
-    return deduplicar_e_normalizar_urls(brutas, limite=max_fotos)
+    return deduplicar_e_normalizar_urls(brutas, limite=limite_seguro)
 
 
 def coletar_midia_e_dados_maps(
@@ -406,11 +427,20 @@ def coletar_midia_e_dados_maps(
         )
 
     destino_raw_dir.mkdir(parents=True, exist_ok=True)
-    baixar_fn = downloader or _baixar_imagem_segura
+    for antigo in destino_raw_dir.glob("maps_*.jpg"):
+        antigo.unlink(missing_ok=True)
+
+    tarefas = [(idx, img_url, destino_raw_dir / f"maps_{idx:02d}.jpg") for idx, img_url in enumerate(urls_hd, start=1)]
+    if downloader is not None:
+        baixadas = [(idx, img_url, arq, bool(downloader(img_url, arq))) for idx, img_url, arq in tarefas]
+    else:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            resultados_dl = list(pool.map(lambda item: _baixar_imagem_segura(item[1], item[2]), tarefas))
+        baixadas = [(idx, img_url, arq, ok) for (idx, img_url, arq), ok in zip(tarefas, resultados_dl)]
+
     fotos_validas: list[MapsPhotoInfo] = []
-    for idx, img_url in enumerate(urls_hd, start=1):
-        arq = destino_raw_dir / f"maps_{idx:02d}.jpg"
-        if not baixar_fn(img_url, arq):
+    for idx, img_url, arq, ok_dl in baixadas:
+        if not ok_dl:
             avisos.append(f"Falha ao baixar foto #{idx}.")
             continue
         info = analisar_foto_local(arq, rel_prefix=destino_raw_dir.name, source_url=img_url)
@@ -419,7 +449,6 @@ def coletar_midia_e_dados_maps(
             avisos.append(f"Foto #{idx} ignorada (resolução muito baixa ou inválida).")
             continue
         fotos_validas.append(info)
-        time.sleep(0.02)
 
     fotos_marcadas, hero_sugerido = marcar_melhor_hero(fotos_validas)
     if not fotos_marcadas:

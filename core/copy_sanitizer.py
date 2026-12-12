@@ -180,6 +180,7 @@ def sanitizar_payload(
             {"valor": "Sob Medida", "rotulo": "Medição Técnica Local", "icone": "ruler"},
             {"valor": "100%", "rotulo": "Fabricação Própria", "icone": "wrench"},
             {"valor": "Garantia", "rotulo": "Estrutura e Acabamento", "icone": "shield-check"},
+            {"valor": "Orçamento", "rotulo": "Rápido pelo WhatsApp", "icone": "clock"},
         ]
         mudou = True
     for idx, item in enumerate(barra[:4]):
@@ -192,6 +193,12 @@ def sanitizar_payload(
         if item.get("icone") not in VALID_ICONS:
             item["icone"] = "shield-check"
             mudou = True
+    if len(barra) == 3:
+        from core.fontes_v3 import garantir_quatro_itens_confianca
+
+        completada = garantir_quatro_itens_confianca(barra[:3], facts, niche_config)
+        barra = [m.model_dump(mode="json") for m in completada]
+        mudou = True
     data["barra_confianca"] = barra[:4]
 
     servicos = data.get("servicos")

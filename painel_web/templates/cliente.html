@@ -190,6 +190,18 @@
       </div>
     </div>
 
+    <div class="field" style="margin-top: 12px;">
+      <label for="ed-fonte-preset">Tipografia (Fonte da escrita do site)</label>
+      <select id="ed-fonte-preset" name="fonte_preset">
+        {% for f in fontes_v3 %}
+        <option value="{{ f.id }}" {% if fonte_preset_atual == f.id %}selected{% endif %}>
+          {{ f.nome }} ({{ f.categoria }}) — {{ f.resumo }}
+        </option>
+        {% endfor %}
+      </select>
+      <span class="field-error" data-erro="fonte_preset"></span>
+    </div>
+
     <div class="checks-grid">
       <label class="check-tile" for="ed-wm">
         <input id="ed-wm" name="forcar_wordmark" type="checkbox" {% if facts.forcar_wordmark %}checked{% endif %}>
@@ -418,5 +430,6 @@
 <script src="/static/avaliacoes_editor.js"></script>
 <script src="/static/compositor_v3.js"></script>
 <script src="/static/custom_editor.js"></script>
+<script src="/static/maps_paginador.js"></script>
 <script src="/static/wizard_cliente.js"></script>
 {% endblock %}

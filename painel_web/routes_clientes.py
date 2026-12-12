@@ -15,9 +15,10 @@ from core import intake_parser
 from core.compositor_v3 import resumir_receita_v3
 from core.custom_overrides import carregar_custom_cliente
 from core.dna import DNAS_V3
+from core.fontes_v3 import listar_fontes_v3_para_painel
 from core.intake_parser import IntakeParserError, normalizar_telefone_br
 from core.schemas import ClientFacts
-from core.schemas_v3 import mapear_preset_legado_para_dna
+from core.schemas_v3 import DesignV3Config, mapear_preset_legado_para_dna
 from core.workspace import (
     BASE_DIR,
     WorkspaceError,
@@ -64,6 +65,7 @@ _CAMPOS_ROTULOS = {
     "cor_primaria": "Cor primária (#RRGGBB)",
     "cor_secundaria": "Cor secundária (#RRGGBB)",
     "preset": "Preset visual",
+    "fonte_preset": "Fonte da escrita",
 }
 
 
@@ -212,6 +214,15 @@ def _normalizar_payload_edicao(
         if campo_bool in raw:
             val_bool = raw.get(campo_bool)
             dados[campo_bool] = val_bool in (True, "true", "True", "1", "on")
+
+    if "fonte_preset" in raw:
+        fonte_val = (_limpar_opt_str(raw.get("fonte_preset")) or "auto").lower()
+        design_atual = dados.get("design_v3")
+        if isinstance(design_atual, dict):
+            dados["design_v3"] = {**design_atual, "fonte_preset": fonte_val}
+        elif fonte_val != "auto":
+            dna_base = mapear_preset_legado_para_dna(dados.get("preset")) or "clean"
+            dados["design_v3"] = {**DesignV3Config(dna=dna_base).model_dump(mode="json"), "fonte_preset": fonte_val}
 
     dados["motor_visual"] = "v3_modular"
     dados["slug"] = slug
@@ -392,6 +403,8 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
             "custom_estado": custom_estado,
             "modelo_escolhido": modelo_escolhido,
             "nichos": _listar_nichos(base_dir),
+            "fontes_v3": listar_fontes_v3_para_painel(),
+            "fonte_preset_atual": facts.design_v3.fonte_preset if facts.design_v3 else "auto",
             "servicos_texto": "\n".join(facts.servicos_brutos),
             "midia": {
                 "tem_logo": logo_arq is not None,

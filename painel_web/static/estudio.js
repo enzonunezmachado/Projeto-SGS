@@ -105,6 +105,7 @@
     });
   }
   sincronizarCardsRadio("est_dna", ".est-choice-card");
+  sincronizarCardsRadio("est_fonte_preset", ".est-font-card");
   sincronizarCardsRadio("est_tamanho_logo", ".est-seg-btn");
 
   /* 4. Contadores de caracteres */
@@ -156,6 +157,7 @@
       cloudflare_project_name: valor("est-cf-project"),
       visual: {
         dna: radioSelecionado("est_dna", "clean"),
+        fonte_preset: radioSelecionado("est_fonte_preset", "auto"),
         logo_modo: valor("est-logo-modo") || "auto",
         tamanho_logo: radioSelecionado("est_tamanho_logo", "M"),
         cor_primaria: valor("est-cor-primaria-hex"),

@@ -3,6 +3,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="/static/estudio.css">
+<link rel="stylesheet" href="{{ fontes_preview_url }}">
 
 <div class="page-head estudio-head">
   <div>
@@ -93,6 +94,24 @@
             <input type="radio" name="est_dna" value="{{ d.id }}" {% if design.dna == d.id %}checked{% endif %}>
             <span class="est-choice-title">{{ d.nome }}</span>
             <span class="est-choice-desc">{{ d.resumo }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="est-group">
+        <h2 class="est-group-title">Tipografia (Fonte da escrita)</h2>
+        <p class="field-hint">Troque a letra dos títulos e textos mantendo o layout, o contraste e o carregamento leve.</p>
+        <div class="est-font-grid" role="radiogroup" aria-label="Fonte tipográfica do site">
+          {% for f in fontes_v3 %}
+          <label class="est-choice-card est-font-card {% if (design.fonte_preset or 'auto') == f.id %}ativa{% endif %}">
+            <input type="radio" name="est_fonte_preset" value="{{ f.id }}" {% if (design.fonte_preset or 'auto') == f.id %}checked{% endif %}>
+            <span class="est-font-top">
+              <span class="est-font-sample" data-font-preview="{{ f.id }}">Aa Bb</span>
+              <span class="est-font-cat">{{ f.categoria }}</span>
+            </span>
+            <span class="est-choice-title">{{ f.nome }}</span>
+            <span class="est-choice-desc">{{ f.resumo }}</span>
           </label>
           {% endfor %}
         </div>
@@ -288,8 +307,9 @@
         </div>
         <div id="est-midia-feedback" class="alert" style="display: none; margin-top: 10px;"></div>
         <div id="est-maps-wrap" class="est-maps-wrap" hidden>
-          <p class="field-hint">Fotos coletadas do Maps — clique em "Aplicar" para otimizar em .webp:</p>
+          <p id="est-maps-resumo" class="field-hint">Fotos coletadas do Maps — navegue pelas páginas, escolha até 12 e clique em "Aplicar":</p>
           <div id="est-maps-grid" class="est-maps-grid"></div>
+          <div id="est-maps-paginacao" class="maps-pager"></div>
           <button id="est-btn-maps-aplicar" type="button" class="btn btn-sm btn-primary" style="margin-top: 8px;">Aplicar selecionadas (.webp)</button>
         </div>
       </div>
@@ -369,6 +389,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="/static/maps_paginador.js"></script>
 <script src="/static/estudio.js"></script>
 <script src="/static/estudio_midia.js"></script>
 {% endblock %}

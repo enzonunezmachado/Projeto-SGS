@@ -19,6 +19,11 @@ from core.estudio_copy import (
     resumir_copy_para_estudio,
     salvar_copy_estudio,
 )
+from core.fontes_v3 import (
+    FONTES_PREVIEW_PAINEL_URL,
+    FONTES_VALIDAS_V3,
+    listar_fontes_v3_para_painel,
+)
 from core.intake_parser import normalizar_telefone_br
 from core.logo_modes import ROTULOS_MODOS_LOGO
 from core.schemas import ClientFacts
@@ -116,6 +121,12 @@ def _montar_design_atualizado(
             raise ValueError(f"Preset/DNA visual inválido: '{raw_dna}'.")
         updates_design["dna"] = dna_mapeado
         updates_facts["preset"] = dna_mapeado
+
+    if "fonte_preset" in visual:
+        fonte_raw = str(visual.get("fonte_preset") or "auto").strip().lower() or "auto"
+        if fonte_raw not in FONTES_VALIDAS_V3:
+            raise ValueError(f"Tipografia/fonte inválida: '{fonte_raw}'.")
+        updates_design["fonte_preset"] = fonte_raw
 
     if "logo_modo" in visual:
         modo = str(visual.get("logo_modo") or "auto").strip().lower()
@@ -247,6 +258,8 @@ async def pagina_estudio(request: Request, slug: str) -> HTMLResponse:
             "copy_veio_cache": veio_cache,
             "midia": midia,
             "dnas": dnas_lista,
+            "fontes_v3": listar_fontes_v3_para_painel(),
+            "fontes_preview_url": FONTES_PREVIEW_PAINEL_URL,
             "modos_logo": modos_logo,
             "tem_dist": paths.dist_index_path.is_file(),
             "css_kb": _formatar_css_kb(meta.ultimo_build_css_bytes),

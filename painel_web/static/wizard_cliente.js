@@ -82,7 +82,7 @@
     el.style.display = "";
   }
 
-  // --- Etapa 1: Coletor Google Maps HD ---
+  // --- Etapa 1: Coletor Google Maps HD com paginação (6 por página, máx. 12 selecionadas) ---
   const inputMapsWizard = document.getElementById("wizard-link-maps");
   const inputMapsForm = document.getElementById("ed-link-maps");
   const btnBuscarMaps = document.getElementById("btn-buscar-maps-hd");
@@ -91,88 +91,42 @@
   const mapsAcoes = document.getElementById("maps-hd-acoes");
   const mapsResumo = document.getElementById("maps-hd-resumo");
   const mapsGrade = document.getElementById("maps-hd-grade");
+  const mapsPaginacao = document.getElementById("maps-hd-paginacao");
 
   if (inputMapsWizard && inputMapsForm) {
     inputMapsWizard.addEventListener("input", function () { inputMapsForm.value = inputMapsWizard.value; });
     inputMapsForm.addEventListener("input", function () { inputMapsWizard.value = inputMapsForm.value; });
   }
 
-  function rotuloOrientacao(orient) {
-    if (orient === "horizontal") return "Horizontal (ideal capa)";
-    if (orient === "quadrada") return "Quadrada";
-    return "Vertical (galeria)";
-  }
+  const paginadorMaps =
+    window.SGSMapsPaginador && mapsGrade
+      ? window.SGSMapsPaginador.criar({
+          gradeEl: mapsGrade,
+          paginacaoEl: mapsPaginacao,
+          resumoEl: mapsResumo,
+          modo: "wizard",
+          porPagina: 6,
+          maxSelecionadas: 12,
+          onLimiteAtingido: function (msg) {
+            mostrarBox(mapsFb, "alert-warn", msg);
+          },
+          onChange: function (st) {
+            if (mapsAcoes) mapsAcoes.style.display = st.totalColetadas > 0 ? "" : "none";
+          },
+        })
+      : null;
 
   function renderizarFotosMaps(data) {
-    if (!mapsGrade) return;
-    mapsGrade.textContent = "";
     const fotos = Array.isArray(data.fotos) ? data.fotos : [];
     if (!fotos.length) {
       if (mapsAcoes) mapsAcoes.style.display = "none";
+      if (mapsGrade) mapsGrade.textContent = "";
+      if (mapsPaginacao) mapsPaginacao.textContent = "";
       return;
     }
     if (mapsAcoes) mapsAcoes.style.display = "";
-    if (mapsResumo) {
-      mapsResumo.textContent =
-        fotos.length + " foto(s) HD baixada(s). Escolha 1 Capa (Hero) e marque as fotos da Galeria.";
-    }
-
-    const heroPadrao = data.hero_sugerido || fotos[0].filename;
-    for (const foto of fotos) {
-      const card = document.createElement("div");
-      card.className = foto.filename === heroPadrao ? "maps-card selecionada-hero" : "maps-card";
-      card.dataset.mapsFilename = foto.filename;
-
-      const img = document.createElement("img");
-      img.src = foto.url + "?t=" + Date.now();
-      img.alt = foto.filename;
-      img.className = "maps-card-img";
-      card.appendChild(img);
-
-      const body = document.createElement("div");
-      body.className = "maps-card-body";
-
-      const orientEl = document.createElement("div");
-      orientEl.className = foto.orientation === "horizontal" ? "maps-orient-ok" : "maps-orient-warn";
-      orientEl.textContent = rotuloOrientacao(foto.orientation);
-      body.appendChild(orientEl);
-
-      const metaEl = document.createElement("div");
-      metaEl.className = "maps-card-meta";
-      metaEl.textContent = foto.width + "x" + foto.height + "px · " + foto.filename;
-      body.appendChild(metaEl);
-
-      const ctrls = document.createElement("div");
-      ctrls.className = "maps-card-controls";
-
-      const lblHero = document.createElement("label");
-      const radHero = document.createElement("input");
-      radHero.type = "radio";
-      radHero.name = "maps_hero_escolha";
-      radHero.value = foto.filename;
-      radHero.checked = foto.filename === heroPadrao;
-      radHero.addEventListener("change", function () {
-        for (const c of mapsGrade.querySelectorAll(".maps-card")) {
-          c.classList.toggle("selecionada-hero", c.dataset.mapsFilename === foto.filename);
-        }
-      });
-      lblHero.appendChild(radHero);
-      lblHero.appendChild(document.createTextNode("Capa"));
-
-      const lblGal = document.createElement("label");
-      const chkGal = document.createElement("input");
-      chkGal.type = "checkbox";
-      chkGal.name = "maps_galeria_escolha";
-      chkGal.value = foto.filename;
-      chkGal.checked = true;
-      lblGal.appendChild(chkGal);
-      lblGal.appendChild(document.createTextNode("Galeria"));
-
-      ctrls.appendChild(lblHero);
-      ctrls.appendChild(lblGal);
-      body.appendChild(ctrls);
-      card.appendChild(body);
-      mapsGrade.appendChild(card);
+    if (paginadorMaps) {
+      paginadorMaps.setFotos(fotos, data.hero_sugerido || fotos[0].filename);
     }
   }
 
@@ -201,7 +155,7 @@
         const resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/maps-fotos/coletar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ link_maps: link, max_fotos: 12 }),
+          body: JSON.stringify({ link_maps: link, max_fotos: 48 }),
         });
         const data = await resp.json();
         if (!resp.ok || !data.ok) {
@@ -217,7 +171,7 @@
         mostrarBox(
           mapsFb,
           "alert-ok",
-          data.total + " foto(s) em HD coletada(s)! Revise a Capa e clique em 'Otimizar (.webp) e Aplicar'."
+          data.total + " foto(s) em HD coletada(s)! Navegue pelas páginas, escolha até 12 fotos e clique em 'Otimizar (.webp) e Aplicar'."
         );
       } catch (_err) {
         mostrarBox(mapsFb, "alert-err", "Erro ao consultar o coletor Maps HD. Suba fotos manualmente abaixo.");
@@ -231,14 +185,13 @@
   if (btnAplicarMaps) {
     btnAplicarMaps.addEventListener("click", async function () {
       mostrarBox(mapsFb, "", "");
-      const heroRad = mapsGrade ? mapsGrade.querySelector('input[name="maps_hero_escolha"]:checked') : null;
-      const galChecks = mapsGrade
-        ? Array.from(mapsGrade.querySelectorAll('input[name="maps_galeria_escolha"]:checked'))
-        : [];
-      const hero = heroRad ? heroRad.value : null;
-      const galeria = galChecks.map(function (c) { return c.value; });
-      if (!hero && !galeria.length) {
+      const sel = paginadorMaps ? paginadorMaps.obterSelecao() : { hero: null, galeria: [], totalUnicas: 0 };
+      if (!sel.hero && !sel.galeria.length) {
         mostrarBox(mapsFb, "alert-warn", "Marque ao menos uma foto de Capa ou Galeria.");
+        return;
+      }
+      if (sel.totalUnicas > 12) {
+        mostrarBox(mapsFb, "alert-warn", "Selecione no máximo 12 fotos no total (incluindo a Capa).");
         return;
       }
       btnAplicarMaps.disabled = true;
@@ -247,7 +200,7 @@
         const resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/maps-fotos/aplicar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ hero: hero, galeria: galeria }),
+          body: JSON.stringify({ hero: sel.hero, galeria: sel.galeria }),
         });
         const data = await resp.json();
         if (!resp.ok || !data.ok) {

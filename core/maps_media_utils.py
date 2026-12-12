@@ -12,7 +12,9 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 Orientation = Literal["horizontal", "vertical", "quadrada"]
 
-DEFAULT_MAX_FOTOS = 20
+DEFAULT_MAX_FOTOS = 48
+MAX_FOTOS_COLETA = 60
+MAX_FOTOS_SELECAO = 12
 DEFAULT_HD_WIDTH = 1600
 MIN_PHOTO_SIDE_PX = 200
 HERO_MIN_WIDTH_PX = 1000
@@ -200,7 +202,7 @@ def deduplicar_e_normalizar_urls(
     """Filtra URLs válidas de fotos do Maps, remove duplicatas e normaliza para `=w1600`."""
     vistas: set[str] = set()
     resultado: list[str] = []
-    teto = max(1, min(30, int(limite)))
+    teto = max(1, min(MAX_FOTOS_COLETA, int(limite)))
     for raw in urls:
         limpa = extrair_url_bruta(raw)
         if not limpa or not eh_url_foto_maps_valida(limpa):

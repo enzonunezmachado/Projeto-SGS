@@ -48,6 +48,7 @@ from core.direcao_arte_v3 import (
     registrar_composicao_v3,
     resolver_design_inicial_v3,
 )
+from core.fontes_v3 import aplicar_fonte_preset_v3, garantir_quatro_itens_confianca
 from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
@@ -312,6 +313,16 @@ def construir_site_v3(
     font_face_css, google_fonts_fallback_url = preparar_fontes_dna(
         dna, pasta_blocos / "v3" / "fonts", assets_dir
     )
+    fonte_preset_efetivo = design.fonte_preset if (design and design.fonte_preset) else "auto"
+    fonte_override = aplicar_fonte_preset_v3(
+        fonte_preset_efetivo, theme_css_vars, pasta_blocos / "v3" / "fonts", assets_dir
+    )
+    if fonte_override is not None:
+        font_face_css, google_fonts_fallback_url = fonte_override
+
+    barra_confianca_exibicao = garantir_quatro_itens_confianca(
+        copy.barra_confianca, facts, niche_config
+    )
 
     json_ld_str = montar_json_ld(facts, niche_config)
     deploy_url = (deploy_url_override or "").strip() or _ler_deploy_url_meta(
@@ -369,6 +380,8 @@ def construir_site_v3(
         ajustes_v3=design.ajustes if design else None,
         design_v3=design,
         secoes_visiveis=secoes_visiveis,
+        fonte_preset_efetivo=fonte_preset_efetivo,
+        barra_confianca_exibicao=barra_confianca_exibicao,
     )
 
     ctas_count = len(re.findall(r'data-cta="[^"]+"', html))

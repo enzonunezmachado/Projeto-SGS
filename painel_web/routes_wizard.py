@@ -14,6 +14,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from core.maps_media_utils import (
+    DEFAULT_MAX_FOTOS,
+    MAX_FOTOS_COLETA,
     analisar_foto_local,
     classificar_orientacao,
     finalizar_fotos_selecionadas,
@@ -207,14 +209,14 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
     slug_limpo, facts, meta = _carregar_cliente_ou_erro(slug, base_dir)
 
     url_maps = (facts.link_maps or "").strip()
-    max_fotos = 12
+    max_fotos = DEFAULT_MAX_FOTOS
     try:
         body = await request.json()
         if isinstance(body, dict):
             if body.get("link_maps"):
                 url_maps = str(body["link_maps"]).strip()
             if body.get("max_fotos"):
-                max_fotos = max(1, min(20, int(body["max_fotos"])))
+                max_fotos = max(1, min(MAX_FOTOS_COLETA, int(body["max_fotos"])))
     except Exception:
         pass
 
@@ -294,8 +296,18 @@ async def api_aplicar_maps_fotos(request: Request, slug: str) -> JSONResponse:
             status_code=422,
         )
 
+    unicas_sel = list(dict.fromkeys(([hero_filename] if hero_filename else []) + galeria_list))
+    if len(unicas_sel) > MAX_FOTOS_GALERIA:
+        return JSONResponse(
+            {
+                "ok": False,
+                "erro": f"Selecione no máximo {MAX_FOTOS_GALERIA} fotos no total (incluindo a Capa).",
+            },
+            status_code=422,
+        )
+
     raw_dir = _pasta_raw_maps(slug_limpo, base_dir)
-    for nome in ([hero_filename] if hero_filename else []) + galeria_list:
+    for nome in unicas_sel:
         _validar_arquivo_raw(raw_dir, nome)
 
     paths = resolver_caminhos_cliente(slug_limpo, base_dir=base_dir)
@@ -305,12 +317,13 @@ async def api_aplicar_maps_fotos(request: Request, slug: str) -> JSONResponse:
             if antigo.is_file() and antigo.stem.startswith("galeria_"):
                 antigo.unlink(missing_ok=True)
 
+    max_gal = MAX_FOTOS_GALERIA - 1 if hero_filename else MAX_FOTOS_GALERIA
     fin = finalizar_fotos_selecionadas(
         raw_dir,
         paths.inputs_dir,
         hero_filename=hero_filename,
         gallery_filenames=galeria_list,
-        max_galeria=MAX_FOTOS_GALERIA,
+        max_galeria=max(1, max_gal),
     )
     _sincronizar_fotos_facts(slug_limpo, base_dir)
 

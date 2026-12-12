@@ -15,10 +15,11 @@
   var btnMaps = document.getElementById("est-btn-maps");
   var mapsWrap = document.getElementById("est-maps-wrap");
   var mapsGrid = document.getElementById("est-maps-grid");
+  var mapsPaginacao = document.getElementById("est-maps-paginacao");
+  var mapsResumo = document.getElementById("est-maps-resumo");
   var btnMapsAplicar = document.getElementById("est-btn-maps-aplicar");
 
   var estadoMidia = { fotos: [], hero: null };
-  var mapsFotos = [];
 
   function mostrarAlerta(tipo, msg) {
     if (!midiaFeedbackEl) return;
@@ -202,31 +203,31 @@
     });
   }
 
-  function renderMapsFotos() {
-    if (!mapsWrap || !mapsGrid) return;
-    limpar(mapsGrid);
-    if (!mapsFotos.length) {
-      mapsWrap.hidden = true;
-      return;
+  var paginadorMaps =
+    window.SGSMapsPaginador && mapsGrid
+      ? window.SGSMapsPaginador.criar({
+          gradeEl: mapsGrid,
+          paginacaoEl: mapsPaginacao,
+          resumoEl: mapsResumo,
+          modo: "estudio",
+          porPagina: 6,
+          maxSelecionadas: 12,
+          onLimiteAtingido: function (msg) { mostrarAlerta("error", msg); },
+          onChange: function (st) { if (mapsWrap) mapsWrap.hidden = st.totalColetadas === 0; },
+        })
+      : null;
+
+  async function carregarMapsSalvas() {
+    if (!paginadorMaps) return;
+    try {
+      var resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/maps-fotos");
+      var data = await resp.json();
+      if (resp.ok && data.ok && data.fotos && data.fotos.length) {
+        paginadorMaps.setFotos(data.fotos, data.hero_sugerido);
+      }
+    } catch (err) {
+      // silencioso
     }
-    mapsWrap.hidden = false;
-    mapsFotos.forEach(function (f) {
-      var card = criar("div", "est-maps-card");
-      var img = criar("img");
-      img.src = f.url;
-      img.alt = f.filename;
-      var chkWrap = criar("label", "est-check-inline");
-      var chk = criar("input");
-      chk.type = "checkbox";
-      chk.className = "est-maps-gal";
-      chk.value = f.filename;
-      chk.checked = true;
-      chkWrap.appendChild(chk);
-      chkWrap.appendChild(criar("span", "", f.orientation));
-      card.appendChild(img);
-      card.appendChild(chkWrap);
-      mapsGrid.appendChild(card);
-    });
   }
 
   if (btnMaps) {
@@ -242,12 +243,17 @@
         var resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/maps-fotos/coletar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ link_maps: linkMaps }),
+          body: JSON.stringify({ link_maps: linkMaps, max_fotos: 48 }),
         });
         var data = await resp.json();
-        mapsFotos = data.fotos || [];
-        renderMapsFotos();
-        mostrarAlerta(data.ok ? "ok" : "error", data.ok ? (mapsFotos.length + " foto(s) pronta(s) do Maps.") : (data.erro || "Não foi possível coletar fotos."));
+        var lista = data.fotos || [];
+        if (paginadorMaps && lista.length) {
+          paginadorMaps.setFotos(lista, data.hero_sugerido);
+        }
+        mostrarAlerta(
+          data.ok ? "ok" : "error",
+          data.ok ? (lista.length + " foto(s) coletada(s) do Maps. Navegue pelas páginas e escolha até 12.") : (data.erro || "Não foi possível coletar fotos.")
+        );
       } catch (err) {
         mostrarAlerta("error", "Falha ao coletar fotos do Maps.");
       } finally {
@@ -259,18 +265,19 @@
 
   if (btnMapsAplicar) {
     btnMapsAplicar.addEventListener("click", async function () {
-      var selecionadas = [];
-      document.querySelectorAll(".est-maps-gal:checked").forEach(function (el) { selecionadas.push(el.value); });
-      if (!selecionadas.length) {
+      var sel = paginadorMaps ? paginadorMaps.obterSelecao() : { hero: null, galeria: [], totalUnicas: 0 };
+      if (!sel.hero && !sel.galeria.length) {
         mostrarAlerta("error", "Marque ao menos 1 foto do Maps para aplicar.");
         return;
       }
-      var sugerida = mapsFotos.find(function (f) { return f.suggested_hero && selecionadas.indexOf(f.filename) !== -1; });
-      var heroEscolha = sugerida ? sugerida.filename : selecionadas[0];
+      if (sel.totalUnicas > 12) {
+        mostrarAlerta("error", "Selecione no máximo 12 fotos no total (incluindo a Capa).");
+        return;
+      }
       var resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/maps-fotos/aplicar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ hero: heroEscolha, galeria: selecionadas }),
+        body: JSON.stringify({ hero: sel.hero, galeria: sel.galeria }),
       });
       var data = await resp.json();
       if (resp.ok && data.ok) {
@@ -283,4 +290,5 @@
   }
 
   carregarMidia();
+  carregarMapsSalvas();
 })();

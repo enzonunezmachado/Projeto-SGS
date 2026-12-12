@@ -132,6 +132,42 @@
 .est-choice-title { font-size: 13px; font-weight: 700; color: var(--text); }
 .est-choice-desc { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 
+.est-font-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.est-font-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.est-font-sample {
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.est-font-cat {
+  font-size: 10.5px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.est-font-sample[data-font-preview="moderna_clean"] { font-family: "Plus Jakarta Sans", sans-serif; }
+.est-font-sample[data-font-preview="industrial_forte"] { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.03em; }
+.est-font-sample[data-font-preview="editorial_classica"] { font-family: "Playfair Display", Georgia, serif; }
+.est-font-sample[data-font-preview="tecnica_precisa"] { font-family: "IBM Plex Sans", sans-serif; }
+.est-font-sample[data-font-preview="elegante_luxo"] { font-family: "Cormorant Garamond", Georgia, serif; font-size: 23px; }
+.est-font-sample[data-font-preview="impacto_urbano"] { font-family: "Oswald", sans-serif; text-transform: uppercase; }
+.est-font-sample[data-font-preview="contemporanea_studio"] { font-family: "Outfit", sans-serif; }
+
 .est-seg-group {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -271,7 +307,33 @@
 }
 
 .est-maps-card { border: 1px solid var(--border); border-radius: 8px; padding: 6px; background: var(--bg); font-size: 11px; }
+.est-maps-card.ativa { border-color: var(--brand); background: rgba(99, 102, 241, 0.12); }
 .est-maps-card img { width: 100%; height: 70px; object-fit: cover; border-radius: 5px; margin-bottom: 5px; }
+.est-maps-card-ctrls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.est-maps-orient { font-size: 10.5px; color: var(--muted); margin-top: 3px; text-transform: capitalize; }
+
+.maps-pager { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.maps-pager-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.maps-pager-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.maps-pager-nav { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+
+.maps-page-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.maps-page-btn:hover:not(:disabled) { border-color: var(--brand); }
+.maps-page-btn.ativa { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+.maps-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.maps-page-ellipsis { padding: 0 4px; color: var(--muted); font-size: 12px; }
 
 .est-controls-footer {
   padding: 12px 16px;
@@ -345,6 +407,7 @@
 
 @media (max-width: 640px) {
   .est-dna-grid,
+  .est-font-grid,
   .est-grid-2,
   .est-subtabs { grid-template-columns: 1fr; }
   .est-publish-actions,

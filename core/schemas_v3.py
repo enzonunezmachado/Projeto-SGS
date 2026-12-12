@@ -14,6 +14,16 @@ MotorVisual = Literal["v3_modular"]
 DNAId = Literal["industrial", "editorial", "clean", "grade_tecnica"]
 LogoModoV3 = Literal["auto", "recortar", "integrar_fundo", "selo", "wordmark"]
 LogoTamanhoV3 = Literal["P", "M", "G"]
+FontePresetV3 = Literal[
+    "auto",
+    "moderna_clean",
+    "industrial_forte",
+    "editorial_classica",
+    "tecnica_precisa",
+    "elegante_luxo",
+    "impacto_urbano",
+    "contemporanea_studio",
+]
 OrdemSecoesV3 = Literal["A", "B", "C"]
 TravaKeyV3 = Literal[
     "dna",
@@ -136,12 +146,23 @@ class DesignV3Config(BaseModel):
     seed: int = Field(default=101, ge=0, le=999_999_999)
     logo_modo: LogoModoV3 = "auto"
     tamanho_logo: LogoTamanhoV3 = "M"
+    fonte_preset: FontePresetV3 = "auto"
     cor_header_override: Optional[str] = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
     secoes_visiveis: SecoesVisiveisV3 = Field(default_factory=SecoesVisiveisV3)
     blocos: BlocosV3 = Field(default_factory=BlocosV3)
     ordem: OrdemSecoesV3 = "A"
     ajustes: AjustesV3 = Field(default_factory=AjustesV3)
     travas: list[TravaKeyV3] = Field(default_factory=list, max_length=10)
+
+    @field_validator("fonte_preset", mode="before")
+    @classmethod
+    def _normalizar_fonte_preset(cls, value: Optional[str]) -> str:
+        if value is None:
+            return "auto"
+        if isinstance(value, str):
+            limpo = value.strip().lower()
+            return limpo or "auto"
+        return value
 
     @field_validator("cor_header_override", mode="before")
     @classmethod
