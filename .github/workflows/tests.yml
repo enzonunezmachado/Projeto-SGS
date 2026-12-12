@@ -1,0 +1,108 @@
+name: Testes Projeto-SGS
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  unittest:
+    name: Suíte completa (Python 3.11 + Tailwind CLI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.actor != 'github-actions[bot]'
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Python 3.11 (com cache pip)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Cache de modelos (rembg u2net e binário Tailwind CLI)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.u2net
+            ~/.cache/pytailwindcss
+          key: sgs-assets-v1-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            sgs-assets-v1-${{ runner.os }}-
+
+      - name: Instalar dependências Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Rodar validação JS, Tailwind CLI e suíte completa
+        id: testes
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          set +e
+          {
+            echo "=== Validando sintaxe JS ==="
+            for f in painel_web/static/*.js; do
+              node --check "$f" || exit $?
+            done
+            echo "JS OK"
+
+            echo "=== Verificando Tailwind Standalone CLI ==="
+            tailwindcss --help > /dev/null || exit $?
+            echo "Tailwind CLI OK"
+
+            echo "=== Executando suíte Python unittest ==="
+            python -m unittest discover -s tests -v
+          } 2>&1 | tee ci_test_output.log
+          EXIT_CODE=${PIPESTATUS[0]}
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Gerar relatório docs/ULTIMO_TESTE_CI.md
+        if: always()
+        run: |
+          python scripts/gerar_relatorio_ci.py ci_test_output.log "${{ steps.testes.outputs.exit_code || 1 }}" docs/ULTIMO_TESTE_CI.md
+
+      - name: Salvar log completo como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-testes-ci
+          path: |
+            ci_test_output.log
+            docs/ULTIMO_TESTE_CI.md
+          retention-days: 7
+
+      - name: Salvar relatório no repositório (sem disparar novo CI)
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/ULTIMO_TESTE_CI.md
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: atualizar relatorio de testes [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Finalizar com status real dos testes
+        run: |
+          EXIT_CODE="${{ steps.testes.outputs.exit_code || 1 }}"
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            echo "A suíte falhou (exit code ${EXIT_CODE}). Detalhes gravados em docs/ULTIMO_TESTE_CI.md."
+            exit "$EXIT_CODE"
+          fi
