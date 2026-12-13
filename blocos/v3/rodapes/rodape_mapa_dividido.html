@@ -1,4 +1,5 @@
 {% from "icons.html" import render_icon %}
+{% from "v3/rodapes/_social_links_macro.html" import render_copy_address_btn, render_social_links %}
 {% set lbl = niche.labels %}
 {% set wa_footer_base = (lbl.cta_whatsapp_footer | replace('{empresa}', facts.nome_empresa)) %}
 {% set wa_footer_msg = wa_footer_base if wa_footer_base.startswith('[Site]') else ('[Site] ' ~ wa_footer_base) %}
@@ -27,11 +28,13 @@
       </div>
     </div>
 
-    <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-      <div class="space-y-4 lg:col-span-5">
+    {% set ver_mapa = (secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa) %}
+    <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start" data-grid-simetrico="rodape_mapa_dividido">
+      <div class="space-y-4 {{ 'lg:col-span-5' if ver_mapa else 'lg:col-span-12' }}">
         <div>
           <p class="v3-display text-xl">{{ facts.nome_empresa }}</p>
           <p class="v3-on-deep-muted mt-1 text-sm">{{ niche.nome_exibicao }} em {{ facts.cidade }} - {{ facts.uf }}</p>
+          {{ render_social_links(facts) }}
         </div>
 
         <p class="flex items-center gap-2.5 text-sm font-semibold text-[var(--on-deep)]">
@@ -39,11 +42,14 @@
           <span data-status-horario data-horario-raw="{{ facts.horario_funcionamento }}">{{ facts.horario_funcionamento }}</span>
         </p>
 
-        <div class="space-y-2.5 border-t v3-border-deep pt-4 text-sm">
-          <p class="flex items-start gap-2.5">
-            {{ render_icon('map-pin', 'w-4 h-4 mt-0.5 shrink-0 text-[var(--brand)]') }}
-            <span class="v3-on-deep-muted">{{ facts.endereco_completo }}</span>
-          </p>
+        <div class="{{ 'space-y-2.5' if ver_mapa else 'grid grid-cols-1 gap-4 md:grid-cols-3' }} border-t v3-border-deep pt-4 text-sm">
+          <div>
+            <p class="flex items-start gap-2.5">
+              {{ render_icon('map-pin', 'w-4 h-4 mt-0.5 shrink-0 text-[var(--brand)]') }}
+              <span class="v3-on-deep-muted">{{ facts.endereco_completo }}</span>
+            </p>
+            {{ render_copy_address_btn(facts.endereco_completo) }}
+          </div>
           <p class="flex items-center gap-2.5">
             {{ render_icon('clock', 'w-4 h-4 shrink-0 text-[var(--brand)]') }}
             <span class="v3-on-deep-muted">{{ facts.horario_funcionamento }}</span>
@@ -57,7 +63,7 @@
         </div>
       </div>
 
-      {% if secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa %}
+      {% if ver_mapa %}
       <div class="lg:col-span-7">
         <div class="overflow-hidden rounded-[var(--radius-card)] border v3-border-deep">
           <div id="v3-mapa-palco" hidden></div>

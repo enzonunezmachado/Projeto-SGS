@@ -23,6 +23,8 @@
     {% endif %}
   {% endfor %}
 
+  {% include "v3/_lightbox_v3.html" %}
+
   {% set lbl = niche.labels %}
   {% set wa_base = (lbl.cta_whatsapp_padrao | replace('{empresa}', facts.nome_empresa)) %}
   {% set wa_msg = wa_base if wa_base.startswith('[Site]') else ('[Site] ' ~ wa_base) %}

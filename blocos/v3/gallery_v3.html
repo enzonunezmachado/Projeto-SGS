@@ -14,9 +14,23 @@
       </p>
     </div>
 
-    <div class="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% set total_fotos = assets.galeria_rel_paths | length %}
+    {% set rem3 = total_fotos % 3 %}
+    <div class="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6" data-grid-simetrico="gallery_v3">
       {% for foto in assets.galeria_rel_paths %}
-      <figure class="v3-card reveal overflow-hidden">
+      {% set span_sm = 'sm:col-span-2' if ((total_fotos % 2 == 1) and loop.last) else '' %}
+      {% if total_fotos == 1 %}
+        {% set span_lg = 'lg:col-span-6' %}
+      {% elif total_fotos in [2, 4] %}
+        {% set span_lg = 'lg:col-span-3' %}
+      {% elif rem3 == 0 %}
+        {% set span_lg = 'lg:col-span-2' %}
+      {% elif rem3 == 2 %}
+        {% set span_lg = 'lg:col-span-3' if loop.index > (total_fotos - 2) else 'lg:col-span-2' %}
+      {% else %}
+        {% set span_lg = 'lg:col-span-3' if loop.index > (total_fotos - 4) else 'lg:col-span-2' %}
+      {% endif %}
+      <figure class="v3-card reveal overflow-hidden {{ span_sm }} {{ span_lg }}">
         <img
           src="{{ foto }}"
           alt="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — foto {{ loop.index }}"
@@ -24,7 +38,8 @@
           height="600"
           loading="lazy"
           decoding="async"
-          class="aspect-[4/3] w-full object-cover"
+          data-lightbox-img
+          class="aspect-[4/3] w-full cursor-zoom-in object-cover"
         />
       </figure>
       {% endfor %}

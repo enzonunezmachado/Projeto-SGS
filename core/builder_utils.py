@@ -20,7 +20,12 @@ class BuilderError(RuntimeError):
     """Erro de montagem do site estático com instrução clara ao operador."""
 
 
-def montar_json_ld(facts: ClientFacts, niche: NicheConfig) -> str:
+def montar_json_ld(
+    facts: ClientFacts,
+    niche: NicheConfig,
+    *,
+    deploy_url: Optional[str] = None,
+) -> str:
     """Constrói JSON-LD Schema.org determinístico apenas com dados factuais."""
     payload: dict[str, Any] = {
         "@context": "https://schema.org",
@@ -36,6 +41,20 @@ def montar_json_ld(facts: ClientFacts, niche: NicheConfig) -> str:
         },
         "openingHours": facts.horario_funcionamento,
     }
+    if deploy_url and deploy_url.strip().startswith(("http://", "https://")):
+        payload["url"] = deploy_url.strip().rstrip("/") + "/"
+    if getattr(facts, "email_contato", None):
+        payload["email"] = facts.email_contato
+    same_as = [
+        u for u in (
+            getattr(facts, "instagram_url", None),
+            getattr(facts, "facebook_url", None),
+            getattr(facts, "link_maps", None),
+        )
+        if u and str(u).strip().startswith(("http://", "https://"))
+    ]
+    if same_as:
+        payload["sameAs"] = same_as
     if facts.latitude is not None and facts.longitude is not None:
         payload["geo"] = {
             "@type": "GeoCoordinates",

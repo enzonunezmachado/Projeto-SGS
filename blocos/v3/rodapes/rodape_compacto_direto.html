@@ -1,4 +1,5 @@
 {% from "icons.html" import render_icon %}
+{% from "v3/rodapes/_social_links_macro.html" import render_copy_address_btn, render_social_links %}
 {% set lbl = niche.labels %}
 {% set wa_footer_base = (lbl.cta_whatsapp_footer | replace('{empresa}', facts.nome_empresa)) %}
 {% set wa_footer_msg = wa_footer_base if wa_footer_base.startswith('[Site]') else ('[Site] ' ~ wa_footer_base) %}
@@ -33,18 +34,21 @@
       </div>
     </div>
 
-    <div class="mt-8 grid grid-cols-1 gap-6 text-sm md:grid-cols-3">
+    {% set ver_mapa = (secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa) %}
+    <div class="mt-8 grid grid-cols-1 gap-6 text-sm {{ 'md:grid-cols-3' if ver_mapa else 'md:grid-cols-2' }}" data-grid-simetrico="rodape_compacto">
       <div>
         <p class="v3-display text-base text-[var(--on-deep)]">{{ facts.nome_empresa }}</p>
         <p class="v3-on-deep-muted mt-1 text-xs">{{ niche.nome_exibicao }} · {{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</p>
+        {{ render_social_links(facts) }}
       </div>
 
-      <div class="space-y-1 text-xs sm:text-sm">
+      <div class="space-y-1 text-xs sm:text-sm {% if not ver_mapa %}md:text-right{% endif %}">
         <p class="v3-on-deep-muted">{{ facts.endereco_completo }}</p>
         <p class="v3-on-deep-muted">{{ facts.horario_funcionamento }}</p>
+        {{ render_copy_address_btn(facts.endereco_completo, '' if ver_mapa else 'md:justify-end') }}
       </div>
 
-      {% if secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa %}
+      {% if ver_mapa %}
       <div class="flex flex-wrap items-center gap-3 md:justify-end">
         <button
           type="button"

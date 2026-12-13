@@ -185,7 +185,7 @@ class TestMelhoriasUXFontesMaps(unittest.TestCase):
         urls_55 = [f"https://lh5.googleusercontent.com/p/AF1QipTeste{i:03d}=w400-h300-k-no" for i in range(1, 56)]
         limpas = deduplicar_e_normalizar_urls(urls_55, limite=MAX_FOTOS_COLETA)
         self.assertEqual(len(limpas), 55)
-        self.assertTrue(all("=s1600" in u for u in limpas))
+        self.assertTrue(all(u.endswith("=w1600") for u in limpas))
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -210,7 +210,7 @@ class TestMelhoriasUXFontesMaps(unittest.TestCase):
                             orientation="horizontal",
                             adequada_hero=True,
                             sugerida_hero=(idx == 1),
-                            source_url=f"https://lh5.googleusercontent.com/p/AF1QipFake{idx:02d}=s1600",
+                            source_url=f"https://lh5.googleusercontent.com/p/AF1QipFake{idx:02d}=w1600",
                         )
                     )
                 return MapsCollectionResult(

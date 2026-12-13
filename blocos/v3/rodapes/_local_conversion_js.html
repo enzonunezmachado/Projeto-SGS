@@ -1,5 +1,50 @@
 <script>
   (function () {
+    // 0) Copiar endereço com feedback instantâneo via textContent
+    document.querySelectorAll("[data-copy-address]").forEach(function (btn) {
+      var timerId = null;
+      btn.addEventListener("click", function () {
+        var texto = btn.getAttribute("data-copy-address") || "";
+        if (!texto) return;
+        var labelEl = btn.querySelector("[data-copy-label]");
+        var original = labelEl ? (btn.getAttribute("data-copy-orig") || labelEl.textContent) : "";
+        if (labelEl && !btn.getAttribute("data-copy-orig")) {
+          btn.setAttribute("data-copy-orig", original);
+        }
+        function confirmar() {
+          if (labelEl) labelEl.textContent = "Endereço copiado!";
+          btn.setAttribute("data-copied", "true");
+          if (timerId) window.clearTimeout(timerId);
+          timerId = window.setTimeout(function () {
+            if (labelEl) labelEl.textContent = original || "Copiar endereço";
+            btn.removeAttribute("data-copied");
+          }, 2200);
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(texto).then(confirmar, function () {
+            fallbackCopiar(texto, confirmar);
+          });
+        } else {
+          fallbackCopiar(texto, confirmar);
+        }
+      });
+    });
+
+    function fallbackCopiar(texto, cb) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = texto;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        cb();
+      } catch (_e) {}
+    }
+
     {% if secoes_visiveis is not defined or not secoes_visiveis or secoes_visiveis.mapa %}
     // 1) Carregamento sob demanda do mapa (zero iframe antes do clique)
     document.querySelectorAll("[data-map-lazy]").forEach(function (btn) {

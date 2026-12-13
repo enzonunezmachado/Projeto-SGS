@@ -53,6 +53,7 @@ from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
 from core.schemas_v3 import ORDENS_V3, LogoModoV3, SecoesVisiveisV3
+from core.seo_producao import gerar_arquivos_seo_producao, montar_faq_json_ld
 
 
 def _aplicar_cor_header_manual(theme_css_vars: dict[str, str], header_hex: str) -> None:
@@ -324,10 +325,11 @@ def construir_site_v3(
         copy.barra_confianca, facts, niche_config
     )
 
-    json_ld_str = montar_json_ld(facts, niche_config)
     deploy_url = (deploy_url_override or "").strip() or _ler_deploy_url_meta(
         facts.slug, pasta_entrada, base_dir
     )
+    json_ld_str = montar_json_ld(facts, niche_config, deploy_url=deploy_url)
+    faq_json_ld_str = montar_faq_json_ld(copy.faq)
 
     header_spec = obter_header_v3(header_override or (design.blocos.header if design else None))
     hero_res = resolver_hero_v3(
@@ -361,6 +363,7 @@ def construir_site_v3(
         font_face_css=font_face_css,
         google_fonts_fallback_url=google_fonts_fallback_url,
         json_ld_str=json_ld_str,
+        faq_json_ld_str=faq_json_ld_str,
         css_href="styles.css",
         tem_custom_css=tem_custom_css,
         custom_head_html=custom_overrides.head_html,
@@ -403,6 +406,7 @@ def construir_site_v3(
     dist_dir.mkdir(parents=True, exist_ok=True)
     index_path = dist_dir / "index.html"
     index_path.write_text(html, encoding="utf-8")
+    gerar_arquivos_seo_producao(dist_dir, facts=facts, theme=theme, deploy_url=deploy_url)
 
     from core.builder import BASE_DIR as REPO_BASE_DIR
 

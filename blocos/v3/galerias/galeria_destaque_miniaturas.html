@@ -14,8 +14,9 @@
       </p>
     </div>
 
+    {% set total_fotos = assets.galeria_rel_paths | length %}
     <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-      <div class="lg:col-span-8">
+      <div class="{{ 'lg:col-span-12' if total_fotos == 1 else 'lg:col-span-8' }}">
         <figure class="v3-card overflow-hidden">
           <img
             src="{{ assets.galeria_rel_paths[0] }}"
@@ -25,13 +26,14 @@
             loading="lazy"
             decoding="async"
             data-vitrine-palco
-            class="aspect-[16/10] w-full object-cover"
+            data-lightbox-img
+            class="aspect-[16/10] w-full cursor-zoom-in object-cover"
           />
           <figcaption class="flex items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted)] sm:px-5">
             <span class="truncate font-semibold text-[var(--ink)]" data-vitrine-legenda>
-              {{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — 01/{{ "%02d"|format(assets.galeria_rel_paths|length) }}
+              {{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — 01/{{ "%02d"|format(total_fotos) }}
             </span>
-            {% if assets.galeria_rel_paths | length > 1 %}
+            {% if total_fotos > 1 %}
             <div class="flex shrink-0 items-center gap-2">
               <button type="button" data-vitrine-step="-1" aria-label="Foto anterior" class="v3-btn-secondary !min-h-[36px] !px-3 !py-1 text-xs">←</button>
               <button type="button" data-vitrine-step="1" aria-label="Próxima foto" class="v3-btn-secondary !min-h-[36px] !px-3 !py-1 text-xs">→</button>
@@ -41,18 +43,39 @@
         </figure>
       </div>
 
+      {% if total_fotos > 1 %}
+      {% if total_fotos in [2, 4] %}
+        {% set thumb_cols = 'grid-cols-2 lg:grid-cols-2' %}
+      {% elif total_fotos in [3, 6, 9, 12] %}
+        {% set thumb_cols = 'grid-cols-3 lg:grid-cols-3' %}
+      {% elif total_fotos == 8 %}
+        {% set thumb_cols = 'grid-cols-4 lg:grid-cols-4' %}
+      {% else %}
+        {% set thumb_cols = 'grid-cols-6 lg:grid-cols-6' %}
+      {% endif %}
+      {% set thumb_rem = total_fotos % 3 %}
       <div class="lg:col-span-4">
-        <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-3">
+        <div class="grid gap-2.5 {{ thumb_cols }}" data-grid-simetrico="galeria_miniaturas">
           {% for foto in assets.galeria_rel_paths %}
+          {% set thumb_span = '' %}
+          {% if total_fotos not in [2, 3, 4, 6, 8, 9, 12] %}
+            {% if thumb_rem == 0 %}
+              {% set thumb_span = 'col-span-2' %}
+            {% elif thumb_rem == 2 %}
+              {% set thumb_span = 'col-span-3' if loop.index > (total_fotos - 2) else 'col-span-2' %}
+            {% else %}
+              {% set thumb_span = 'col-span-3' if loop.index > (total_fotos - 4) else 'col-span-2' %}
+            {% endif %}
+          {% endif %}
           <button
             type="button"
-            class="v3-thumb-btn"
+            class="v3-thumb-btn {{ thumb_span }}"
             aria-current="{{ 'true' if loop.first else 'false' }}"
-            aria-label="Ver foto {{ loop.index }} de {{ assets.galeria_rel_paths | length }}"
+            aria-label="Ver foto {{ loop.index }} de {{ total_fotos }}"
             data-vitrine-thumb="{{ loop.index0 }}"
             data-src="{{ foto }}"
             data-alt="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — foto {{ loop.index }}"
-            data-legenda="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — {{ '%02d'|format(loop.index) }}/{{ '%02d'|format(assets.galeria_rel_paths|length) }}"
+            data-legenda="{{ lbl.galeria_alt_prefixo }} {{ facts.nome_empresa }} — {{ '%02d'|format(loop.index) }}/{{ '%02d'|format(total_fotos) }}"
           >
             <img
               src="{{ foto }}"
@@ -67,6 +90,7 @@
           {% endfor %}
         </div>
       </div>
+      {% endif %}
     </div>
   </div>
 

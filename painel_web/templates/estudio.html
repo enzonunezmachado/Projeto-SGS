@@ -279,6 +279,20 @@
           <label for="est-endereco">Endereço completo</label>
           <input id="est-endereco" type="text" value="{{ facts.endereco_completo }}">
         </div>
+        <div class="est-grid-2">
+          <div class="field">
+            <label for="est-instagram">Instagram (opcional)</label>
+            <input id="est-instagram" type="text" value="{{ facts.instagram_url or '' }}" placeholder="@suaempresa ou link">
+          </div>
+          <div class="field">
+            <label for="est-facebook">Facebook (opcional)</label>
+            <input id="est-facebook" type="text" value="{{ facts.facebook_url or '' }}" placeholder="facebook.com/suaempresa">
+          </div>
+        </div>
+        <div class="field">
+          <label for="est-email">E-mail de contato (opcional)</label>
+          <input id="est-email" type="email" value="{{ facts.email_contato or '' }}" placeholder="contato@empresa.com.br">
+        </div>
         <label class="est-check-inline" for="est-modo-demo">
           <input id="est-modo-demo" type="checkbox" {% if facts.modo_demonstracao %}checked{% endif %}>
           <span>Modo demonstração (noindex no Google) — desmarque após o cliente pagar</span>

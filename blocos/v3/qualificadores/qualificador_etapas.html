@@ -45,7 +45,8 @@
 
           <div id="q-panel-1" data-q-panel="1">
             <h3 class="v3-display text-lg text-[var(--ink)] sm:text-xl">{{ copy.qualificador.etapa1_pergunta }}</h3>
-            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {% set qtd_op1 = copy.qualificador.etapa1_opcoes | length %}
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" data-grid-simetrico="qualificador_etapa1">
               {% for opcao in copy.qualificador.etapa1_opcoes %}
               <button
                 type="button"
@@ -53,7 +54,7 @@
                 data-q-value="{{ opcao }}"
                 data-q-indeciso="false"
                 aria-pressed="false"
-                class="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--brand)]"
+                class="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--brand)] {% if (qtd_op1 % 2 == 1) and loop.last %}sm:col-span-2{% endif %}"
               >
                 <span>{{ opcao }}</span>
                 {{ render_icon('arrow-right', 'w-4 h-4 text-[var(--muted)]') }}
@@ -78,7 +79,8 @@
 
           <div id="q-panel-2" data-q-panel="2" hidden>
             <h3 class="v3-display text-lg text-[var(--ink)] sm:text-xl">{{ copy.qualificador.etapa2_pergunta }}</h3>
-            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {% set qtd_op2 = copy.qualificador.etapa2_opcoes | length %}
+            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2" data-grid-simetrico="qualificador_etapa2">
               {% for opcao in copy.qualificador.etapa2_opcoes %}
               <button
                 type="button"
@@ -86,7 +88,7 @@
                 data-q-value="{{ opcao }}"
                 data-q-indeciso="false"
                 aria-pressed="false"
-                class="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--brand)]"
+                class="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-left text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--brand)] {% if (qtd_op2 % 2 == 1) and loop.last %}sm:col-span-2{% endif %}"
               >
                 <span>{{ opcao }}</span>
                 {{ render_icon('arrow-right', 'w-4 h-4 text-[var(--muted)]') }}

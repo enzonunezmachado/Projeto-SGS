@@ -50,7 +50,7 @@
           </div>
 
           {% if fotos_extra %}
-          <div class="col-span-12 grid grid-cols-2 gap-3 sm:col-span-5 sm:grid-cols-1 sm:gap-4">
+          <div class="col-span-12 grid {{ 'grid-cols-1' if (fotos_extra | length) == 1 else 'grid-cols-2' }} gap-3 sm:col-span-5 sm:grid-cols-1 sm:gap-4" data-grid-simetrico="hero_mosaico_extra">
             {% for foto in fotos_extra %}
             <div class="overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-[var(--shadow-card)]">
               <img

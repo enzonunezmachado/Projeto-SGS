@@ -1,5 +1,15 @@
 {% from "icons.html" import render_icon %}
 {% set lbl = niche.labels %}
+{% set qtd = copy.servicos | length %}
+{% if qtd == 1 %}
+  {% set grid_cols = 'grid-cols-1' %}
+{% elif qtd in [2, 4] %}
+  {% set grid_cols = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-2' %}
+{% elif qtd in [3, 6] %}
+  {% set grid_cols = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' %}
+{% else %}
+  {% set grid_cols = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-6' %}
+{% endif %}
 <section id="servicos" class="v3-section bg-[var(--surface)]">
   <div class="v3-container">
     <div class="max-w-2xl">
@@ -10,9 +20,24 @@
       </p>
     </div>
 
-    <div class="v3-grid-matrix mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="v3-grid-matrix mt-10 grid gap-5 {{ grid_cols }}" data-grid-simetrico="services_v3">
       {% for item in copy.servicos %}
-      <article class="v3-card reveal flex flex-col justify-between p-6">
+      {% set span_sm = 'sm:col-span-2' if (qtd > 1 and (qtd % 2 == 1) and loop.last) else '' %}
+      {% if qtd == 3 %}
+        {% set span_lg = 'lg:col-span-1' if loop.last else '' %}
+      {% elif qtd not in [1, 2, 3, 4, 6] %}
+        {% set rem3 = qtd % 3 %}
+        {% if rem3 == 0 %}
+          {% set span_lg = 'lg:col-span-2' %}
+        {% elif rem3 == 2 %}
+          {% set span_lg = 'lg:col-span-3' if loop.index > (qtd - 2) else 'lg:col-span-2' %}
+        {% else %}
+          {% set span_lg = 'lg:col-span-3' if loop.index > (qtd - 4) else 'lg:col-span-2' %}
+        {% endif %}
+      {% else %}
+        {% set span_lg = '' %}
+      {% endif %}
+      <article class="v3-card reveal flex flex-col justify-between p-6 {{ span_sm }} {{ span_lg }}">
         <div>
           <div class="flex items-center justify-between gap-3">
             <span class="flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]">

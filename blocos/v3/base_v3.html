@@ -3,19 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {% set base_deploy = deploy_url.strip() if (deploy_url is defined and deploy_url) else '' %}
+  {% set canonical_url = (base_deploy.rstrip('/') ~ '/') if base_deploy else '' %}
+  <meta name="theme-color" content="{{ theme.brand }}" />
   <title>{{ copy.seo.title }}</title>
   <meta name="description" content="{{ copy.seo.description }}" />
+  {% if canonical_url %}
+  <link rel="canonical" href="{{ canonical_url }}" />
+  <meta property="og:url" content="{{ canonical_url }}" />
+  {% endif %}
+  <meta property="og:site_name" content="{{ facts.nome_empresa }}" />
   <meta property="og:title" content="{{ copy.seo.title }}" />
   <meta property="og:description" content="{{ copy.seo.description }}" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
+  <meta name="twitter:card" content="{{ 'summary_large_image' if assets.hero_rel_path else 'summary' }}" />
+  <meta name="twitter:title" content="{{ copy.seo.title }}" />
+  <meta name="twitter:description" content="{{ copy.seo.description }}" />
   {% if facts.modo_demonstracao is defined and facts.modo_demonstracao %}
   <meta name="robots" content="noindex, nofollow" />
   {% endif %}
   {% if assets.hero_rel_path %}
-  {% set base_deploy = deploy_url.strip() if (deploy_url is defined and deploy_url) else '' %}
   {% set og_img_url = (base_deploy.rstrip('/') ~ '/' ~ assets.hero_rel_path.lstrip('/')) if base_deploy else assets.hero_rel_path %}
   <meta property="og:image" content="{{ og_img_url }}" />
+  <meta name="twitter:image" content="{{ og_img_url }}" />
   {% endif %}
   {% set fav_logo = assets.logo_rel_path if (not assets.usar_wordmark and assets.logo_rel_path) else (logo_v3.logo_rel_path if (logo_v3 is defined and logo_v3 and not logo_v3.usar_wordmark and logo_v3.logo_rel_path) else none) %}
   {% if fav_logo %}
@@ -45,6 +56,11 @@
   {% if json_ld_str %}
   <script type="application/ld+json">
     {{ json_ld_str | safe }}
+  </script>
+  {% endif %}
+  {% if faq_json_ld_str is defined and faq_json_ld_str %}
+  <script type="application/ld+json">
+    {{ faq_json_ld_str | safe }}
   </script>
   {% endif %}
   {% if custom_head_html %}{{ custom_head_html | safe }}{% endif %}

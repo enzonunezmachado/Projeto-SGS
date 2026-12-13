@@ -13,26 +13,42 @@
       </p>
     </div>
 
+    {% if qtd > 1 %}
     <p class="mt-6 text-xs font-medium text-[var(--muted)] sm:hidden">
       Deslize para o lado para ver todos os serviços →
     </p>
+    {% endif %}
 
-    <div class="v3-mobile-swipe mt-3 grid gap-5 sm:mt-10 sm:grid-cols-2 md:grid-cols-6">
+    <div class="v3-mobile-swipe mt-3 grid gap-5 sm:mt-10 sm:grid-cols-2 md:grid-cols-6" data-grid-simetrico="servicos_bento">
       {% for item in copy.servicos %}
       {% set destaque = loop.first %}
-      {% if qtd == 2 %}
-        {% set span_cls = 'md:col-span-3' %}
+      {% set span_sm = 'sm:col-span-2' if ((qtd % 2 == 1) and loop.first) else '' %}
+      {% if qtd == 1 %}
+        {% set span_md = 'md:col-span-6' %}
+      {% elif qtd == 2 %}
+        {% set span_md = 'md:col-span-3' %}
       {% elif qtd == 3 %}
-        {% set span_cls = 'md:col-span-6' if loop.first else 'md:col-span-3' %}
+        {% set span_md = 'md:col-span-6' if loop.first else 'md:col-span-3' %}
       {% elif qtd == 4 %}
-        {% set span_cls = 'md:col-span-4' if (loop.index == 1 or loop.index == 4) else 'md:col-span-2' %}
+        {% set span_md = 'md:col-span-4' if (loop.index == 1 or loop.index == 4) else 'md:col-span-2' %}
       {% elif qtd == 5 %}
-        {% set span_cls = 'md:col-span-4' if loop.first else 'md:col-span-2' %}
+        {% set span_md = 'md:col-span-4' if loop.first else 'md:col-span-2' %}
+      {% elif qtd == 6 %}
+        {% set span_md = 'md:col-span-4' if loop.first else ('md:col-span-2' if loop.index == 2 else 'md:col-span-3') %}
       {% else %}
-        {% set span_cls = 'md:col-span-4' if loop.first else ('md:col-span-2' if loop.index == 2 else 'md:col-span-3') %}
+        {% set rem_bento = qtd - 2 %}
+        {% if loop.first %}
+          {% set span_md = 'md:col-span-4' %}
+        {% elif loop.index == 2 %}
+          {% set span_md = 'md:col-span-2' %}
+        {% elif (rem_bento % 2 == 1) and loop.index > (qtd - 3) %}
+          {% set span_md = 'md:col-span-2' %}
+        {% else %}
+          {% set span_md = 'md:col-span-3' %}
+        {% endif %}
       {% endif %}
       <article
-        class="reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7 {{ span_cls }} {% if destaque %}v3-surface-deep border v3-border-deep{% else %}v3-card{% endif %}"
+        class="reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7 {{ span_sm }} {{ span_md }} {% if destaque %}v3-surface-deep border v3-border-deep{% else %}v3-card{% endif %}"
       >
         <div>
           <div class="flex items-center justify-between gap-3">

@@ -187,6 +187,9 @@
         cidade: valor("est-cidade"),
         bairro: valor("est-bairro"),
         endereco_completo: valor("est-endereco"),
+        instagram_url: valor("est-instagram"),
+        facebook_url: valor("est-facebook"),
+        email_contato: valor("est-email"),
         modo_demonstracao: marcado("est-modo-demo"),
       },
     };

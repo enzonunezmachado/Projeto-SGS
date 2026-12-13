@@ -87,6 +87,24 @@
           <span class="field-error" data-erro="telefone_exibicao"></span>
         </div>
       </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="ed-instagram">Instagram (opcional)</label>
+          <input id="ed-instagram" name="instagram_url" type="text" value="{{ facts.instagram_url or '' }}" placeholder="@suaempresa ou link">
+          <span class="field-error" data-erro="instagram_url"></span>
+        </div>
+        <div class="field">
+          <label for="ed-facebook">Facebook (opcional)</label>
+          <input id="ed-facebook" name="facebook_url" type="text" value="{{ facts.facebook_url or '' }}" placeholder="facebook.com/suaempresa">
+          <span class="field-error" data-erro="facebook_url"></span>
+        </div>
+        <div class="field">
+          <label for="ed-email">E-mail de contato (opcional)</label>
+          <input id="ed-email" name="email_contato" type="email" value="{{ facts.email_contato or '' }}" placeholder="contato@empresa.com.br">
+          <span class="field-error" data-erro="email_contato"></span>
+        </div>
+      </div>
     </div>
 
     <div class="ux-group">

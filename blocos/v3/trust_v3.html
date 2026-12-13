@@ -1,9 +1,18 @@
 {% from "icons.html" import render_icon %}
 {% set trust_itens = barra_confianca_exibicao if (barra_confianca_exibicao is defined and barra_confianca_exibicao) else copy.barra_confianca %}
-{% set trust_grid_cls = 'grid-cols-1 sm:grid-cols-3 lg:grid-cols-3' if (trust_itens | length) == 3 else 'grid-cols-2 lg:grid-cols-4' %}
+{% set qtd_trust = trust_itens | length %}
+{% if qtd_trust == 1 %}
+  {% set trust_grid_cls = 'grid-cols-1' %}
+{% elif qtd_trust == 2 %}
+  {% set trust_grid_cls = 'grid-cols-1 sm:grid-cols-2' %}
+{% elif qtd_trust == 3 %}
+  {% set trust_grid_cls = 'grid-cols-1 sm:grid-cols-3 lg:grid-cols-3' %}
+{% else %}
+  {% set trust_grid_cls = 'grid-cols-2 lg:grid-cols-4' %}
+{% endif %}
 <section aria-label="Destaques de atendimento" class="border-b border-[var(--border)] bg-[var(--surface-alt)] py-7">
   <div class="v3-container">
-    <div class="grid {{ trust_grid_cls }} gap-6" data-trust-count="{{ trust_itens | length }}">
+    <div class="grid {{ trust_grid_cls }} gap-6" data-trust-count="{{ qtd_trust }}" data-grid-simetrico="trust">
       {% for item in trust_itens %}
       <div class="flex items-start gap-3" data-trust-card>
         <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]">

@@ -79,7 +79,31 @@ class ClientFacts(BaseModel):
     motor_visual: MotorVisual = "v3_modular"
     design_v3: Optional[DesignV3Config] = None
     link_maps: Optional[str] = Field(default=None, max_length=320)
+    instagram_url: Optional[str] = Field(default=None, max_length=240)
+    facebook_url: Optional[str] = Field(default=None, max_length=240)
+    email_contato: Optional[str] = Field(default=None, max_length=120)
     lead_source_id: Optional[str] = Field(default=None, max_length=120)
+
+    @field_validator("instagram_url", mode="before")
+    @classmethod
+    def _normalizar_instagram(cls, value: Optional[str]) -> Optional[str]:
+        from core.seo_producao import normalizar_url_instagram
+
+        return normalizar_url_instagram(value)
+
+    @field_validator("facebook_url", mode="before")
+    @classmethod
+    def _normalizar_facebook(cls, value: Optional[str]) -> Optional[str]:
+        from core.seo_producao import normalizar_url_facebook
+
+        return normalizar_url_facebook(value)
+
+    @field_validator("email_contato", mode="before")
+    @classmethod
+    def _normalizar_email(cls, value: Optional[str]) -> Optional[str]:
+        from core.seo_producao import normalizar_email_contato
+
+        return normalizar_email_contato(value)
 
     @field_validator("motor_visual", mode="before")
     @classmethod

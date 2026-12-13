@@ -1,0 +1,64 @@
+{% from "icons.html" import render_icon %}
+
+{% macro render_copy_address_btn(endereco, extra_cls='') %}
+{% if endereco %}
+<div class="mt-2.5 flex {{ extra_cls }}">
+  <button
+    type="button"
+    class="v3-btn-on-deep !min-h-[34px] !px-3 !py-1 text-xs"
+    data-copy-address="{{ endereco }}"
+    aria-label="Copiar endereço completo"
+  >
+    {{ render_icon('copy', 'w-3.5 h-3.5 shrink-0') }}
+    <span data-copy-label>Copiar endereço</span>
+  </button>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro render_social_links(facts, extra_cls='') %}
+{% set ig = facts.instagram_url if (facts is defined and facts.instagram_url is defined) else none %}
+{% set fb = facts.facebook_url if (facts is defined and facts.facebook_url is defined) else none %}
+{% set mail = facts.email_contato if (facts is defined and facts.email_contato is defined) else none %}
+{% if ig or fb or mail %}
+<div class="mt-3 flex flex-wrap items-center gap-2 {{ extra_cls }}" data-rodape-social>
+  {% if ig %}
+  <a
+    href="{{ ig }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Instagram de {{ facts.nome_empresa }}"
+    class="v3-btn-on-deep !min-h-[36px] !px-3 !py-1.5 text-xs"
+    data-social-link="instagram"
+  >
+    {{ render_icon('instagram', 'w-3.5 h-3.5 shrink-0') }}
+    <span>Instagram</span>
+  </a>
+  {% endif %}
+  {% if fb %}
+  <a
+    href="{{ fb }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Facebook de {{ facts.nome_empresa }}"
+    class="v3-btn-on-deep !min-h-[36px] !px-3 !py-1.5 text-xs"
+    data-social-link="facebook"
+  >
+    {{ render_icon('facebook', 'w-3.5 h-3.5 shrink-0') }}
+    <span>Facebook</span>
+  </a>
+  {% endif %}
+  {% if mail %}
+  <a
+    href="mailto:{{ mail }}"
+    aria-label="Enviar e-mail para {{ facts.nome_empresa }}"
+    class="v3-btn-on-deep !min-h-[36px] !px-3 !py-1.5 text-xs"
+    data-social-link="email"
+  >
+    {{ render_icon('mail', 'w-3.5 h-3.5 shrink-0') }}
+    <span class="truncate max-w-[220px]">{{ mail }}</span>
+  </a>
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

@@ -15,12 +15,34 @@
       </p>
     </div>
 
-    <div class="mt-8 grid grid-cols-2 gap-3 sm:mt-9 sm:gap-4 lg:grid-cols-12" data-mosaico-grid>
+    {% set usa_destaque = (total_fotos == 3 or total_fotos >= 5) %}
+    {% set rest = (total_fotos - 3) if usa_destaque else 0 %}
+    {% set rem_lg = rest % 3 %}
+    <div class="mt-8 grid grid-cols-2 gap-3 sm:mt-9 sm:gap-4 lg:grid-cols-12" data-mosaico-grid data-grid-simetrico="galeria_mosaico">
       {% for foto in assets.galeria_rel_paths %}
-      {% set destaque = loop.first and (total_fotos >= 4) %}
-      {% set oculta_mobile = loop.index > 4 %}
+      {% set destaque = loop.first and usa_destaque %}
+      {% set oculta_mobile = (total_fotos >= 5) and (loop.index > 3) %}
+      {% if total_fotos == 1 %}
+        {% set span_cls = 'col-span-2 lg:col-span-12' %}
+      {% elif total_fotos in [2, 4] %}
+        {% set span_cls = 'col-span-1 lg:col-span-6' %}
+      {% elif destaque %}
+        {% set span_cls = 'col-span-2 lg:col-span-8 lg:row-span-2' %}
+      {% elif loop.index <= 3 %}
+        {% set span_cls = 'col-span-1 lg:col-span-4' %}
+      {% else %}
+        {% set span_mob = 'col-span-2' if ((rest % 2 == 1) and loop.last) else 'col-span-1' %}
+        {% if rem_lg == 0 %}
+          {% set span_desk = 'lg:col-span-4' %}
+        {% elif rem_lg == 2 %}
+          {% set span_desk = 'lg:col-span-6' if loop.index > (total_fotos - 2) else 'lg:col-span-4' %}
+        {% else %}
+          {% set span_desk = 'lg:col-span-6' if loop.index > (total_fotos - 4) else 'lg:col-span-4' %}
+        {% endif %}
+        {% set span_cls = span_mob ~ ' ' ~ span_desk %}
+      {% endif %}
       <figure
-        class="v3-card reveal overflow-hidden {% if destaque %}col-span-2 lg:col-span-8 lg:row-span-2{% else %}col-span-1 lg:col-span-4{% endif %} {% if oculta_mobile %}hidden sm:block{% endif %}"
+        class="v3-card reveal overflow-hidden {{ span_cls }} {% if oculta_mobile %}hidden sm:block{% endif %}"
         {% if oculta_mobile %}data-mosaico-extra{% endif %}
       >
         <img
@@ -30,13 +52,14 @@
           height="675"
           loading="lazy"
           decoding="async"
-          class="{% if destaque %}aspect-[16/10] h-full w-full object-cover sm:aspect-[4/3] lg:aspect-auto lg:min-h-[420px]{% else %}aspect-[4/3] h-full w-full object-cover{% endif %}"
+          data-lightbox-img
+          class="cursor-zoom-in {% if destaque %}aspect-[16/10] h-full w-full object-cover sm:aspect-[4/3] lg:aspect-auto lg:min-h-[420px]{% else %}aspect-[4/3] h-full w-full object-cover{% endif %}"
         />
       </figure>
       {% endfor %}
     </div>
 
-    {% if total_fotos > 4 %}
+    {% if total_fotos >= 5 %}
     <div class="mt-5 text-center sm:hidden">
       <button type="button" class="v3-btn-secondary w-full" data-mosaico-expandir>
         Ver todas as {{ total_fotos }} fotos

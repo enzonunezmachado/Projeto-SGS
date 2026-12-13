@@ -23,9 +23,34 @@
       </div>
     </div>
 
-    <div class="v3-grid-matrix mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+    {% set qtd_rev = facts.avaliacoes_reais | length %}
+    {% if qtd_rev == 1 %}
+      {% set cols_rev = 'grid-cols-1' %}
+    {% elif qtd_rev in [2, 4] %}
+      {% set cols_rev = 'grid-cols-1 sm:grid-cols-2 md:grid-cols-2' %}
+    {% elif qtd_rev in [3, 6] %}
+      {% set cols_rev = 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3' %}
+    {% else %}
+      {% set cols_rev = 'grid-cols-1 sm:grid-cols-2 md:grid-cols-6' %}
+    {% endif %}
+    <div class="v3-grid-matrix mt-10 grid gap-5 {{ cols_rev }}" data-grid-simetrico="reviews_v3">
       {% for rev in facts.avaliacoes_reais %}
-      <article class="v3-card reveal flex flex-col justify-between p-6">
+      {% set span_sm = 'sm:col-span-2' if (qtd_rev > 1 and (qtd_rev % 2 == 1) and loop.last) else '' %}
+      {% if qtd_rev == 3 %}
+        {% set span_md = 'md:col-span-1' if loop.last else '' %}
+      {% elif qtd_rev not in [1, 2, 3, 4, 6] %}
+        {% set rem_r = qtd_rev % 3 %}
+        {% if rem_r == 0 %}
+          {% set span_md = 'md:col-span-2' %}
+        {% elif rem_r == 2 %}
+          {% set span_md = 'md:col-span-3' if loop.index > (qtd_rev - 2) else 'md:col-span-2' %}
+        {% else %}
+          {% set span_md = 'md:col-span-3' if loop.index > (qtd_rev - 4) else 'md:col-span-2' %}
+        {% endif %}
+      {% else %}
+        {% set span_md = '' %}
+      {% endif %}
+      <article class="v3-card reveal flex flex-col justify-between p-6 {{ span_sm }} {{ span_md }}">
         <div>
           <p class="text-sm font-semibold text-[var(--brand)]" aria-label="{{ rev.nota }} de 5 estrelas">
             {% for _ in range(rev.nota) %}★{% endfor %}

@@ -66,6 +66,9 @@ _CAMPOS_ROTULOS = {
     "cor_secundaria": "Cor secundária (#RRGGBB)",
     "preset": "Preset visual",
     "fonte_preset": "Fonte da escrita",
+    "instagram_url": "Instagram",
+    "facebook_url": "Facebook",
+    "email_contato": "E-mail de contato",
 }
 
 
@@ -190,7 +193,10 @@ def _normalizar_payload_edicao(
         if not dados.get("telefone_exibicao") and exib_norm:
             dados["telefone_exibicao"] = exib_norm
 
-    for campo in ("observacoes_dono", "cor_primaria", "cor_secundaria", "preset", "link_maps"):
+    for campo in (
+        "observacoes_dono", "cor_primaria", "cor_secundaria", "preset", "link_maps",
+        "instagram_url", "facebook_url", "email_contato",
+    ):
         if campo in raw:
             dados[campo] = _limpar_opt_str(raw.get(campo))
 

@@ -1,4 +1,18 @@
 {% set lbl = niche.labels %}
+{% set qtd_passos = copy.como_trabalhamos | length %}
+{% if qtd_passos == 1 %}
+  {% set proc_grid_cls = 'grid-cols-1' %}
+{% elif qtd_passos == 2 %}
+  {% set proc_grid_cls = 'grid-cols-1 sm:grid-cols-2' %}
+{% elif qtd_passos == 3 %}
+  {% set proc_grid_cls = 'grid-cols-1 md:grid-cols-3' %}
+{% elif qtd_passos == 4 %}
+  {% set proc_grid_cls = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4' %}
+{% elif qtd_passos == 5 %}
+  {% set proc_grid_cls = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-6' %}
+{% else %}
+  {% set proc_grid_cls = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' %}
+{% endif %}
 <section id="como-trabalhamos" class="v3-section bg-[var(--surface-alt)]">
   <div class="v3-container">
     <div class="max-w-2xl">
@@ -6,9 +20,15 @@
       <h2 class="v3-h2 mt-3 text-[var(--ink)]">{{ lbl.process_titulo }}</h2>
     </div>
 
-    <ol class="v3-grid-matrix mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ol class="v3-grid-matrix mt-10 grid gap-5 {{ proc_grid_cls }}" data-grid-simetrico="processo">
       {% for passo in copy.como_trabalhamos %}
-      <li class="v3-card reveal p-6">
+      {% set span_proc = '' %}
+      {% if qtd_passos == 5 %}
+        {% set span_proc = 'lg:col-span-2' if loop.index <= 3 else ('sm:col-span-2 lg:col-span-3' if loop.last else 'lg:col-span-3') %}
+      {% elif qtd_passos > 6 and (qtd_passos % 2 == 1) and loop.last %}
+        {% set span_proc = 'sm:col-span-2 lg:col-span-1' %}
+      {% endif %}
+      <li class="v3-card reveal p-6 {{ span_proc }}">
         <span class="v3-display text-2xl text-[var(--brand)]">{{ "%02d"|format(loop.index) }}</span>
         <h3 class="v3-display mt-4 text-base text-[var(--ink)]">{{ passo.titulo }}</h3>
         <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{{ passo.descricao }}</p>

@@ -182,9 +182,10 @@ def _extrair_updates_contato(facts: ClientFacts, contato: dict[str, Any]) -> dic
             if val:
                 updates[campo] = val.upper() if campo == "uf" else val
 
-    if "observacoes_dono" in contato:
-        obs = str(contato.get("observacoes_dono") or "").strip()
-        updates["observacoes_dono"] = obs or None
+    for campo_opt in ("observacoes_dono", "instagram_url", "facebook_url", "email_contato"):
+        if campo_opt in contato:
+            val_opt = str(contato.get(campo_opt) or "").strip()
+            updates[campo_opt] = val_opt or None
 
     if "whatsapp" in contato or "whatsapp_e164" in contato:
         bruto = str(contato.get("whatsapp_e164") or contato.get("whatsapp") or "").strip()

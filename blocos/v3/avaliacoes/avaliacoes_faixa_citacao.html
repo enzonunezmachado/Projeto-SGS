@@ -37,9 +37,30 @@
     </div>
 
     {% if demais %}
-    <div class="mt-10 grid grid-cols-1 gap-6 border-t v3-border-deep pt-8 md:grid-cols-2">
+    {% set qtd_demais = demais | length %}
+    {% if qtd_demais == 1 %}
+      {% set demais_cols = 'grid-cols-1' %}
+    {% elif qtd_demais in [2, 4] %}
+      {% set demais_cols = 'grid-cols-1 md:grid-cols-2' %}
+    {% elif qtd_demais in [3, 6] %}
+      {% set demais_cols = 'grid-cols-1 md:grid-cols-3' %}
+    {% else %}
+      {% set demais_cols = 'grid-cols-1 md:grid-cols-6' %}
+    {% endif %}
+    <div class="mt-10 grid gap-6 border-t v3-border-deep pt-8 {{ demais_cols }}" data-grid-simetrico="avaliacoes_faixa_citacao">
       {% for rev in demais %}
-      <article class="reveal flex flex-col justify-between gap-4 border v3-border-deep rounded-[var(--radius-card)] p-5">
+      {% set span_d = '' %}
+      {% if qtd_demais not in [1, 2, 3, 4, 6] %}
+        {% set rem_d = qtd_demais % 3 %}
+        {% if rem_d == 0 %}
+          {% set span_d = 'md:col-span-2' %}
+        {% elif rem_d == 2 %}
+          {% set span_d = 'md:col-span-3' if loop.index > (qtd_demais - 2) else 'md:col-span-2' %}
+        {% else %}
+          {% set span_d = 'md:col-span-3' if loop.index > (qtd_demais - 4) else 'md:col-span-2' %}
+        {% endif %}
+      {% endif %}
+      <article class="reveal flex flex-col justify-between gap-4 border v3-border-deep rounded-[var(--radius-card)] p-5 {{ span_d }}">
         <p class="v3-on-deep-muted text-sm leading-relaxed">“{{ rev.texto }}”</p>
         <p class="text-xs text-[var(--on-deep)]">
           <span class="font-semibold">{{ rev.autor }}</span>
