@@ -4,35 +4,30 @@
   id="v3-lightbox"
   data-v3-lightbox
   aria-label="Visualização ampliada da foto"
-  class="v3-surface-deep m-auto max-h-[94vh] w-[94vw] max-w-5xl rounded-[var(--radius-card)] border v3-border-deep p-0 backdrop:bg-[var(--brand-deep)]/85"
+  class="v3-surface-deep v3-lb"
 >
-  <div class="flex items-center justify-between gap-3 border-b v3-border-deep px-4 py-3 sm:px-5">
+  <div class="flex items-center justify-between gap-3 border-b v3-border-deep px-4 py-3">
     <p class="text-xs font-semibold text-[var(--on-deep)] sm:text-sm" data-lb-contador>01 / 01</p>
     <button
       type="button"
       data-lb-close
       aria-label="Fechar visualização"
-      class="v3-btn-on-deep !min-h-[40px] !px-3 !py-1.5 text-xs"
+      class="v3-btn-on-deep v3-btn-sm"
     >
       {{ render_icon('x', 'w-4 h-4') }}
       <span>Fechar</span>
     </button>
   </div>
 
-  <div class="relative flex items-center justify-center p-3 sm:p-5">
-    <img
-      src=""
-      alt=""
-      data-lb-img
-      class="max-h-[72vh] w-auto max-w-full rounded-[var(--radius-card)] object-contain"
-    />
+  <div class="relative flex items-center justify-center p-4">
+    <img src="" alt="" data-lb-img class="v3-lb-img" />
   </div>
 
-  <div class="flex flex-wrap items-center justify-between gap-3 border-t v3-border-deep px-4 py-3 sm:px-5">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t v3-border-deep px-4 py-3">
     <p class="v3-on-deep-muted max-w-xl truncate text-xs sm:text-sm" data-lb-legenda></p>
     <div class="flex items-center gap-2" data-lb-nav-wrap>
-      <button type="button" data-lb-step="-1" aria-label="Foto anterior" class="v3-btn-on-deep !min-h-[40px] !px-3.5 !py-1.5 text-xs">← Anterior</button>
-      <button type="button" data-lb-step="1" aria-label="Próxima foto" class="v3-btn-on-deep !min-h-[40px] !px-3.5 !py-1.5 text-xs">Próxima →</button>
+      <button type="button" data-lb-step="-1" aria-label="Foto anterior" class="v3-btn-on-deep v3-btn-sm">← Anterior</button>
+      <button type="button" data-lb-step="1" aria-label="Próxima foto" class="v3-btn-on-deep v3-btn-sm">Próxima →</button>
     </div>
   </div>
 </dialog>

@@ -5,11 +5,11 @@
 <div class="mt-2.5 flex {{ extra_cls }}">
   <button
     type="button"
-    class="v3-btn-on-deep !min-h-[34px] !px-3 !py-1 text-xs"
+    class="v3-btn-on-deep v3-btn-sm"
     data-copy-address="{{ endereco }}"
     aria-label="Copiar endereço completo"
   >
-    {{ render_icon('copy', 'w-3.5 h-3.5 shrink-0') }}
+    {{ render_icon('copy', 'w-4 h-4 shrink-0') }}
     <span data-copy-label>Copiar endereço</span>
   </button>
 </div>
@@ -28,10 +28,10 @@
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Instagram de {{ facts.nome_empresa }}"
-    class="v3-btn-on-deep !min-h-[36px] !px-3 !py-1.5 text-xs"
+    class="v3-btn-on-deep v3-btn-sm"
     data-social-link="instagram"
   >
-    {{ render_icon('instagram', 'w-3.5 h-3.5 shrink-0') }}
+    {{ render_icon('instagram', 'w-4 h-4 shrink-0') }}
     <span>Instagram</span>
   </a>
   {% endif %}
@@ -41,10 +41,10 @@
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Facebook de {{ facts.nome_empresa }}"
-    class="v3-btn-on-deep !min-h-[36px] !px-3 !py-1.5 text-xs"
+    class="v3-btn-on-deep v3-btn-sm"
     data-social-link="facebook"
   >
-    {{ render_icon('facebook', 'w-3.5 h-3.5 shrink-0') }}
+    {{ render_icon('facebook', 'w-4 h-4 shrink-0') }}
     <span>Facebook</span>
   </a>
   {% endif %}
@@ -52,11 +52,11 @@
   <a
     href="mailto:{{ mail }}"
     aria-label="Enviar e-mail para {{ facts.nome_empresa }}"
-    class="v3-btn-on-deep !min-h-[36px] !px-3 !py-1.5 text-xs"
+    class="v3-btn-on-deep v3-btn-sm"
     data-social-link="email"
   >
-    {{ render_icon('mail', 'w-3.5 h-3.5 shrink-0') }}
-    <span class="truncate max-w-[220px]">{{ mail }}</span>
+    {{ render_icon('mail', 'w-4 h-4 shrink-0') }}
+    <span class="truncate">{{ mail }}</span>
   </a>
   {% endif %}
 </div>
