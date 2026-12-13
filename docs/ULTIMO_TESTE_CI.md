@@ -1,9 +1,9 @@
 # Último Relatório de Testes (GitHub Actions)
 
 - **Status:** `PASSOU` (exit code `0`)
-- **Resumo:** `Ran 163 tests in 81.159s | OK (skipped=1)`
-- **Commit testado:** `c4ae1e657cce` (branch `main`)
-- **Executado em:** `2026-12-13 03:44:07 UTC`
-- **Execução no GitHub:** https://github.com/enzonunezmachado/Projeto-SGS/actions/runs/49062856768
+- **Resumo:** `Ran 166 tests in 107.485s | OK (skipped=1)`
+- **Commit testado:** `51d505b22399` (branch `main`)
+- **Executado em:** `2026-12-13 03:56:23 UTC`
+- **Execução no GitHub:** https://github.com/enzonunezmachado/Projeto-SGS/actions/runs/49063856945
 
 Todos os testes passaram sem erros ou falhas.
