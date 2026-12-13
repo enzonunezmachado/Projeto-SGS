@@ -1,0 +1,72 @@
+{
+  "slug": "teste-pobre",
+  "nicho": "marcenaria",
+  "nome_empresa": "Marcenaria Silva & Filhos",
+  "whatsapp_e164": "5511991112233",
+  "telefone_exibicao": "(11) 99111-2233",
+  "cidade": "Embu das Artes",
+  "uf": "SP",
+  "bairro": "Centro",
+  "endereco_completo": "Rua da Matriz, 240 - Centro, Embu das Artes - SP",
+  "latitude": null,
+  "longitude": null,
+  "horario_funcionamento": "Seg a Sex 08h às 17h30 · Sáb 08h às 12h",
+  "nota_google": 4.8,
+  "total_avaliacoes": 19,
+  "anos_experiencia": null,
+  "servicos_brutos": [
+    "Cozinhas planejadas em MDF",
+    "Guarda-roupas e closets sob medida",
+    "Painéis ripados e racks de sala"
+  ],
+  "observacoes_dono": null,
+  "avaliacoes_reais": [
+    {
+      "autor": "Ana Paula Ribeiro",
+      "nota": 5,
+      "texto": "Fizeram os armários da cozinha e área de serviço com ótimo aproveitamento do espaço pequeno.",
+      "data_relativa": "há 1 mês"
+    },
+    {
+      "autor": "Marcos Vinícius",
+      "nota": 5,
+      "texto": "Atendimento direto com o marceneiro, ferragens com amortecimento e montagem muito caprichada.",
+      "data_relativa": "há 3 meses"
+    }
+  ],
+  "logo_arquivo": null,
+  "fotos_arquivos": [
+    "fotos/galeria_01.jpg",
+    "fotos/galeria_02.jpg",
+    "fotos/galeria_03.jpg",
+    "fotos/galeria_04.jpg"
+  ],
+  "forcar_wordmark": false,
+  "manter_fundo_logo": false,
+  "modo_demonstracao": false,
+  "cor_primaria": null,
+  "cor_secundaria": null,
+  "preset": null,
+  "motor_visual": "v3_modular",
+  "design_v3": {
+    "dna": "clean",
+    "seed": 303,
+    "logo_modo": "auto",
+    "blocos": {
+      "header": "header_v3",
+      "hero": "hero_v3",
+      "servicos": "services_v3",
+      "galeria": "gallery_v3",
+      "avaliacoes": "reviews_v3",
+      "qualificador": "qualifier_v3",
+      "rodape": "footer_v3"
+    },
+    "ordem": "A",
+    "ajustes": {
+      "imagem_lado": "direita",
+      "alinhamento_titulo": "esquerda",
+      "densidade": "normal"
+    },
+    "travas": []
+  }
+}

@@ -1,0 +1,3598 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Blocos v3 — Projeto SGS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: #1e293b; border-bottom: 1px solid #334155;
+      padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .topbar-pills { display: flex; flex-wrap: wrap; gap: 6px; max-width: 72vw; }
+    .nav-pill {
+      font-size: 11px; font-family: monospace; padding: 4px 8px; border-radius: 6px;
+      background: #0f172a; color: #94a3b8; text-decoration: none; border: 1px solid #334155;
+    }
+    .nav-pill:hover { color: #fff; border-color: #60a5fa; }
+    .topbar-acoes { display: flex; gap: 8px; align-items: center; }
+    .btn-top {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid #475569;
+      background: #334155; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-top.primary { background: #2563eb; border-color: #3b82f6; }
+    main { max-width: 1440px; margin: 0 auto; padding: 24px 16px 80px; }
+    .categoria-titulo { font-size: 22px; margin: 32px 0 14px; color: #f8fafc; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+    .bloco-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; margin-bottom: 24px; overflow: hidden; }
+    .bloco-header {
+      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: #162032; border-bottom: 1px solid #334155;
+    }
+    .bloco-cat { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; }
+    .bloco-id { margin: 2px 0 0; font-family: monospace; font-size: 16px; color: #38bdf8; }
+    .veredito-grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn-v {
+      padding: 6px 12px; border-radius: 6px; border: 1px solid #475569;
+      background: #0f172a; color: #cbd5e1; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-v.ativo[data-acao="Aprovar"] { background: #16a34a; border-color: #22c55e; color: #fff; }
+    .btn-v.ativo[data-acao="Ajustar"] { background: #d97706; border-color: #f59e0b; color: #fff; }
+    .btn-v.ativo[data-acao="Lixo"] { background: #dc2626; border-color: #ef4444; color: #fff; }
+    .input-ajuste {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 12px; width: 200px;
+    }
+    .iframe-wrap { padding: 12px; background: #0b1120; display: flex; justify-content: center; }
+    .bloco-iframe { width: 100%; height: 520px; border: 1px solid #334155; border-radius: 8px; background: #fff; transition: width 0.2s ease; }
+    body.modo-mobile .bloco-iframe { width: 390px; }
+    .relatorio-box {
+      margin-top: 32px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px;
+    }
+    .relatorio-box textarea {
+      width: 100%; min-height: 160px; margin-top: 10px; padding: 10px; border-radius: 8px;
+      border: 1px solid #475569; background: #0f172a; color: #e2e8f0; font-family: monospace; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-pills"><a href="#bloco-header_barra_info" class="nav-pill">header_barra_info</a><a href="#bloco-header_centralizado" class="nav-pill">header_centralizado</a><a href="#bloco-header_classico" class="nav-pill">header_classico</a><a href="#bloco-hero_cartao_flutuante" class="nav-pill">hero_cartao_flutuante</a><a href="#bloco-hero_dividido" class="nav-pill">hero_dividido</a><a href="#bloco-hero_mosaico_obra" class="nav-pill">hero_mosaico_obra</a><a href="#bloco-hero_tela_cheia" class="nav-pill">hero_tela_cheia</a><a href="#bloco-hero_tipografico" class="nav-pill">hero_tipografico</a><a href="#bloco-servicos_abas" class="nav-pill">servicos_abas</a><a href="#bloco-servicos_bento" class="nav-pill">servicos_bento</a><a href="#bloco-servicos_carrossel" class="nav-pill">servicos_carrossel</a><a href="#bloco-servicos_grade" class="nav-pill">servicos_grade</a><a href="#bloco-servicos_lista_numerada" class="nav-pill">servicos_lista_numerada</a><a href="#bloco-rodape_compacto_direto" class="nav-pill">rodape_compacto_direto</a><a href="#bloco-rodape_mapa_dividido" class="nav-pill">rodape_mapa_dividido</a></div>
+    <div class="topbar-acoes">
+      <button type="button" id="btnViewport" class="btn-top">Modo: Desktop (100%)</button>
+      <button type="button" id="btnCopiarTop" class="btn-top primary">Copiar Relatório</button>
+    </div>
+  </header>
+
+  <main>
+    
+            <section class="categoria-sec">
+              <h2 class="categoria-titulo">Headers</h2>
+              
+                <article class="bloco-card" id="bloco-header_barra_info" data-bloco-id="header_barra_info">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Headers</span>
+                      <h3 class="bloco-id">header_barra_info</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+
+
+
+
+
+
+&lt;header
+  class=&quot;sticky top-0 z-30&quot;
+  data-header-variante=&quot;header_barra_info&quot;
+  data-logo-modo=&quot;recortar&quot;
+&gt;
+  &lt;div class=&quot;v3-surface-deep hidden border-b v3-border-deep sm:block&quot;&gt;
+    &lt;div class=&quot;v3-container flex items-center justify-between gap-4 py-1.5 text-xs&quot;&gt;
+      &lt;p class=&quot;v3-on-deep-muted flex items-center gap-2 truncate&quot;&gt;
+        &lt;span&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+        &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+        &lt;span class=&quot;truncate&quot;&gt;&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;p class=&quot;shrink-0 font-semibold tracking-tight&quot;&gt;
+        
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;v3-header-bar backdrop-blur&quot;&gt;
+    &lt;div class=&quot;v3-container flex h-16 items-center justify-between gap-3 sm:h-[68px] sm:gap-4&quot;&gt;
+      
+  
+  
+  
+  
+  
+  
+  &lt;a href=&quot;#topo&quot; data-logo-tamanho=&quot;M&quot; class=&quot;flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-[var(--brand)]&quot;&gt;
+    
+      &lt;span class=&quot;flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--brand)] text-[var(--brand-ink)]&quot;&gt;
+        &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span class=&quot;v3-display truncate tracking-tight text-base sm:text-lg&quot;&gt;
+        Serralheria Aço Forte
+      &lt;/span&gt;
+    
+  &lt;/a&gt;
+
+
+      &lt;nav aria-label=&quot;Navegação principal&quot; class=&quot;hidden items-center gap-6 md:flex&quot;&gt;
+        &lt;a href=&quot;#servicos&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav servicos&lt;/a&gt;
+        &lt;a href=&quot;#galeria&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav galeria&lt;/a&gt;
+        &lt;a href=&quot;#como-trabalhamos&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Como funciona&lt;/a&gt;
+        &lt;a href=&quot;#faq&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav faq&lt;/a&gt;
+      &lt;/nav&gt;
+
+      &lt;div class=&quot;flex shrink-0 items-center gap-2&quot;&gt;
+        &lt;a
+          href=&quot;#orcamento&quot;
+          class=&quot;v3-btn-primary !min-h-[40px] !px-4 !py-2 text-xs sm:text-sm&quot;
+        &gt;
+          &lt;span&gt;Nav orcamento&lt;/span&gt;
+        &lt;/a&gt;
+        &lt;button
+  type=&quot;button&quot;
+  data-v3-menu-open
+  aria-label=&quot;Abrir menu de navegação&quot;
+  aria-expanded=&quot;false&quot;
+  aria-controls=&quot;v3-mobile-menu&quot;
+  class=&quot;v3-menu-btn&quot;
+&gt;
+  &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;6&quot; y2=&quot;6&quot; /&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;12&quot; y2=&quot;12&quot; /&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;18&quot; y2=&quot;18&quot; /&gt;
+&lt;/svg&gt;
+&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/header&gt;
+&lt;div
+  id=&quot;v3-mobile-menu&quot;
+  data-v3-mobile-menu
+  hidden
+  class=&quot;v3-drawer&quot;
+  role=&quot;dialog&quot;
+  aria-modal=&quot;true&quot;
+  aria-label=&quot;Menu de navegação&quot;
+&gt;
+  &lt;div data-v3-menu-backdrop class=&quot;v3-drawer-bg&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;relative z-10 border-b border-[var(--border)] bg-[var(--surface-alt)] px-4 py-4 text-[var(--ink)]&quot;&gt;
+    &lt;div class=&quot;flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3&quot;&gt;
+      &lt;span class=&quot;v3-display truncate text-base text-[var(--ink)]&quot;&gt;Serralheria Aço Forte&lt;/span&gt;
+      &lt;button
+        type=&quot;button&quot;
+        data-v3-menu-close
+        aria-label=&quot;Fechar menu&quot;
+        class=&quot;v3-menu-btn&quot;
+      &gt;
+        &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M18 6 6 18&quot; /&gt;
+  &lt;path d=&quot;m6 6 12 12&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;nav aria-label=&quot;Navegação mobile&quot; class=&quot;mt-2 flex flex-col&quot;&gt;
+      &lt;a href=&quot;#servicos&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav servicos&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#galeria&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav galeria&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#como-trabalhamos&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Como funciona&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#faq&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav faq&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;div class=&quot;mt-4 flex items-center justify-between gap-3 pt-2 text-xs text-[var(--muted)]&quot;&gt;
+      &lt;span class=&quot;truncate&quot;&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+      &lt;a href=&quot;tel:+&quot; class=&quot;inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--brand)]&quot;&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z&quot; /&gt;
+&lt;/svg&gt;
+        &lt;span&gt;&lt;/span&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  (function () {
+    var openBtn = document.querySelector(&#x27;[data-v3-menu-open]&#x27;);
+    var drawer = document.getElementById(&#x27;v3-mobile-menu&#x27;);
+    if (!openBtn || !drawer) return;
+    var closeBtn = drawer.querySelector(&#x27;[data-v3-menu-close]&#x27;);
+    var backdrop = drawer.querySelector(&#x27;[data-v3-menu-backdrop]&#x27;);
+
+    function abrir() {
+      drawer.hidden = false;
+      openBtn.setAttribute(&#x27;aria-expanded&#x27;, &#x27;true&#x27;);
+      if (closeBtn) closeBtn.focus();
+    }
+    function fechar() {
+      if (drawer.hidden) return;
+      drawer.hidden = true;
+      openBtn.setAttribute(&#x27;aria-expanded&#x27;, &#x27;false&#x27;);
+    }
+
+    openBtn.addEventListener(&#x27;click&#x27;, function () {
+      if (drawer.hidden) abrir(); else fechar();
+    });
+    if (closeBtn) closeBtn.addEventListener(&#x27;click&#x27;, fechar);
+    if (backdrop) backdrop.addEventListener(&#x27;click&#x27;, fechar);
+    drawer.querySelectorAll(&#x27;[data-v3-menu-link]&#x27;).forEach(function (a) {
+      a.addEventListener(&#x27;click&#x27;, fechar);
+    });
+    document.addEventListener(&#x27;keydown&#x27;, function (ev) {
+      if (ev.key === &#x27;Escape&#x27;) fechar();
+    });
+  })();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-header_centralizado" data-bloco-id="header_centralizado">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Headers</span>
+                      <h3 class="bloco-id">header_centralizado</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+
+
+
+
+
+
+&lt;header
+  class=&quot;v3-header-bar sticky top-0 z-30 backdrop-blur&quot;
+  data-header-variante=&quot;header_centralizado&quot;
+  data-logo-modo=&quot;recortar&quot;
+&gt;
+  &lt;div class=&quot;v3-container flex h-16 items-center justify-between gap-3 md:grid md:h-20 md:grid-cols-3 md:items-center md:gap-4&quot;&gt;
+    &lt;nav aria-label=&quot;Navegação principal esquerda&quot; class=&quot;hidden items-center gap-6 md:flex&quot;&gt;
+      &lt;a href=&quot;#servicos&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav servicos&lt;/a&gt;
+      
+      &lt;a href=&quot;#galeria&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav galeria&lt;/a&gt;
+      
+    &lt;/nav&gt;
+
+    &lt;div class=&quot;flex min-w-0 items-center md:justify-center&quot;&gt;
+      
+  
+  
+  
+  
+  
+  
+  &lt;a href=&quot;#topo&quot; data-logo-tamanho=&quot;M&quot; class=&quot;flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-[var(--brand)]&quot;&gt;
+    
+      &lt;span class=&quot;flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--brand)] text-[var(--brand-ink)]&quot;&gt;
+        &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span class=&quot;v3-display truncate tracking-tight text-base sm:text-lg&quot;&gt;
+        Serralheria Aço Forte
+      &lt;/span&gt;
+    
+  &lt;/a&gt;
+
+    &lt;/div&gt;
+
+    &lt;div class=&quot;flex shrink-0 items-center justify-end gap-2 lg:gap-5&quot;&gt;
+      &lt;nav aria-label=&quot;Navegação principal direita&quot; class=&quot;hidden items-center gap-6 lg:flex&quot;&gt;
+        
+        &lt;a href=&quot;#como-trabalhamos&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Como funciona&lt;/a&gt;
+        
+        &lt;a href=&quot;#faq&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav faq&lt;/a&gt;
+      &lt;/nav&gt;
+      &lt;a
+        href=&quot;#orcamento&quot;
+        class=&quot;v3-btn-primary !min-h-[40px] !px-4 !py-2 text-xs sm:text-sm&quot;
+      &gt;
+        &lt;span&gt;Nav orcamento&lt;/span&gt;
+      &lt;/a&gt;
+      &lt;button
+  type=&quot;button&quot;
+  data-v3-menu-open
+  aria-label=&quot;Abrir menu de navegação&quot;
+  aria-expanded=&quot;false&quot;
+  aria-controls=&quot;v3-mobile-menu&quot;
+  class=&quot;v3-menu-btn&quot;
+&gt;
+  &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;6&quot; y2=&quot;6&quot; /&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;12&quot; y2=&quot;12&quot; /&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;18&quot; y2=&quot;18&quot; /&gt;
+&lt;/svg&gt;
+&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/header&gt;
+&lt;div
+  id=&quot;v3-mobile-menu&quot;
+  data-v3-mobile-menu
+  hidden
+  class=&quot;v3-drawer&quot;
+  role=&quot;dialog&quot;
+  aria-modal=&quot;true&quot;
+  aria-label=&quot;Menu de navegação&quot;
+&gt;
+  &lt;div data-v3-menu-backdrop class=&quot;v3-drawer-bg&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;relative z-10 border-b border-[var(--border)] bg-[var(--surface-alt)] px-4 py-4 text-[var(--ink)]&quot;&gt;
+    &lt;div class=&quot;flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3&quot;&gt;
+      &lt;span class=&quot;v3-display truncate text-base text-[var(--ink)]&quot;&gt;Serralheria Aço Forte&lt;/span&gt;
+      &lt;button
+        type=&quot;button&quot;
+        data-v3-menu-close
+        aria-label=&quot;Fechar menu&quot;
+        class=&quot;v3-menu-btn&quot;
+      &gt;
+        &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M18 6 6 18&quot; /&gt;
+  &lt;path d=&quot;m6 6 12 12&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;nav aria-label=&quot;Navegação mobile&quot; class=&quot;mt-2 flex flex-col&quot;&gt;
+      &lt;a href=&quot;#servicos&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav servicos&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#galeria&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav galeria&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#como-trabalhamos&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Como funciona&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#faq&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav faq&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;div class=&quot;mt-4 flex items-center justify-between gap-3 pt-2 text-xs text-[var(--muted)]&quot;&gt;
+      &lt;span class=&quot;truncate&quot;&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+      &lt;a href=&quot;tel:+&quot; class=&quot;inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--brand)]&quot;&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z&quot; /&gt;
+&lt;/svg&gt;
+        &lt;span&gt;&lt;/span&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  (function () {
+    var openBtn = document.querySelector(&#x27;[data-v3-menu-open]&#x27;);
+    var drawer = document.getElementById(&#x27;v3-mobile-menu&#x27;);
+    if (!openBtn || !drawer) return;
+    var closeBtn = drawer.querySelector(&#x27;[data-v3-menu-close]&#x27;);
+    var backdrop = drawer.querySelector(&#x27;[data-v3-menu-backdrop]&#x27;);
+
+    function abrir() {
+      drawer.hidden = false;
+      openBtn.setAttribute(&#x27;aria-expanded&#x27;, &#x27;true&#x27;);
+      if (closeBtn) closeBtn.focus();
+    }
+    function fechar() {
+      if (drawer.hidden) return;
+      drawer.hidden = true;
+      openBtn.setAttribute(&#x27;aria-expanded&#x27;, &#x27;false&#x27;);
+    }
+
+    openBtn.addEventListener(&#x27;click&#x27;, function () {
+      if (drawer.hidden) abrir(); else fechar();
+    });
+    if (closeBtn) closeBtn.addEventListener(&#x27;click&#x27;, fechar);
+    if (backdrop) backdrop.addEventListener(&#x27;click&#x27;, fechar);
+    drawer.querySelectorAll(&#x27;[data-v3-menu-link]&#x27;).forEach(function (a) {
+      a.addEventListener(&#x27;click&#x27;, fechar);
+    });
+    document.addEventListener(&#x27;keydown&#x27;, function (ev) {
+      if (ev.key === &#x27;Escape&#x27;) fechar();
+    });
+  })();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-header_classico" data-bloco-id="header_classico">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Headers</span>
+                      <h3 class="bloco-id">header_classico</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+
+
+
+
+
+
+&lt;header
+  class=&quot;v3-header-bar sticky top-0 z-30 backdrop-blur&quot;
+  data-header-variante=&quot;header_classico&quot;
+  data-logo-modo=&quot;recortar&quot;
+&gt;
+  &lt;div class=&quot;v3-container flex h-16 items-center justify-between gap-3 sm:h-20 sm:gap-4&quot;&gt;
+    
+  
+  
+  
+  
+  
+  
+  &lt;a href=&quot;#topo&quot; data-logo-tamanho=&quot;M&quot; class=&quot;flex min-w-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-[var(--brand)]&quot;&gt;
+    
+      &lt;span class=&quot;flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--brand)] text-[var(--brand-ink)]&quot;&gt;
+        &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span class=&quot;v3-display truncate tracking-tight text-base sm:text-lg&quot;&gt;
+        Serralheria Aço Forte
+      &lt;/span&gt;
+    
+  &lt;/a&gt;
+
+
+    &lt;nav aria-label=&quot;Navegação principal&quot; class=&quot;hidden items-center gap-6 md:flex&quot;&gt;
+      &lt;a href=&quot;#servicos&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav servicos&lt;/a&gt;
+      &lt;a href=&quot;#galeria&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav galeria&lt;/a&gt;
+      &lt;a href=&quot;#como-trabalhamos&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Como funciona&lt;/a&gt;
+      &lt;a href=&quot;#faq&quot; class=&quot;v3-header-link whitespace-nowrap text-sm font-medium&quot;&gt;Nav faq&lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;div class=&quot;flex shrink-0 items-center gap-2&quot;&gt;
+      &lt;a
+        href=&quot;#orcamento&quot;
+        class=&quot;v3-btn-primary !min-h-[42px] !px-4 !py-2 text-xs sm:text-sm&quot;
+      &gt;
+        &lt;span&gt;Nav orcamento&lt;/span&gt;
+      &lt;/a&gt;
+      &lt;button
+  type=&quot;button&quot;
+  data-v3-menu-open
+  aria-label=&quot;Abrir menu de navegação&quot;
+  aria-expanded=&quot;false&quot;
+  aria-controls=&quot;v3-mobile-menu&quot;
+  class=&quot;v3-menu-btn&quot;
+&gt;
+  &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;6&quot; y2=&quot;6&quot; /&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;12&quot; y2=&quot;12&quot; /&gt;
+  &lt;line x1=&quot;4&quot; x2=&quot;20&quot; y1=&quot;18&quot; y2=&quot;18&quot; /&gt;
+&lt;/svg&gt;
+&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/header&gt;
+&lt;div
+  id=&quot;v3-mobile-menu&quot;
+  data-v3-mobile-menu
+  hidden
+  class=&quot;v3-drawer&quot;
+  role=&quot;dialog&quot;
+  aria-modal=&quot;true&quot;
+  aria-label=&quot;Menu de navegação&quot;
+&gt;
+  &lt;div data-v3-menu-backdrop class=&quot;v3-drawer-bg&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;relative z-10 border-b border-[var(--border)] bg-[var(--surface-alt)] px-4 py-4 text-[var(--ink)]&quot;&gt;
+    &lt;div class=&quot;flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3&quot;&gt;
+      &lt;span class=&quot;v3-display truncate text-base text-[var(--ink)]&quot;&gt;Serralheria Aço Forte&lt;/span&gt;
+      &lt;button
+        type=&quot;button&quot;
+        data-v3-menu-close
+        aria-label=&quot;Fechar menu&quot;
+        class=&quot;v3-menu-btn&quot;
+      &gt;
+        &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M18 6 6 18&quot; /&gt;
+  &lt;path d=&quot;m6 6 12 12&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;nav aria-label=&quot;Navegação mobile&quot; class=&quot;mt-2 flex flex-col&quot;&gt;
+      &lt;a href=&quot;#servicos&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav servicos&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#galeria&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav galeria&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#como-trabalhamos&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Como funciona&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+      
+      &lt;a href=&quot;#faq&quot; data-v3-menu-link class=&quot;v3-drawer-link&quot;&gt;
+        &lt;span&gt;Nav faq&lt;/span&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 text-[var(--muted)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+      &lt;/a&gt;
+    &lt;/nav&gt;
+
+    &lt;div class=&quot;mt-4 flex items-center justify-between gap-3 pt-2 text-xs text-[var(--muted)]&quot;&gt;
+      &lt;span class=&quot;truncate&quot;&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+      &lt;a href=&quot;tel:+&quot; class=&quot;inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--brand)]&quot;&gt;
+        &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z&quot; /&gt;
+&lt;/svg&gt;
+        &lt;span&gt;&lt;/span&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  (function () {
+    var openBtn = document.querySelector(&#x27;[data-v3-menu-open]&#x27;);
+    var drawer = document.getElementById(&#x27;v3-mobile-menu&#x27;);
+    if (!openBtn || !drawer) return;
+    var closeBtn = drawer.querySelector(&#x27;[data-v3-menu-close]&#x27;);
+    var backdrop = drawer.querySelector(&#x27;[data-v3-menu-backdrop]&#x27;);
+
+    function abrir() {
+      drawer.hidden = false;
+      openBtn.setAttribute(&#x27;aria-expanded&#x27;, &#x27;true&#x27;);
+      if (closeBtn) closeBtn.focus();
+    }
+    function fechar() {
+      if (drawer.hidden) return;
+      drawer.hidden = true;
+      openBtn.setAttribute(&#x27;aria-expanded&#x27;, &#x27;false&#x27;);
+    }
+
+    openBtn.addEventListener(&#x27;click&#x27;, function () {
+      if (drawer.hidden) abrir(); else fechar();
+    });
+    if (closeBtn) closeBtn.addEventListener(&#x27;click&#x27;, fechar);
+    if (backdrop) backdrop.addEventListener(&#x27;click&#x27;, fechar);
+    drawer.querySelectorAll(&#x27;[data-v3-menu-link]&#x27;).forEach(function (a) {
+      a.addEventListener(&#x27;click&#x27;, fechar);
+    });
+    document.addEventListener(&#x27;keydown&#x27;, function (ev) {
+      if (ev.key === &#x27;Escape&#x27;) fechar();
+    });
+  })();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+            </section>
+            
+            <section class="categoria-sec">
+              <h2 class="categoria-titulo">Heroes</h2>
+              
+                <article class="bloco-card" id="bloco-hero_cartao_flutuante" data-bloco-id="hero_cartao_flutuante">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Heroes</span>
+                      <h3 class="bloco-id">hero_cartao_flutuante</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;section id=&quot;topo&quot; class=&quot;v3-section v3-surface-deep&quot; data-hero-variante=&quot;hero_cartao_flutuante&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-0&quot;&gt;
+      &lt;div class=&quot;relative z-10 lg:col-span-6 lg:-mr-10&quot;&gt;
+        &lt;div class=&quot;v3-card p-7 sm:p-10&quot;&gt;
+          &lt;p class=&quot;v3-eyebrow&quot;&gt;&lt;/p&gt;
+          &lt;h1 class=&quot;v3-h1 mt-4 text-[var(--ink)]&quot;&gt;
+            
+          &lt;/h1&gt;
+          &lt;p class=&quot;mt-4 text-base leading-relaxed text-[var(--muted)]&quot;&gt;
+            
+          &lt;/p&gt;
+
+          &lt;div class=&quot;mt-7 flex flex-col gap-3 sm:flex-row sm:items-center&quot;&gt;
+            &lt;a href=&quot;#orcamento&quot; data-cta=&quot;hero&quot; class=&quot;v3-btn-primary w-full sm:w-auto&quot;&gt;
+              &lt;span&gt;&lt;/span&gt;
+              &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/a&gt;
+            &lt;a href=&quot;#galeria&quot; class=&quot;v3-btn-secondary w-full sm:w-auto&quot;&gt;
+              &lt;span&gt;Galeria eyebrow&lt;/span&gt;
+            &lt;/a&gt;
+          &lt;/div&gt;
+
+          &lt;p class=&quot;mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]&quot;&gt;
+            &lt;span class=&quot;font-semibold text-[var(--ink)]&quot;&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+            
+            &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+            &lt;span&gt;4,9 ★ (148)&lt;/span&gt;
+            
+            &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+            &lt;span&gt;&lt;/span&gt;
+          &lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;lg:col-span-6&quot;&gt;
+        &lt;div class=&quot;overflow-hidden rounded-[var(--radius-card)] border v3-border-deep&quot;&gt;
+          
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-hero_dividido" data-bloco-id="hero_dividido">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Heroes</span>
+                      <h3 class="bloco-id">hero_dividido</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+&lt;section id=&quot;topo&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-hero-variante=&quot;hero_dividido&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12&quot;&gt;
+      &lt;div class=&quot;lg:col-span-6 &quot;&gt;
+        &lt;p class=&quot;v3-eyebrow&quot;&gt;&lt;/p&gt;
+        &lt;h1 class=&quot;v3-h1 mt-4 text-[var(--ink)]&quot;&gt;
+          
+        &lt;/h1&gt;
+        &lt;p class=&quot;mt-5 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg&quot;&gt;
+          
+        &lt;/p&gt;
+
+        &lt;div class=&quot;mt-8 flex flex-col gap-3 sm:flex-row sm:items-center&quot;&gt;
+          &lt;a href=&quot;#orcamento&quot; data-cta=&quot;hero&quot; class=&quot;v3-btn-primary w-full sm:w-auto&quot;&gt;
+            &lt;span&gt;&lt;/span&gt;
+            &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+          &lt;/a&gt;
+          &lt;a href=&quot;#galeria&quot; class=&quot;v3-btn-secondary w-full sm:w-auto&quot;&gt;
+            &lt;span&gt;Galeria eyebrow&lt;/span&gt;
+          &lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;p class=&quot;mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[var(--muted)] sm:text-sm&quot;&gt;
+          &lt;span&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+          
+          &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+          &lt;span class=&quot;font-semibold text-[var(--ink)]&quot;&gt;4,9 ★ no Google (148)&lt;/span&gt;
+          
+          &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+          &lt;span&gt;&lt;/span&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;lg:col-span-6 &quot;&gt;
+        &lt;div class=&quot;v3-hero-media overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-[var(--shadow-card)]&quot;&gt;
+          
+          &lt;div class=&quot;flex items-center justify-between gap-4 border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted)] sm:px-5&quot;&gt;
+            &lt;span class=&quot;truncate font-semibold text-[var(--ink)]&quot;&gt;Serralheria Aço Forte&lt;/span&gt;
+            &lt;span class=&quot;shrink-0&quot;&gt;&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-hero_mosaico_obra" data-bloco-id="hero_mosaico_obra">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Heroes</span>
+                      <h3 class="bloco-id">hero_mosaico_obra</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+&lt;section id=&quot;topo&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-hero-variante=&quot;hero_mosaico_obra&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10&quot;&gt;
+      &lt;div class=&quot;lg:col-span-5&quot;&gt;
+        &lt;p class=&quot;v3-eyebrow&quot;&gt;&lt;/p&gt;
+        &lt;h1 class=&quot;v3-h1 mt-4 text-[var(--ink)]&quot;&gt;
+          
+        &lt;/h1&gt;
+        &lt;p class=&quot;mt-5 text-base leading-relaxed text-[var(--muted)]&quot;&gt;
+          
+        &lt;/p&gt;
+
+        &lt;div class=&quot;mt-8 flex flex-col gap-3 sm:flex-row sm:items-center&quot;&gt;
+          &lt;a href=&quot;#orcamento&quot; data-cta=&quot;hero&quot; class=&quot;v3-btn-primary w-full sm:w-auto&quot;&gt;
+            &lt;span&gt;&lt;/span&gt;
+            &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+          &lt;/a&gt;
+          &lt;a href=&quot;#galeria&quot; class=&quot;v3-btn-secondary w-full sm:w-auto&quot;&gt;
+            &lt;span&gt;Galeria eyebrow&lt;/span&gt;
+          &lt;/a&gt;
+        &lt;/div&gt;
+
+        &lt;p class=&quot;mt-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[var(--muted)] sm:text-sm&quot;&gt;
+          &lt;span&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+          
+          &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+          &lt;span class=&quot;font-semibold text-[var(--ink)]&quot;&gt;4,9 ★ (148)&lt;/span&gt;
+          
+          &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+          &lt;span&gt;&lt;/span&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;lg:col-span-7&quot;&gt;
+        &lt;div class=&quot;grid grid-cols-12 gap-3 sm:gap-4&quot;&gt;
+          &lt;div class=&quot;col-span-12  overflow-hidden rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-alt)] shadow-[var(--shadow-card)]&quot;&gt;
+            
+          &lt;/div&gt;
+
+          
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-hero_tela_cheia" data-bloco-id="hero_tela_cheia">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Heroes</span>
+                      <h3 class="bloco-id">hero_tela_cheia</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;section
+  id=&quot;topo&quot;
+  class=&quot;relative overflow-hidden border-b border-[var(--border)] v3-surface-deep&quot;
+  data-hero-variante=&quot;hero_tela_cheia&quot;
+&gt;
+  
+  &lt;div class=&quot;v3-hero-scrim absolute inset-0&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;v3-container relative z-10 flex min-h-[500px] flex-col justify-end py-16 sm:min-h-[560px] sm:py-20 lg:min-h-[620px] lg:py-24&quot;&gt;
+    &lt;div class=&quot;max-w-2xl&quot;&gt;
+      &lt;p class=&quot;v3-on-deep-muted text-xs font-semibold uppercase tracking-[0.12em]&quot;&gt;
+        
+      &lt;/p&gt;
+      &lt;h1 class=&quot;v3-h1 mt-4 text-[var(--on-deep)]&quot;&gt;
+        
+      &lt;/h1&gt;
+      &lt;p class=&quot;v3-on-deep-muted mt-5 max-w-xl text-base leading-relaxed sm:text-lg&quot;&gt;
+        
+      &lt;/p&gt;
+
+      &lt;div class=&quot;mt-8 flex flex-col gap-3 sm:flex-row sm:items-center&quot;&gt;
+        &lt;a href=&quot;#orcamento&quot; data-cta=&quot;hero&quot; class=&quot;v3-btn-primary w-full sm:w-auto&quot;&gt;
+          &lt;span&gt;&lt;/span&gt;
+          &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+        &lt;/a&gt;
+        &lt;a href=&quot;#galeria&quot; class=&quot;v3-btn-on-deep w-full sm:w-auto&quot;&gt;
+          &lt;span&gt;Galeria eyebrow&lt;/span&gt;
+        &lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;v3-border-deep mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-5 text-xs sm:text-sm&quot;&gt;
+      &lt;p class=&quot;v3-on-deep-muted flex flex-wrap items-center gap-x-2.5 gap-y-1&quot;&gt;
+        &lt;span class=&quot;font-semibold text-[var(--on-deep)]&quot;&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+        
+        &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+        &lt;span&gt;4,9 ★ (148 avaliações)&lt;/span&gt;
+        
+        &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+        &lt;span&gt;&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;span class=&quot;font-semibold text-[var(--on-deep)]&quot;&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-hero_tipografico" data-bloco-id="hero_tipografico">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Heroes</span>
+                      <h3 class="bloco-id">hero_tipografico</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;section id=&quot;topo&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-hero-variante=&quot;hero_tipografico&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end lg:gap-12&quot;&gt;
+      &lt;div class=&quot;lg:col-span-7&quot;&gt;
+        &lt;p class=&quot;v3-eyebrow&quot;&gt;&lt;/p&gt;
+        &lt;h1 class=&quot;v3-h1 mt-4 text-[var(--ink)]&quot;&gt;
+          
+        &lt;/h1&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;border-t border-[var(--border)] pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0&quot;&gt;
+        &lt;p class=&quot;text-base leading-relaxed text-[var(--muted)] sm:text-lg&quot;&gt;
+          
+        &lt;/p&gt;
+
+        &lt;div class=&quot;mt-6 flex flex-col gap-3 sm:flex-row sm:items-center&quot;&gt;
+          &lt;a href=&quot;#orcamento&quot; data-cta=&quot;hero&quot; class=&quot;v3-btn-primary w-full sm:w-auto&quot;&gt;
+            &lt;span&gt;&lt;/span&gt;
+            &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+          &lt;/a&gt;
+          &lt;a href=&quot;#servicos&quot; class=&quot;v3-btn-secondary w-full sm:w-auto&quot;&gt;
+            &lt;span&gt;Nav servicos&lt;/span&gt;
+          &lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5 text-xs text-[var(--muted)] sm:text-sm&quot;&gt;
+      &lt;p class=&quot;flex flex-wrap items-center gap-x-2.5 gap-y-1&quot;&gt;
+        &lt;span class=&quot;font-semibold text-[var(--ink)]&quot;&gt;Serralheria Aço Forte&lt;/span&gt;
+        &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+        &lt;span&gt;Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+        
+        &lt;span aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;
+        &lt;span class=&quot;font-semibold text-[var(--ink)]&quot;&gt;4,9 ★ (148)&lt;/span&gt;
+        
+      &lt;/p&gt;
+      &lt;span class=&quot;font-medium text-[var(--ink)]&quot;&gt;&lt;/span&gt;
+    &lt;/div&gt;
+
+    
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+            </section>
+            
+            <section class="categoria-sec">
+              <h2 class="categoria-titulo">Seções de Serviços</h2>
+              
+                <article class="bloco-card" id="bloco-servicos_abas" data-bloco-id="servicos_abas">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Seções de Serviços</span>
+                      <h3 class="bloco-id">servicos_abas</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+&lt;section id=&quot;servicos&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-servicos-variante=&quot;servicos_abas&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;max-w-2xl&quot;&gt;
+      &lt;p class=&quot;v3-eyebrow&quot;&gt;Servicos eyebrow&lt;/p&gt;
+      &lt;h2 class=&quot;v3-h2 mt-3 text-[var(--ink)]&quot;&gt;Nossos Serviços em Serralheria&lt;/h2&gt;
+      &lt;p class=&quot;mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base&quot;&gt;
+        Servicos subtitulo grid
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;mt-8 flex flex-wrap gap-2.5&quot; role=&quot;tablist&quot; aria-label=&quot;Servicos eyebrow&quot; data-v3-tabs=&quot;servicos&quot;&gt;
+      
+      &lt;button
+        type=&quot;button&quot;
+        role=&quot;tab&quot;
+        id=&quot;srv-tab-1&quot;
+        aria-controls=&quot;srv-panel-1&quot;
+        aria-selected=&quot;true&quot;
+        data-v3-tab-btn=&quot;1&quot;
+        class=&quot;v3-tab-btn&quot;
+      &gt;
+        &lt;span&gt;01&lt;/span&gt;
+        &lt;span&gt;Portões Automáticos&lt;/span&gt;
+      &lt;/button&gt;
+      
+      &lt;button
+        type=&quot;button&quot;
+        role=&quot;tab&quot;
+        id=&quot;srv-tab-2&quot;
+        aria-controls=&quot;srv-panel-2&quot;
+        aria-selected=&quot;false&quot;
+        data-v3-tab-btn=&quot;2&quot;
+        class=&quot;v3-tab-btn&quot;
+      &gt;
+        &lt;span&gt;02&lt;/span&gt;
+        &lt;span&gt;Estruturas Metálicas&lt;/span&gt;
+      &lt;/button&gt;
+      
+      &lt;button
+        type=&quot;button&quot;
+        role=&quot;tab&quot;
+        id=&quot;srv-tab-3&quot;
+        aria-controls=&quot;srv-panel-3&quot;
+        aria-selected=&quot;false&quot;
+        data-v3-tab-btn=&quot;3&quot;
+        class=&quot;v3-tab-btn&quot;
+      &gt;
+        &lt;span&gt;03&lt;/span&gt;
+        &lt;span&gt;Coberturas e Toldos&lt;/span&gt;
+      &lt;/button&gt;
+      
+      &lt;button
+        type=&quot;button&quot;
+        role=&quot;tab&quot;
+        id=&quot;srv-tab-4&quot;
+        aria-controls=&quot;srv-panel-4&quot;
+        aria-selected=&quot;false&quot;
+        data-v3-tab-btn=&quot;4&quot;
+        class=&quot;v3-tab-btn&quot;
+      &gt;
+        &lt;span&gt;04&lt;/span&gt;
+        &lt;span&gt;Grades e Corrimãos&lt;/span&gt;
+      &lt;/button&gt;
+      
+    &lt;/div&gt;
+
+    &lt;div class=&quot;mt-6&quot;&gt;
+      
+      &lt;article
+        role=&quot;tabpanel&quot;
+        id=&quot;srv-panel-1&quot;
+        aria-labelledby=&quot;srv-tab-1&quot;
+        data-v3-tab-panel=&quot;1&quot;
+        
+        class=&quot;v3-card p-6 sm:p-9&quot;
+      &gt;
+        &lt;div class=&quot;grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center&quot;&gt;
+          &lt;div class=&quot;lg:col-span-8&quot;&gt;
+            &lt;div class=&quot;flex items-center gap-3&quot;&gt;
+              &lt;span class=&quot;flex h-11 w-11 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+                &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]&quot;&gt;
+                Serviço 01 de 04
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;h3 class=&quot;v3-display mt-5 text-2xl text-[var(--ink)] sm:text-3xl&quot;&gt;Portões Automáticos&lt;/h3&gt;
+            &lt;p class=&quot;mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]&quot;&gt;Basculantes, deslizantes e pivotantes com motor rápido e controle anticlonagem.&lt;/p&gt;
+          &lt;/div&gt;
+
+          &lt;div class=&quot;border-t border-[var(--border)] pt-5 lg:col-span-4 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0&quot;&gt;
+            &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]&quot;&gt;Especificação&lt;/p&gt;
+            &lt;p class=&quot;mt-2 text-base font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+            &lt;a href=&quot;#orcamento&quot; class=&quot;v3-btn-secondary mt-6 w-full sm:w-auto&quot;&gt;
+              &lt;span&gt;Solicitar orçamento&lt;/span&gt;
+              &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+      &lt;article
+        role=&quot;tabpanel&quot;
+        id=&quot;srv-panel-2&quot;
+        aria-labelledby=&quot;srv-tab-2&quot;
+        data-v3-tab-panel=&quot;2&quot;
+        hidden
+        class=&quot;v3-card p-6 sm:p-9&quot;
+      &gt;
+        &lt;div class=&quot;grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center&quot;&gt;
+          &lt;div class=&quot;lg:col-span-8&quot;&gt;
+            &lt;div class=&quot;flex items-center gap-3&quot;&gt;
+              &lt;span class=&quot;flex h-11 w-11 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+                &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]&quot;&gt;
+                Serviço 02 de 04
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;h3 class=&quot;v3-display mt-5 text-2xl text-[var(--ink)] sm:text-3xl&quot;&gt;Estruturas Metálicas&lt;/h3&gt;
+            &lt;p class=&quot;mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]&quot;&gt;Mezaninos, galpões e reforços estruturais calculados para carga pesada.&lt;/p&gt;
+          &lt;/div&gt;
+
+          &lt;div class=&quot;border-t border-[var(--border)] pt-5 lg:col-span-4 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0&quot;&gt;
+            &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]&quot;&gt;Especificação&lt;/p&gt;
+            &lt;p class=&quot;mt-2 text-base font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+            &lt;a href=&quot;#orcamento&quot; class=&quot;v3-btn-secondary mt-6 w-full sm:w-auto&quot;&gt;
+              &lt;span&gt;Solicitar orçamento&lt;/span&gt;
+              &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+      &lt;article
+        role=&quot;tabpanel&quot;
+        id=&quot;srv-panel-3&quot;
+        aria-labelledby=&quot;srv-tab-3&quot;
+        data-v3-tab-panel=&quot;3&quot;
+        hidden
+        class=&quot;v3-card p-6 sm:p-9&quot;
+      &gt;
+        &lt;div class=&quot;grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center&quot;&gt;
+          &lt;div class=&quot;lg:col-span-8&quot;&gt;
+            &lt;div class=&quot;flex items-center gap-3&quot;&gt;
+              &lt;span class=&quot;flex h-11 w-11 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+                &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; /&gt;
+  &lt;path d=&quot;M12 2v2&quot; /&gt;
+  &lt;path d=&quot;M12 20v2&quot; /&gt;
+  &lt;path d=&quot;m4.93 4.93 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m17.66 17.66 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;M2 12h2&quot; /&gt;
+  &lt;path d=&quot;M20 12h2&quot; /&gt;
+  &lt;path d=&quot;m6.34 17.66-1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m19.07 4.93-1.41 1.41&quot; /&gt;
+&lt;/svg&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]&quot;&gt;
+                Serviço 03 de 04
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;h3 class=&quot;v3-display mt-5 text-2xl text-[var(--ink)] sm:text-3xl&quot;&gt;Coberturas e Toldos&lt;/h3&gt;
+            &lt;p class=&quot;mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]&quot;&gt;Policarbonato alveolar, telha termoacústica e pergolados em aço.&lt;/p&gt;
+          &lt;/div&gt;
+
+          &lt;div class=&quot;border-t border-[var(--border)] pt-5 lg:col-span-4 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0&quot;&gt;
+            &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]&quot;&gt;Especificação&lt;/p&gt;
+            &lt;p class=&quot;mt-2 text-base font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+            &lt;a href=&quot;#orcamento&quot; class=&quot;v3-btn-secondary mt-6 w-full sm:w-auto&quot;&gt;
+              &lt;span&gt;Solicitar orçamento&lt;/span&gt;
+              &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+      &lt;article
+        role=&quot;tabpanel&quot;
+        id=&quot;srv-panel-4&quot;
+        aria-labelledby=&quot;srv-tab-4&quot;
+        data-v3-tab-panel=&quot;4&quot;
+        hidden
+        class=&quot;v3-card p-6 sm:p-9&quot;
+      &gt;
+        &lt;div class=&quot;grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center&quot;&gt;
+          &lt;div class=&quot;lg:col-span-8&quot;&gt;
+            &lt;div class=&quot;flex items-center gap-3&quot;&gt;
+              &lt;span class=&quot;flex h-11 w-11 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+                &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+              &lt;/span&gt;
+              &lt;span class=&quot;text-xs font-semibold uppercase tracking-[0.1em] text-[var(--muted)]&quot;&gt;
+                Serviço 04 de 04
+              &lt;/span&gt;
+            &lt;/div&gt;
+            &lt;h3 class=&quot;v3-display mt-5 text-2xl text-[var(--ink)] sm:text-3xl&quot;&gt;Grades e Corrimãos&lt;/h3&gt;
+            &lt;p class=&quot;mt-3 max-w-2xl text-base leading-relaxed text-[var(--muted)]&quot;&gt;Guarda-corpos em aço inox ou ferro trabalhado dentro das normas de segurança.&lt;/p&gt;
+          &lt;/div&gt;
+
+          &lt;div class=&quot;border-t border-[var(--border)] pt-5 lg:col-span-4 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0&quot;&gt;
+            &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]&quot;&gt;Especificação&lt;/p&gt;
+            &lt;p class=&quot;mt-2 text-base font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+            &lt;a href=&quot;#orcamento&quot; class=&quot;v3-btn-secondary mt-6 w-full sm:w-auto&quot;&gt;
+              &lt;span&gt;Solicitar orçamento&lt;/span&gt;
+              &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    (function () {
+      var list = document.querySelector(&#x27;[data-v3-tabs=&quot;servicos&quot;]&#x27;);
+      if (!list) return;
+      var btns = list.querySelectorAll(&#x27;[data-v3-tab-btn]&#x27;);
+      var panels = document.querySelectorAll(&#x27;[data-v3-tab-panel]&#x27;);
+      btns.forEach(function (btn) {
+        btn.addEventListener(&#x27;click&#x27;, function () {
+          var idx = btn.getAttribute(&#x27;data-v3-tab-btn&#x27;);
+          btns.forEach(function (b) {
+            b.setAttribute(&#x27;aria-selected&#x27;, b === btn ? &#x27;true&#x27; : &#x27;false&#x27;);
+          });
+          panels.forEach(function (p) {
+            p.hidden = p.getAttribute(&#x27;data-v3-tab-panel&#x27;) !== idx;
+          });
+        });
+      });
+    })();
+  &lt;/script&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-servicos_bento" data-bloco-id="servicos_bento">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Seções de Serviços</span>
+                      <h3 class="bloco-id">servicos_bento</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+
+&lt;section id=&quot;servicos&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-servicos-variante=&quot;servicos_bento&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;flex flex-col gap-4 border-b border-[var(--border)] pb-8 lg:flex-row lg:items-end lg:justify-between&quot;&gt;
+      &lt;div class=&quot;max-w-2xl&quot;&gt;
+        &lt;p class=&quot;v3-eyebrow&quot;&gt;Servicos eyebrow&lt;/p&gt;
+        &lt;h2 class=&quot;v3-h2 mt-3 text-[var(--ink)]&quot;&gt;Nossos Serviços em Serralheria&lt;/h2&gt;
+      &lt;/div&gt;
+      &lt;p class=&quot;max-w-md text-sm leading-relaxed text-[var(--muted)]&quot;&gt;
+        Servicos subtitulo grid
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+    
+    &lt;p class=&quot;mt-6 text-xs font-medium text-[var(--muted)] sm:hidden&quot;&gt;
+      Deslize para o lado para ver todos os serviços →
+    &lt;/p&gt;
+    
+
+    &lt;div class=&quot;v3-mobile-swipe mt-3 grid gap-5 sm:mt-10 sm:grid-cols-2 md:grid-cols-6&quot; data-grid-simetrico=&quot;servicos_bento&quot;&gt;
+      
+      
+      
+      
+        
+      
+      &lt;article
+        class=&quot;reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7  md:col-span-4 v3-surface-deep border v3-border-deep&quot;
+      &gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border v3-border-deep text-[var(--on-deep)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold v3-on-deep-muted&quot;&gt;
+              01
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-6 text-2xl text-[var(--on-deep)]&quot;&gt;
+            Portões Automáticos
+          &lt;/h3&gt;
+          &lt;p class=&quot;mt-3 text-sm leading-relaxed v3-on-deep-muted max-w-xl sm:text-base&quot;&gt;
+            Basculantes, deslizantes e pivotantes com motor rápido e controle anticlonagem.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;p class=&quot;mt-6 border-t pt-3.5 text-xs font-semibold v3-border-deep text-[var(--on-deep)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+      
+      
+      
+        
+      
+      &lt;article
+        class=&quot;reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7  md:col-span-2 v3-card&quot;
+      &gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;
+              02
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-6 text-lg text-[var(--ink)]&quot;&gt;
+            Estruturas Metálicas
+          &lt;/h3&gt;
+          &lt;p class=&quot;mt-3 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;
+            Mezaninos, galpões e reforços estruturais calculados para carga pesada.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;p class=&quot;mt-6 border-t pt-3.5 text-xs font-semibold border-[var(--border)] text-[var(--brand)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+      
+      
+      
+        
+      
+      &lt;article
+        class=&quot;reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7  md:col-span-2 v3-card&quot;
+      &gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; /&gt;
+  &lt;path d=&quot;M12 2v2&quot; /&gt;
+  &lt;path d=&quot;M12 20v2&quot; /&gt;
+  &lt;path d=&quot;m4.93 4.93 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m17.66 17.66 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;M2 12h2&quot; /&gt;
+  &lt;path d=&quot;M20 12h2&quot; /&gt;
+  &lt;path d=&quot;m6.34 17.66-1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m19.07 4.93-1.41 1.41&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;
+              03
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-6 text-lg text-[var(--ink)]&quot;&gt;
+            Coberturas e Toldos
+          &lt;/h3&gt;
+          &lt;p class=&quot;mt-3 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;
+            Policarbonato alveolar, telha termoacústica e pergolados em aço.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;p class=&quot;mt-6 border-t pt-3.5 text-xs font-semibold border-[var(--border)] text-[var(--brand)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+      
+      
+      
+        
+      
+      &lt;article
+        class=&quot;reveal flex flex-col justify-between rounded-[var(--radius-card)] p-6 sm:p-7  md:col-span-4 v3-card&quot;
+      &gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;
+              04
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-6 text-lg text-[var(--ink)]&quot;&gt;
+            Grades e Corrimãos
+          &lt;/h3&gt;
+          &lt;p class=&quot;mt-3 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;
+            Guarda-corpos em aço inox ou ferro trabalhado dentro das normas de segurança.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;p class=&quot;mt-6 border-t pt-3.5 text-xs font-semibold border-[var(--border)] text-[var(--brand)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-servicos_carrossel" data-bloco-id="servicos_carrossel">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Seções de Serviços</span>
+                      <h3 class="bloco-id">servicos_carrossel</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+&lt;section id=&quot;servicos&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-servicos-variante=&quot;servicos_carrossel&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between&quot;&gt;
+      &lt;div class=&quot;max-w-2xl&quot;&gt;
+        &lt;p class=&quot;v3-eyebrow&quot;&gt;Servicos eyebrow&lt;/p&gt;
+        &lt;h2 class=&quot;v3-h2 mt-3 text-[var(--ink)]&quot;&gt;Nossos Serviços em Serralheria&lt;/h2&gt;
+        &lt;p class=&quot;mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base&quot;&gt;
+          Servicos subtitulo grid
+        &lt;/p&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
+        &lt;span class=&quot;text-xs font-medium text-[var(--muted)]&quot; data-srv-carrossel-status&gt;
+          4 especialidades
+        &lt;/span&gt;
+        &lt;button type=&quot;button&quot; data-srv-carrossel-nav=&quot;-1&quot; aria-label=&quot;Serviço anterior&quot; class=&quot;v3-btn-secondary !min-h-[44px] !px-3.5 !py-2&quot;&gt;
+          ←
+        &lt;/button&gt;
+        &lt;button type=&quot;button&quot; data-srv-carrossel-nav=&quot;1&quot; aria-label=&quot;Próximo serviço&quot; class=&quot;v3-btn-secondary !min-h-[44px] !px-3.5 !py-2&quot;&gt;
+          →
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;v3-carousel-track mt-8 pb-3&quot; data-srv-carrossel-track&gt;
+      
+      &lt;article class=&quot;v3-card flex w-[84%] shrink-0 snap-start flex-col justify-between p-6 sm:w-[46%] lg:w-[34%]&quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;
+              01/04
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-xl text-[var(--ink)]&quot;&gt;Portões Automáticos&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Basculantes, deslizantes e pivotantes com motor rápido e controle anticlonagem.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;mt-6 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5&quot;&gt;
+          &lt;span class=&quot;text-xs font-semibold text-[var(--brand)]&quot;&gt;&lt;/span&gt;
+          &lt;a href=&quot;#orcamento&quot; class=&quot;shrink-0 text-xs font-semibold text-[var(--ink)] underline hover:text-[var(--brand)]&quot;&gt;
+            Orçar →
+          &lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+      &lt;article class=&quot;v3-card flex w-[84%] shrink-0 snap-start flex-col justify-between p-6 sm:w-[46%] lg:w-[34%]&quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;
+              02/04
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-xl text-[var(--ink)]&quot;&gt;Estruturas Metálicas&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Mezaninos, galpões e reforços estruturais calculados para carga pesada.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;mt-6 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5&quot;&gt;
+          &lt;span class=&quot;text-xs font-semibold text-[var(--brand)]&quot;&gt;&lt;/span&gt;
+          &lt;a href=&quot;#orcamento&quot; class=&quot;shrink-0 text-xs font-semibold text-[var(--ink)] underline hover:text-[var(--brand)]&quot;&gt;
+            Orçar →
+          &lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+      &lt;article class=&quot;v3-card flex w-[84%] shrink-0 snap-start flex-col justify-between p-6 sm:w-[46%] lg:w-[34%]&quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; /&gt;
+  &lt;path d=&quot;M12 2v2&quot; /&gt;
+  &lt;path d=&quot;M12 20v2&quot; /&gt;
+  &lt;path d=&quot;m4.93 4.93 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m17.66 17.66 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;M2 12h2&quot; /&gt;
+  &lt;path d=&quot;M20 12h2&quot; /&gt;
+  &lt;path d=&quot;m6.34 17.66-1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m19.07 4.93-1.41 1.41&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;
+              03/04
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-xl text-[var(--ink)]&quot;&gt;Coberturas e Toldos&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Policarbonato alveolar, telha termoacústica e pergolados em aço.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;mt-6 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5&quot;&gt;
+          &lt;span class=&quot;text-xs font-semibold text-[var(--brand)]&quot;&gt;&lt;/span&gt;
+          &lt;a href=&quot;#orcamento&quot; class=&quot;shrink-0 text-xs font-semibold text-[var(--ink)] underline hover:text-[var(--brand)]&quot;&gt;
+            Orçar →
+          &lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+      &lt;article class=&quot;v3-card flex w-[84%] shrink-0 snap-start flex-col justify-between p-6 sm:w-[46%] lg:w-[34%]&quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;
+              04/04
+            &lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-xl text-[var(--ink)]&quot;&gt;Grades e Corrimãos&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Guarda-corpos em aço inox ou ferro trabalhado dentro das normas de segurança.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;mt-6 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5&quot;&gt;
+          &lt;span class=&quot;text-xs font-semibold text-[var(--brand)]&quot;&gt;&lt;/span&gt;
+          &lt;a href=&quot;#orcamento&quot; class=&quot;shrink-0 text-xs font-semibold text-[var(--ink)] underline hover:text-[var(--brand)]&quot;&gt;
+            Orçar →
+          &lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    (function () {
+      var track = document.querySelector(&#x27;[data-srv-carrossel-track]&#x27;);
+      if (!track) return;
+      document.querySelectorAll(&#x27;[data-srv-carrossel-nav]&#x27;).forEach(function (btn) {
+        btn.addEventListener(&#x27;click&#x27;, function () {
+          var dir = Number(btn.getAttribute(&#x27;data-srv-carrossel-nav&#x27;)) || 1;
+          var passo = Math.max(280, Math.round(track.clientWidth * 0.72));
+          if (dir &gt; 0 &amp;&amp; track.scrollLeft + track.clientWidth &gt;= track.scrollWidth - 16) {
+            track.scrollTo({ left: 0, behavior: &#x27;smooth&#x27; });
+          } else if (dir &lt; 0 &amp;&amp; track.scrollLeft &lt;= 16) {
+            track.scrollTo({ left: track.scrollWidth, behavior: &#x27;smooth&#x27; });
+          } else {
+            track.scrollBy({ left: dir * passo, behavior: &#x27;smooth&#x27; });
+          }
+        });
+      });
+    })();
+  &lt;/script&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-servicos_grade" data-bloco-id="servicos_grade">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Seções de Serviços</span>
+                      <h3 class="bloco-id">servicos_grade</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+
+
+
+  
+
+&lt;section id=&quot;servicos&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-servicos-variante=&quot;servicos_grade&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;max-w-2xl &quot;&gt;
+      &lt;p class=&quot;v3-eyebrow&quot;&gt;Servicos eyebrow&lt;/p&gt;
+      &lt;h2 class=&quot;v3-h2 mt-3 text-[var(--ink)]&quot;&gt;Nossos Serviços em Serralheria&lt;/h2&gt;
+      &lt;p class=&quot;mt-3 text-sm leading-relaxed text-[var(--muted)] sm:text-base&quot;&gt;
+        Servicos subtitulo grid
+      &lt;/p&gt;
+    &lt;/div&gt;
+
+    
+    &lt;p class=&quot;mt-6 text-xs font-medium text-[var(--muted)] sm:hidden&quot;&gt;
+      Deslize para o lado para ver os 4 serviços →
+    &lt;/p&gt;
+    
+
+    &lt;div class=&quot;v3-grid-matrix v3-mobile-swipe mt-3 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-2&quot; data-grid-simetrico=&quot;servicos_grade&quot;&gt;
+      
+      
+      
+        
+      
+      &lt;article class=&quot;v3-card reveal flex flex-col justify-between p-6  &quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;01&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-lg text-[var(--ink)]&quot;&gt;Portões Automáticos&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Basculantes, deslizantes e pivotantes com motor rápido e controle anticlonagem.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;mt-5 border-t border-[var(--border)] pt-3 text-xs font-semibold text-[var(--brand)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+      
+      
+        
+      
+      &lt;article class=&quot;v3-card reveal flex flex-col justify-between p-6  &quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;02&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-lg text-[var(--ink)]&quot;&gt;Estruturas Metálicas&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Mezaninos, galpões e reforços estruturais calculados para carga pesada.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;mt-5 border-t border-[var(--border)] pt-3 text-xs font-semibold text-[var(--brand)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+      
+      
+        
+      
+      &lt;article class=&quot;v3-card reveal flex flex-col justify-between p-6  &quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; /&gt;
+  &lt;path d=&quot;M12 2v2&quot; /&gt;
+  &lt;path d=&quot;M12 20v2&quot; /&gt;
+  &lt;path d=&quot;m4.93 4.93 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m17.66 17.66 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;M2 12h2&quot; /&gt;
+  &lt;path d=&quot;M20 12h2&quot; /&gt;
+  &lt;path d=&quot;m6.34 17.66-1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m19.07 4.93-1.41 1.41&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;03&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-lg text-[var(--ink)]&quot;&gt;Coberturas e Toldos&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Policarbonato alveolar, telha termoacústica e pergolados em aço.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;mt-5 border-t border-[var(--border)] pt-3 text-xs font-semibold text-[var(--brand)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+      
+      
+        
+      
+      &lt;article class=&quot;v3-card reveal flex flex-col justify-between p-6  &quot;&gt;
+        &lt;div&gt;
+          &lt;div class=&quot;flex items-center justify-between gap-3&quot;&gt;
+            &lt;span class=&quot;flex h-10 w-10 items-center justify-center rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface)] text-[var(--brand)]&quot;&gt;
+              &lt;svg
+  class=&quot;w-5 h-5 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;
+            &lt;/span&gt;
+            &lt;span class=&quot;text-xs font-semibold text-[var(--muted)]&quot;&gt;04&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h3 class=&quot;v3-display mt-5 text-lg text-[var(--ink)]&quot;&gt;Grades e Corrimãos&lt;/h3&gt;
+          &lt;p class=&quot;mt-2.5 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Guarda-corpos em aço inox ou ferro trabalhado dentro das normas de segurança.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;mt-5 border-t border-[var(--border)] pt-3 text-xs font-semibold text-[var(--brand)]&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/article&gt;
+      
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-servicos_lista_numerada" data-bloco-id="servicos_lista_numerada">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Seções de Serviços</span>
+                      <h3 class="bloco-id">servicos_lista_numerada</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+&lt;section id=&quot;servicos&quot; class=&quot;v3-section bg-[var(--surface)]&quot; data-servicos-variante=&quot;servicos_lista_numerada&quot;&gt;
+  &lt;div class=&quot;v3-container&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12&quot;&gt;
+      &lt;div class=&quot;lg:col-span-4&quot;&gt;
+        &lt;div class=&quot;lg:sticky lg:top-24&quot;&gt;
+          &lt;p class=&quot;v3-eyebrow&quot;&gt;Servicos eyebrow&lt;/p&gt;
+          &lt;h2 class=&quot;v3-h2 mt-3 text-[var(--ink)]&quot;&gt;Nossos Serviços em Serralheria&lt;/h2&gt;
+          &lt;p class=&quot;mt-4 text-sm leading-relaxed text-[var(--muted)] sm:text-base&quot;&gt;
+            Servicos subtitulo grid
+          &lt;/p&gt;
+          &lt;p class=&quot;mt-6 border-t border-[var(--border)] pt-4 text-xs font-medium text-[var(--muted)]&quot;&gt;
+            Serralheria Aço Forte · Jardim Chapadão, Campinas - SP - 
+          &lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;lg:col-span-8&quot;&gt;
+        &lt;ol class=&quot;divide-y divide-[var(--border)] border-y border-[var(--border)]&quot;&gt;
+          
+          &lt;li class=&quot;reveal py-6 sm:py-7&quot;&gt;
+            &lt;div class=&quot;grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start&quot;&gt;
+              &lt;div class=&quot;flex items-center gap-3 sm:col-span-2&quot;&gt;
+                &lt;span class=&quot;v3-display text-2xl text-[var(--brand)]&quot;&gt;01&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-6&quot;&gt;
+                &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
+                  &lt;span class=&quot;text-[var(--brand)]&quot;&gt;&lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;&lt;/span&gt;
+                  &lt;h3 class=&quot;v3-display text-lg text-[var(--ink)] sm:text-xl&quot;&gt;Portões Automáticos&lt;/h3&gt;
+                &lt;/div&gt;
+                &lt;p class=&quot;mt-2 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Basculantes, deslizantes e pivotantes com motor rápido e controle anticlonagem.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-4 sm:text-right&quot;&gt;
+                &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]&quot;&gt;Diferencial técnico&lt;/p&gt;
+                &lt;p class=&quot;mt-1 text-sm font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/li&gt;
+          
+          &lt;li class=&quot;reveal py-6 sm:py-7&quot;&gt;
+            &lt;div class=&quot;grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start&quot;&gt;
+              &lt;div class=&quot;flex items-center gap-3 sm:col-span-2&quot;&gt;
+                &lt;span class=&quot;v3-display text-2xl text-[var(--brand)]&quot;&gt;02&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-6&quot;&gt;
+                &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
+                  &lt;span class=&quot;text-[var(--brand)]&quot;&gt;&lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;&lt;/span&gt;
+                  &lt;h3 class=&quot;v3-display text-lg text-[var(--ink)] sm:text-xl&quot;&gt;Estruturas Metálicas&lt;/h3&gt;
+                &lt;/div&gt;
+                &lt;p class=&quot;mt-2 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Mezaninos, galpões e reforços estruturais calculados para carga pesada.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-4 sm:text-right&quot;&gt;
+                &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]&quot;&gt;Diferencial técnico&lt;/p&gt;
+                &lt;p class=&quot;mt-1 text-sm font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/li&gt;
+          
+          &lt;li class=&quot;reveal py-6 sm:py-7&quot;&gt;
+            &lt;div class=&quot;grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start&quot;&gt;
+              &lt;div class=&quot;flex items-center gap-3 sm:col-span-2&quot;&gt;
+                &lt;span class=&quot;v3-display text-2xl text-[var(--brand)]&quot;&gt;03&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-6&quot;&gt;
+                &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
+                  &lt;span class=&quot;text-[var(--brand)]&quot;&gt;&lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; /&gt;
+  &lt;path d=&quot;M12 2v2&quot; /&gt;
+  &lt;path d=&quot;M12 20v2&quot; /&gt;
+  &lt;path d=&quot;m4.93 4.93 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m17.66 17.66 1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;M2 12h2&quot; /&gt;
+  &lt;path d=&quot;M20 12h2&quot; /&gt;
+  &lt;path d=&quot;m6.34 17.66-1.41 1.41&quot; /&gt;
+  &lt;path d=&quot;m19.07 4.93-1.41 1.41&quot; /&gt;
+&lt;/svg&gt;&lt;/span&gt;
+                  &lt;h3 class=&quot;v3-display text-lg text-[var(--ink)] sm:text-xl&quot;&gt;Coberturas e Toldos&lt;/h3&gt;
+                &lt;/div&gt;
+                &lt;p class=&quot;mt-2 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Policarbonato alveolar, telha termoacústica e pergolados em aço.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-4 sm:text-right&quot;&gt;
+                &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]&quot;&gt;Diferencial técnico&lt;/p&gt;
+                &lt;p class=&quot;mt-1 text-sm font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/li&gt;
+          
+          &lt;li class=&quot;reveal py-6 sm:py-7&quot;&gt;
+            &lt;div class=&quot;grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start&quot;&gt;
+              &lt;div class=&quot;flex items-center gap-3 sm:col-span-2&quot;&gt;
+                &lt;span class=&quot;v3-display text-2xl text-[var(--brand)]&quot;&gt;04&lt;/span&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-6&quot;&gt;
+                &lt;div class=&quot;flex items-center gap-2.5&quot;&gt;
+                  &lt;span class=&quot;text-[var(--brand)]&quot;&gt;&lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+&lt;/svg&gt;&lt;/span&gt;
+                  &lt;h3 class=&quot;v3-display text-lg text-[var(--ink)] sm:text-xl&quot;&gt;Grades e Corrimãos&lt;/h3&gt;
+                &lt;/div&gt;
+                &lt;p class=&quot;mt-2 text-sm leading-relaxed text-[var(--muted)]&quot;&gt;Guarda-corpos em aço inox ou ferro trabalhado dentro das normas de segurança.&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;sm:col-span-4 sm:text-right&quot;&gt;
+                &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.06em] text-[var(--muted)]&quot;&gt;Diferencial técnico&lt;/p&gt;
+                &lt;p class=&quot;mt-1 text-sm font-semibold text-[var(--ink)]&quot;&gt;&lt;/p&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/li&gt;
+          
+        &lt;/ol&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+            </section>
+            
+            <section class="categoria-sec">
+              <h2 class="categoria-titulo">Footers</h2>
+              
+                <article class="bloco-card" id="bloco-rodape_compacto_direto" data-bloco-id="rodape_compacto_direto">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Footers</span>
+                      <h3 class="bloco-id">rodape_compacto_direto</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+
+
+
+
+
+&lt;footer id=&quot;rodape&quot; class=&quot;v3-surface-deep&quot; data-rodape-variante=&quot;rodape_compacto_direto&quot;&gt;
+  &lt;div class=&quot;v3-container py-12 sm:py-14&quot;&gt;
+    &lt;div class=&quot;flex flex-col gap-6 border-b v3-border-deep pb-10 lg:flex-row lg:items-center lg:justify-between&quot;&gt;
+      &lt;div class=&quot;max-w-2xl&quot;&gt;
+        &lt;p class=&quot;flex items-center gap-2 text-xs font-semibold text-[var(--on-deep)]&quot;&gt;
+          &lt;span class=&quot;v3-status-dot&quot; data-status-dot data-aberto=&quot;true&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+          &lt;span data-status-horario data-horario-raw=&quot;&quot;&gt;&lt;/span&gt;
+        &lt;/p&gt;
+        &lt;h2 class=&quot;v3-h2 mt-3&quot;&gt;&lt;/h2&gt;
+        &lt;p class=&quot;v3-on-deep-muted mt-2 text-sm sm:text-base&quot;&gt;&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;flex shrink-0 flex-col gap-2.5 sm:flex-row&quot;&gt;
+        &lt;a
+          href=&quot;https://wa.me/?text=%5BSite%5D%20Cta%20whatsapp%20footer&quot;
+          target=&quot;_blank&quot;
+          rel=&quot;noopener noreferrer&quot;
+          data-cta=&quot;final&quot;
+          class=&quot;v3-btn-primary w-full sm:w-auto&quot;
+        &gt;
+          &lt;span&gt;&lt;/span&gt;
+          &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+        &lt;/a&gt;
+        &lt;a href=&quot;tel:+&quot; class=&quot;v3-btn-on-deep w-full sm:w-auto&quot;&gt;
+          &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z&quot; /&gt;
+&lt;/svg&gt;
+          &lt;span&gt;&lt;/span&gt;
+        &lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    
+    &lt;div class=&quot;mt-8 grid grid-cols-1 gap-6 text-sm md:grid-cols-3&quot; data-grid-simetrico=&quot;rodape_compacto&quot;&gt;
+      &lt;div&gt;
+        &lt;p class=&quot;v3-display text-base text-[var(--on-deep)]&quot;&gt;Serralheria Aço Forte&lt;/p&gt;
+        &lt;p class=&quot;v3-on-deep-muted mt-1 text-xs&quot;&gt;Serralheria · Jardim Chapadão, Campinas - SP - &lt;/p&gt;
+        
+
+
+
+
+&lt;div class=&quot;mt-3 flex flex-wrap items-center gap-2 &quot; data-rodape-social&gt;
+  
+  &lt;a
+    href=&quot;https://instagram.com/serralheriaacoforte&quot;
+    target=&quot;_blank&quot;
+    rel=&quot;noopener noreferrer&quot;
+    aria-label=&quot;Instagram de Serralheria Aço Forte&quot;
+    class=&quot;v3-btn-on-deep v3-btn-sm&quot;
+    data-social-link=&quot;instagram&quot;
+  &gt;
+    &lt;svg
+  class=&quot;w-4 h-4 shrink-0 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;rect width=&quot;20&quot; height=&quot;20&quot; x=&quot;2&quot; y=&quot;2&quot; rx=&quot;5&quot; ry=&quot;5&quot; /&gt;
+  &lt;path d=&quot;M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z&quot; /&gt;
+  &lt;line x1=&quot;17.5&quot; x2=&quot;17.51&quot; y1=&quot;6.5&quot; y2=&quot;6.5&quot; /&gt;
+&lt;/svg&gt;
+    &lt;span&gt;Instagram&lt;/span&gt;
+  &lt;/a&gt;
+  
+  
+  &lt;a
+    href=&quot;https://facebook.com/serralheriaacoforte&quot;
+    target=&quot;_blank&quot;
+    rel=&quot;noopener noreferrer&quot;
+    aria-label=&quot;Facebook de Serralheria Aço Forte&quot;
+    class=&quot;v3-btn-on-deep v3-btn-sm&quot;
+    data-social-link=&quot;facebook&quot;
+  &gt;
+    &lt;svg
+  class=&quot;w-4 h-4 shrink-0 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z&quot; /&gt;
+&lt;/svg&gt;
+    &lt;span&gt;Facebook&lt;/span&gt;
+  &lt;/a&gt;
+  
+  
+&lt;/div&gt;
+
+
+      &lt;/div&gt;
+
+      &lt;div class=&quot;space-y-1 text-xs sm:text-sm &quot;&gt;
+        &lt;p class=&quot;v3-on-deep-muted&quot;&gt;&lt;/p&gt;
+        &lt;p class=&quot;v3-on-deep-muted&quot;&gt;&lt;/p&gt;
+        
+
+
+      &lt;/div&gt;
+
+      
+      &lt;div class=&quot;flex flex-wrap items-center gap-3 md:justify-end&quot;&gt;
+        &lt;button
+          type=&quot;button&quot;
+          class=&quot;v3-btn-on-deep !min-h-[40px] !px-3.5 !py-1.5 text-xs&quot;
+          data-map-lazy
+          data-map-target=&quot;v3-mapa-compacto&quot;
+          data-map-query=&quot;Serralheria Aço Forte, &quot;
+        &gt;
+          Ver mapa aqui
+        &lt;/button&gt;
+        &lt;a
+          href=&quot;https://www.google.com/maps/search/?api=1&amp;query=Serralheria%20A%C3%A7o%20Forte%2C%20&quot;
+          target=&quot;_blank&quot;
+          rel=&quot;noopener noreferrer&quot;
+          class=&quot;v3-on-deep-muted text-xs font-semibold underline hover:text-[var(--on-deep)]&quot;
+        &gt;
+          Abrir rota no Google Maps
+        &lt;/a&gt;
+      &lt;/div&gt;
+      
+    &lt;/div&gt;
+
+    
+    &lt;div id=&quot;v3-mapa-compacto&quot; hidden class=&quot;mt-6 overflow-hidden rounded-[var(--radius-card)] border v3-border-deep&quot;&gt;&lt;/div&gt;
+    
+
+    &lt;div class=&quot;v3-on-deep-muted mt-8 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-5 text-xs&quot;&gt;
+      &lt;span&gt;Serralheria Aço Forte · Campinas - SP - &lt;/span&gt;
+      &lt;span&gt;Orçamento direto sem intermediários&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+  (function () {
+    // 0) Copiar endereço com feedback instantâneo via textContent
+    document.querySelectorAll(&quot;[data-copy-address]&quot;).forEach(function (btn) {
+      var timerId = null;
+      btn.addEventListener(&quot;click&quot;, function () {
+        var texto = btn.getAttribute(&quot;data-copy-address&quot;) || &quot;&quot;;
+        if (!texto) return;
+        var labelEl = btn.querySelector(&quot;[data-copy-label]&quot;);
+        var original = labelEl ? (btn.getAttribute(&quot;data-copy-orig&quot;) || labelEl.textContent) : &quot;&quot;;
+        if (labelEl &amp;&amp; !btn.getAttribute(&quot;data-copy-orig&quot;)) {
+          btn.setAttribute(&quot;data-copy-orig&quot;, original);
+        }
+        function confirmar() {
+          if (labelEl) labelEl.textContent = &quot;Endereço copiado!&quot;;
+          btn.setAttribute(&quot;data-copied&quot;, &quot;true&quot;);
+          if (timerId) window.clearTimeout(timerId);
+          timerId = window.setTimeout(function () {
+            if (labelEl) labelEl.textContent = original || &quot;Copiar endereço&quot;;
+            btn.removeAttribute(&quot;data-copied&quot;);
+          }, 2200);
+        }
+        if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === &quot;function&quot;) {
+          navigator.clipboard.writeText(texto).then(confirmar, function () {
+            fallbackCopiar(texto, confirmar);
+          });
+        } else {
+          fallbackCopiar(texto, confirmar);
+        }
+      });
+    });
+
+    function fallbackCopiar(texto, cb) {
+      try {
+        var ta = document.createElement(&quot;textarea&quot;);
+        ta.value = texto;
+        ta.setAttribute(&quot;readonly&quot;, &quot;&quot;);
+        ta.style.cssText = &quot;position:fixed;opacity:0&quot;;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand(&quot;copy&quot;);
+        document.body.removeChild(ta);
+        cb();
+      } catch (_e) {}
+    }
+
+    
+    // 1) Carregamento sob demanda do mapa (zero iframe antes do clique)
+    document.querySelectorAll(&quot;[data-map-lazy]&quot;).forEach(function (btn) {
+      btn.addEventListener(&quot;click&quot;, function () {
+        var alvoId = btn.getAttribute(&quot;data-map-target&quot;);
+        var query = btn.getAttribute(&quot;data-map-query&quot;) || &quot;&quot;;
+        var container = alvoId ? document.getElementById(alvoId) : null;
+        if (!container || !query) return;
+        container.hidden = false;
+        container.textContent = &quot;&quot;;
+        var iframe = document.createElement(&quot;iframe&quot;);
+        iframe.title = &quot;Mapa de localização&quot;;
+        iframe.src = &quot;https://maps.google.com/maps?q=&quot; + encodeURIComponent(query) + &quot;&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed&quot;;
+        iframe.loading = &quot;lazy&quot;;
+        iframe.referrerPolicy = &quot;no-referrer-when-downgrade&quot;;
+        iframe.className = &quot;h-64 w-full border-0 sm:h-72&quot;;
+        container.appendChild(iframe);
+        btn.hidden = true;
+      });
+    });
+    
+
+    // 2) Indicador dinâmico &quot;Aberto agora&quot; a partir do texto de horário
+    var statusEl = document.querySelector(&quot;[data-status-horario]&quot;);
+    var dotEl = document.querySelector(&quot;[data-status-dot]&quot;);
+    if (!statusEl) return;
+    var bruto = (statusEl.getAttribute(&quot;data-horario-raw&quot;) || &quot;&quot;).toLowerCase();
+    if (!bruto) return;
+
+    function normDia(tok) {
+      var map = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6, sáb: 6 };
+      return map[tok.slice(0, 3)];
+    }
+
+    function parseMin(hStr, mStr) {
+      return (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr || &quot;0&quot;, 10) || 0);
+    }
+
+    function fmtHora(mins) {
+      var h = String(Math.floor(mins / 60)).padStart(2, &quot;0&quot;);
+      var m = mins % 60;
+      return m ? h + &quot;h&quot; + String(m).padStart(2, &quot;0&quot;) : h + &quot;h&quot;;
+    }
+
+    if (/24\s*h|24\s*horas/.test(bruto)) {
+      statusEl.textContent = &quot;Aberto agora · Atendimento 24h&quot;;
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;true&quot;);
+      return;
+    }
+
+    var agora = new Date();
+    var diaHoje = agora.getDay();
+    var minAgora = agora.getHours() * 60 + agora.getMinutes();
+    var partes = bruto.split(/[·|;,]+/);
+    var intervaloHoje = null;
+    var primeiraAbertura = null;
+
+    partes.forEach(function (parte) {
+      var hMatch = parte.match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?\s*(?:às|as|a|-|–)\s*(\d{1,2})\s*(?:h|:)\s*(\d{2})?/);
+      if (!hMatch) return;
+      var ini = parseMin(hMatch[1], hMatch[2]);
+      var fim = parseMin(hMatch[3], hMatch[4]);
+      if (primeiraAbertura === null) primeiraAbertura = ini;
+
+      var dias = [];
+      var faixa = parte.match(/(dom|seg|ter|qua|qui|sex|s[áa]b)[a-zçáã]*\s*(?:a|até|-)\s*(dom|seg|ter|qua|qui|sex|s[áa]b)/);
+      if (faixa) {
+        var d0 = normDia(faixa[1]);
+        var d1 = normDia(faixa[2]);
+        if (d0 !== undefined &amp;&amp; d1 !== undefined) {
+          var cur = d0;
+          for (var k = 0; k &lt; 7; k++) {
+            dias.push(cur);
+            if (cur === d1) break;
+            cur = (cur + 1) % 7;
+          }
+        }
+      } else {
+        var unico = parte.match(/(dom|seg|ter|qua|qui|sex|s[áa]b)/);
+        if (unico) {
+          var du = normDia(unico[1]);
+          if (du !== undefined) dias.push(du);
+        } else {
+          dias = [1, 2, 3, 4, 5];
+        }
+      }
+
+      if (dias.indexOf(diaHoje) !== -1) {
+        intervaloHoje = { ini: ini, fim: fim };
+      }
+    });
+
+    if (intervaloHoje &amp;&amp; minAgora &gt;= intervaloHoje.ini &amp;&amp; minAgora &lt; intervaloHoje.fim) {
+      statusEl.textContent = &quot;Aberto agora · Fecha às &quot; + fmtHora(intervaloHoje.fim);
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;true&quot;);
+    } else if (intervaloHoje &amp;&amp; minAgora &lt; intervaloHoje.ini) {
+      statusEl.textContent = &quot;Fechado agora · Abre hoje às &quot; + fmtHora(intervaloHoje.ini);
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;false&quot;);
+    } else if (primeiraAbertura !== null) {
+      statusEl.textContent = &quot;Fechado agora · Abre às &quot; + fmtHora(primeiraAbertura);
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;false&quot;);
+    }
+  })();
+&lt;/script&gt;
+&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+                <article class="bloco-card" id="bloco-rodape_mapa_dividido" data-bloco-id="rodape_mapa_dividido">
+                  <div class="bloco-header">
+                    <div>
+                      <span class="bloco-cat">Footers</span>
+                      <h3 class="bloco-id">rodape_mapa_dividido</h3>
+                    </div>
+                    <div class="veredito-grupo">
+                      <button type="button" class="btn-v btn-aprovar" data-acao="Aprovar">Aprovar</button>
+                      <button type="button" class="btn-v btn-ajustar" data-acao="Ajustar">Ajustar</button>
+                      <input type="text" class="input-ajuste" placeholder="Nota curta de ajuste..." />
+                      <button type="button" class="btn-v btn-lixo" data-acao="Lixo">Lixo</button>
+                    </div>
+                  </div>
+                  <div class="iframe-wrap">
+                    <iframe class="bloco-iframe" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; data-dna=&quot;industrial&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;style&gt;
+    :root {
+      --cor-primaria: #1e3a8a;
+      --cor-primaria-hover: #1e40af;
+      --cor-secundaria: #f59e0b;
+      --cor-fundo: #ffffff;
+      --cor-superficie: #f8fafc;
+      --cor-borda: #e2e8f0;
+      --cor-texto: #0f172a;
+      --cor-texto-suave: #475569;
+      --cor-texto-sobre-primaria: #ffffff;
+      --fonte-titulo: system-ui, -apple-system, sans-serif;
+      --fonte-corpo: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-corpo);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+
+
+
+
+
+
+&lt;footer id=&quot;rodape&quot; class=&quot;v3-surface-deep&quot; data-rodape-variante=&quot;rodape_mapa_dividido&quot;&gt;
+  &lt;div class=&quot;v3-container py-14 sm:py-16&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 gap-8 border-b v3-border-deep pb-12 lg:grid-cols-12 lg:items-center&quot;&gt;
+      &lt;div class=&quot;lg:col-span-7&quot;&gt;
+        &lt;h2 class=&quot;v3-h2&quot;&gt;&lt;/h2&gt;
+        &lt;p class=&quot;v3-on-deep-muted mt-3 max-w-xl text-sm leading-relaxed sm:text-base&quot;&gt;
+          
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end&quot;&gt;
+        &lt;a
+          href=&quot;https://wa.me/?text=%5BSite%5D%20Cta%20whatsapp%20footer&quot;
+          target=&quot;_blank&quot;
+          rel=&quot;noopener noreferrer&quot;
+          data-cta=&quot;final&quot;
+          class=&quot;v3-btn-primary w-full sm:w-auto&quot;
+        &gt;
+          &lt;span&gt;&lt;/span&gt;
+          &lt;svg
+  class=&quot;w-4 h-4 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M5 12h14&quot; /&gt;
+  &lt;path d=&quot;m12 5 7 7-7 7&quot; /&gt;
+&lt;/svg&gt;
+        &lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    
+    &lt;div class=&quot;mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start&quot; data-grid-simetrico=&quot;rodape_mapa_dividido&quot;&gt;
+      &lt;div class=&quot;space-y-4 lg:col-span-5&quot;&gt;
+        &lt;div&gt;
+          &lt;p class=&quot;v3-display text-xl&quot;&gt;Serralheria Aço Forte&lt;/p&gt;
+          &lt;p class=&quot;v3-on-deep-muted mt-1 text-sm&quot;&gt;Serralheria em Campinas - SP - &lt;/p&gt;
+          
+
+
+
+
+&lt;div class=&quot;mt-3 flex flex-wrap items-center gap-2 &quot; data-rodape-social&gt;
+  
+  &lt;a
+    href=&quot;https://instagram.com/serralheriaacoforte&quot;
+    target=&quot;_blank&quot;
+    rel=&quot;noopener noreferrer&quot;
+    aria-label=&quot;Instagram de Serralheria Aço Forte&quot;
+    class=&quot;v3-btn-on-deep v3-btn-sm&quot;
+    data-social-link=&quot;instagram&quot;
+  &gt;
+    &lt;svg
+  class=&quot;w-4 h-4 shrink-0 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;rect width=&quot;20&quot; height=&quot;20&quot; x=&quot;2&quot; y=&quot;2&quot; rx=&quot;5&quot; ry=&quot;5&quot; /&gt;
+  &lt;path d=&quot;M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z&quot; /&gt;
+  &lt;line x1=&quot;17.5&quot; x2=&quot;17.51&quot; y1=&quot;6.5&quot; y2=&quot;6.5&quot; /&gt;
+&lt;/svg&gt;
+    &lt;span&gt;Instagram&lt;/span&gt;
+  &lt;/a&gt;
+  
+  
+  &lt;a
+    href=&quot;https://facebook.com/serralheriaacoforte&quot;
+    target=&quot;_blank&quot;
+    rel=&quot;noopener noreferrer&quot;
+    aria-label=&quot;Facebook de Serralheria Aço Forte&quot;
+    class=&quot;v3-btn-on-deep v3-btn-sm&quot;
+    data-social-link=&quot;facebook&quot;
+  &gt;
+    &lt;svg
+  class=&quot;w-4 h-4 shrink-0 shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z&quot; /&gt;
+&lt;/svg&gt;
+    &lt;span&gt;Facebook&lt;/span&gt;
+  &lt;/a&gt;
+  
+  
+&lt;/div&gt;
+
+
+        &lt;/div&gt;
+
+        &lt;p class=&quot;flex items-center gap-2.5 text-sm font-semibold text-[var(--on-deep)]&quot;&gt;
+          &lt;span class=&quot;v3-status-dot&quot; data-status-dot data-aberto=&quot;true&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+          &lt;span data-status-horario data-horario-raw=&quot;&quot;&gt;&lt;/span&gt;
+        &lt;/p&gt;
+
+        &lt;div class=&quot;space-y-2.5 border-t v3-border-deep pt-4 text-sm&quot;&gt;
+          &lt;div&gt;
+            &lt;p class=&quot;flex items-start gap-2.5&quot;&gt;
+              &lt;svg
+  class=&quot;w-4 h-4 mt-0.5 shrink-0 text-[var(--brand)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0&quot; /&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;10&quot; r=&quot;3&quot; /&gt;
+&lt;/svg&gt;
+              &lt;span class=&quot;v3-on-deep-muted&quot;&gt;&lt;/span&gt;
+            &lt;/p&gt;
+            
+
+
+          &lt;/div&gt;
+          &lt;p class=&quot;flex items-center gap-2.5&quot;&gt;
+            &lt;svg
+  class=&quot;w-4 h-4 shrink-0 text-[var(--brand)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot; /&gt;
+  &lt;polyline points=&quot;12 6 12 12 16 14&quot; /&gt;
+&lt;/svg&gt;
+            &lt;span class=&quot;v3-on-deep-muted&quot;&gt;&lt;/span&gt;
+          &lt;/p&gt;
+          &lt;p class=&quot;flex items-center gap-2.5&quot;&gt;
+            &lt;svg
+  class=&quot;w-4 h-4 shrink-0 text-[var(--brand)] shrink-0&quot;
+  viewBox=&quot;0 0 24 24&quot;
+  fill=&quot;none&quot;
+  stroke=&quot;currentColor&quot;
+  stroke-width=&quot;2&quot;
+  stroke-linecap=&quot;round&quot;
+  stroke-linejoin=&quot;round&quot;
+  aria-hidden=&quot;true&quot;
+&gt;
+  &lt;path d=&quot;M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z&quot; /&gt;
+&lt;/svg&gt;
+            &lt;a href=&quot;tel:+&quot; class=&quot;font-semibold text-[var(--on-deep)] hover:underline&quot;&gt;
+              
+            &lt;/a&gt;
+          &lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      
+      &lt;div class=&quot;lg:col-span-7&quot;&gt;
+        &lt;div class=&quot;overflow-hidden rounded-[var(--radius-card)] border v3-border-deep&quot;&gt;
+          &lt;div id=&quot;v3-mapa-palco&quot; hidden&gt;&lt;/div&gt;
+          &lt;div class=&quot;flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center&quot;&gt;
+            &lt;div&gt;
+              &lt;p class=&quot;text-xs font-semibold uppercase tracking-[0.08em] v3-on-deep-muted&quot;&gt;Localização&lt;/p&gt;
+              &lt;p class=&quot;mt-1 text-sm font-semibold text-[var(--on-deep)]&quot;&gt;Jardim Chapadão, Campinas - SP - &lt;/p&gt;
+              &lt;p class=&quot;v3-on-deep-muted mt-1 text-xs&quot;&gt;&lt;/p&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;flex flex-wrap items-center gap-2.5&quot;&gt;
+              &lt;button
+                type=&quot;button&quot;
+                class=&quot;v3-btn-on-deep !min-h-[42px] !px-4 !py-2 text-xs&quot;
+                data-map-lazy
+                data-map-target=&quot;v3-mapa-palco&quot;
+                data-map-query=&quot;Serralheria Aço Forte, &quot;
+              &gt;
+                Carregar mapa
+              &lt;/button&gt;
+              &lt;a
+                href=&quot;https://www.google.com/maps/search/?api=1&amp;query=Serralheria%20A%C3%A7o%20Forte%2C%20&quot;
+                target=&quot;_blank&quot;
+                rel=&quot;noopener noreferrer&quot;
+                class=&quot;v3-btn-on-deep !min-h-[42px] !px-4 !py-2 text-xs&quot;
+              &gt;
+                Abrir rota no Google Maps
+              &lt;/a&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      
+    &lt;/div&gt;
+
+    &lt;div class=&quot;v3-on-deep-muted mt-10 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-6 text-xs&quot;&gt;
+      &lt;span&gt;Serralheria Aço Forte · Jardim Chapadão, Campinas - SP - &lt;/span&gt;
+      &lt;span&gt;Atendimento local sob medida&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+  (function () {
+    // 0) Copiar endereço com feedback instantâneo via textContent
+    document.querySelectorAll(&quot;[data-copy-address]&quot;).forEach(function (btn) {
+      var timerId = null;
+      btn.addEventListener(&quot;click&quot;, function () {
+        var texto = btn.getAttribute(&quot;data-copy-address&quot;) || &quot;&quot;;
+        if (!texto) return;
+        var labelEl = btn.querySelector(&quot;[data-copy-label]&quot;);
+        var original = labelEl ? (btn.getAttribute(&quot;data-copy-orig&quot;) || labelEl.textContent) : &quot;&quot;;
+        if (labelEl &amp;&amp; !btn.getAttribute(&quot;data-copy-orig&quot;)) {
+          btn.setAttribute(&quot;data-copy-orig&quot;, original);
+        }
+        function confirmar() {
+          if (labelEl) labelEl.textContent = &quot;Endereço copiado!&quot;;
+          btn.setAttribute(&quot;data-copied&quot;, &quot;true&quot;);
+          if (timerId) window.clearTimeout(timerId);
+          timerId = window.setTimeout(function () {
+            if (labelEl) labelEl.textContent = original || &quot;Copiar endereço&quot;;
+            btn.removeAttribute(&quot;data-copied&quot;);
+          }, 2200);
+        }
+        if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === &quot;function&quot;) {
+          navigator.clipboard.writeText(texto).then(confirmar, function () {
+            fallbackCopiar(texto, confirmar);
+          });
+        } else {
+          fallbackCopiar(texto, confirmar);
+        }
+      });
+    });
+
+    function fallbackCopiar(texto, cb) {
+      try {
+        var ta = document.createElement(&quot;textarea&quot;);
+        ta.value = texto;
+        ta.setAttribute(&quot;readonly&quot;, &quot;&quot;);
+        ta.style.cssText = &quot;position:fixed;opacity:0&quot;;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand(&quot;copy&quot;);
+        document.body.removeChild(ta);
+        cb();
+      } catch (_e) {}
+    }
+
+    
+    // 1) Carregamento sob demanda do mapa (zero iframe antes do clique)
+    document.querySelectorAll(&quot;[data-map-lazy]&quot;).forEach(function (btn) {
+      btn.addEventListener(&quot;click&quot;, function () {
+        var alvoId = btn.getAttribute(&quot;data-map-target&quot;);
+        var query = btn.getAttribute(&quot;data-map-query&quot;) || &quot;&quot;;
+        var container = alvoId ? document.getElementById(alvoId) : null;
+        if (!container || !query) return;
+        container.hidden = false;
+        container.textContent = &quot;&quot;;
+        var iframe = document.createElement(&quot;iframe&quot;);
+        iframe.title = &quot;Mapa de localização&quot;;
+        iframe.src = &quot;https://maps.google.com/maps?q=&quot; + encodeURIComponent(query) + &quot;&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed&quot;;
+        iframe.loading = &quot;lazy&quot;;
+        iframe.referrerPolicy = &quot;no-referrer-when-downgrade&quot;;
+        iframe.className = &quot;h-64 w-full border-0 sm:h-72&quot;;
+        container.appendChild(iframe);
+        btn.hidden = true;
+      });
+    });
+    
+
+    // 2) Indicador dinâmico &quot;Aberto agora&quot; a partir do texto de horário
+    var statusEl = document.querySelector(&quot;[data-status-horario]&quot;);
+    var dotEl = document.querySelector(&quot;[data-status-dot]&quot;);
+    if (!statusEl) return;
+    var bruto = (statusEl.getAttribute(&quot;data-horario-raw&quot;) || &quot;&quot;).toLowerCase();
+    if (!bruto) return;
+
+    function normDia(tok) {
+      var map = { dom: 0, seg: 1, ter: 2, qua: 3, qui: 4, sex: 5, sab: 6, sáb: 6 };
+      return map[tok.slice(0, 3)];
+    }
+
+    function parseMin(hStr, mStr) {
+      return (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr || &quot;0&quot;, 10) || 0);
+    }
+
+    function fmtHora(mins) {
+      var h = String(Math.floor(mins / 60)).padStart(2, &quot;0&quot;);
+      var m = mins % 60;
+      return m ? h + &quot;h&quot; + String(m).padStart(2, &quot;0&quot;) : h + &quot;h&quot;;
+    }
+
+    if (/24\s*h|24\s*horas/.test(bruto)) {
+      statusEl.textContent = &quot;Aberto agora · Atendimento 24h&quot;;
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;true&quot;);
+      return;
+    }
+
+    var agora = new Date();
+    var diaHoje = agora.getDay();
+    var minAgora = agora.getHours() * 60 + agora.getMinutes();
+    var partes = bruto.split(/[·|;,]+/);
+    var intervaloHoje = null;
+    var primeiraAbertura = null;
+
+    partes.forEach(function (parte) {
+      var hMatch = parte.match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?\s*(?:às|as|a|-|–)\s*(\d{1,2})\s*(?:h|:)\s*(\d{2})?/);
+      if (!hMatch) return;
+      var ini = parseMin(hMatch[1], hMatch[2]);
+      var fim = parseMin(hMatch[3], hMatch[4]);
+      if (primeiraAbertura === null) primeiraAbertura = ini;
+
+      var dias = [];
+      var faixa = parte.match(/(dom|seg|ter|qua|qui|sex|s[áa]b)[a-zçáã]*\s*(?:a|até|-)\s*(dom|seg|ter|qua|qui|sex|s[áa]b)/);
+      if (faixa) {
+        var d0 = normDia(faixa[1]);
+        var d1 = normDia(faixa[2]);
+        if (d0 !== undefined &amp;&amp; d1 !== undefined) {
+          var cur = d0;
+          for (var k = 0; k &lt; 7; k++) {
+            dias.push(cur);
+            if (cur === d1) break;
+            cur = (cur + 1) % 7;
+          }
+        }
+      } else {
+        var unico = parte.match(/(dom|seg|ter|qua|qui|sex|s[áa]b)/);
+        if (unico) {
+          var du = normDia(unico[1]);
+          if (du !== undefined) dias.push(du);
+        } else {
+          dias = [1, 2, 3, 4, 5];
+        }
+      }
+
+      if (dias.indexOf(diaHoje) !== -1) {
+        intervaloHoje = { ini: ini, fim: fim };
+      }
+    });
+
+    if (intervaloHoje &amp;&amp; minAgora &gt;= intervaloHoje.ini &amp;&amp; minAgora &lt; intervaloHoje.fim) {
+      statusEl.textContent = &quot;Aberto agora · Fecha às &quot; + fmtHora(intervaloHoje.fim);
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;true&quot;);
+    } else if (intervaloHoje &amp;&amp; minAgora &lt; intervaloHoje.ini) {
+      statusEl.textContent = &quot;Fechado agora · Abre hoje às &quot; + fmtHora(intervaloHoje.ini);
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;false&quot;);
+    } else if (primeiraAbertura !== null) {
+      statusEl.textContent = &quot;Fechado agora · Abre às &quot; + fmtHora(primeiraAbertura);
+      if (dotEl) dotEl.setAttribute(&quot;data-aberto&quot;, &quot;false&quot;);
+    }
+  })();
+&lt;/script&gt;
+&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;" loading="lazy"></iframe>
+                  </div>
+                </article>
+                
+            </section>
+            
+    <section class="relatorio-box">
+      <button type="button" id="btnCopiarFim" class="btn-top primary">Copiar Relatório</button>
+      <textarea id="relatorioSaida" readonly placeholder="Clique em Copiar Relatório para gerar o resumo..."></textarea>
+    </section>
+  </main>
+
+  <script>
+    const btnViewport = document.getElementById("btnViewport");
+    btnViewport.addEventListener("click", () => {
+      const mobile = document.body.classList.toggle("modo-mobile");
+      btnViewport.textContent = mobile ? "Modo: Celular (390px)" : "Modo: Desktop (100%)";
+    });
+
+    document.querySelectorAll(".bloco-card").forEach((card) => {
+      const botoes = card.querySelectorAll(".btn-v");
+      botoes.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          botoes.forEach((b) => b.classList.remove("ativo"));
+          btn.classList.add("ativo");
+        });
+      });
+    });
+
+    function gerarRelatorio() {
+      const linhas = [];
+      document.querySelectorAll(".bloco-card").forEach((card) => {
+        const id = card.dataset.blocoId;
+        const ativo = card.querySelector(".btn-v.ativo");
+        const veredito = ativo ? ativo.dataset.acao : "Sem veredito";
+        const nota = card.querySelector(".input-ajuste").value.trim();
+        linhas.push(nota && veredito === "Ajustar" ? `${id}: ${veredito} (${nota})` : `${id}: ${veredito}`);
+      });
+      const texto = linhas.join("\n");
+      const out = document.getElementById("relatorioSaida");
+      out.value = texto;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(texto).catch(() => {});
+      }
+    }
+
+    document.getElementById("btnCopiarTop").addEventListener("click", gerarRelatorio);
+    document.getElementById("btnCopiarFim").addEventListener("click", gerarRelatorio);
+  </script>
+</body>
+</html>

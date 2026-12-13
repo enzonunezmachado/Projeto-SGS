@@ -1,0 +1,81 @@
+{
+  "slug": "teste-ideal",
+  "nicho": "serralheria",
+  "nome_empresa": "Aço Forte Serralheria",
+  "whatsapp_e164": "5511998123456",
+  "telefone_exibicao": "(11) 99812-3456",
+  "cidade": "São Bernardo do Campo",
+  "uf": "SP",
+  "bairro": "Rudge Ramos",
+  "endereco_completo": "Av. Caminho do Mar, 1420 - Rudge Ramos, São Bernardo do Campo - SP",
+  "latitude": null,
+  "longitude": null,
+  "horario_funcionamento": "Seg a Sex 08h às 18h · Sáb 08h às 13h",
+  "nota_google": 4.9,
+  "total_avaliacoes": 64,
+  "anos_experiencia": 14,
+  "servicos_brutos": [
+    "Portões basculantes e deslizantes automatizados",
+    "Grades de segurança sob medida",
+    "Coberturas metálicas e pergolados",
+    "Escadas e corrimãos em ferro e inox"
+  ],
+  "observacoes_dono": null,
+  "avaliacoes_reais": [
+    {
+      "autor": "Carlos Eduardo M.",
+      "nota": 5,
+      "texto": "Entregaram o portão basculante no prazo combinado, solda limpa e pintura eletrostática impecável.",
+      "data_relativa": "há 2 semanas"
+    },
+    {
+      "autor": "Fernanda Oliveira",
+      "nota": 5,
+      "texto": "Fizeram a medição aqui em Rudge Ramos no mesmo dia e o corrimão da escada ficou muito firme.",
+      "data_relativa": "há 1 mês"
+    },
+    {
+      "autor": "Roberto Almeida",
+      "nota": 5,
+      "texto": "Preço justo, equipe pontual e acabamento reforçado na cobertura da garagem.",
+      "data_relativa": "há 2 meses"
+    }
+  ],
+  "logo_arquivo": "logo.png",
+  "fotos_arquivos": [
+    "fotos/galeria_01.jpg",
+    "fotos/galeria_02.jpg",
+    "fotos/galeria_03.jpg",
+    "fotos/galeria_04.jpg",
+    "fotos/galeria_05.jpg",
+    "fotos/galeria_06.jpg"
+  ],
+  "forcar_wordmark": false,
+  "manter_fundo_logo": false,
+  "modo_demonstracao": false,
+  "cor_primaria": null,
+  "cor_secundaria": null,
+  "preset": null,
+  "motor_visual": "v3_modular",
+  "design_v3": {
+    "dna": "industrial",
+    "seed": 101,
+    "logo_modo": "auto",
+    "blocos": {
+      "header": "header_v3",
+      "hero": "hero_v3",
+      "servicos": "services_v3",
+      "galeria": "gallery_v3",
+      "avaliacoes": "reviews_v3",
+      "qualificador": "qualifier_v3",
+      "rodape": "footer_v3"
+    },
+    "ordem": "A",
+    "ajustes": {
+      "imagem_lado": "direita",
+      "alinhamento_titulo": "esquerda",
+      "densidade": "normal"
+    },
+    "travas": []
+  }
+}

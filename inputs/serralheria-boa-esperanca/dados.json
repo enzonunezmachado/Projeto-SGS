@@ -1,0 +1,105 @@
+{
+  "slug": "serralheria-boa-esperanca",
+  "nicho": "serralheria",
+  "nome_empresa": "Serralheria Boa Esperança",
+  "whatsapp_e164": "5511937302466",
+  "telefone_exibicao": "(11) 93730-2466",
+  "cidade": "Embu-Guaçu",
+  "uf": "SP",
+  "bairro": "Cipó-Guaçu",
+  "endereco_completo": "R. Beta - Cipó-Guaçu, Embu-Guaçu - SP, 06900-000, Brasil",
+  "latitude": -23.8530761,
+  "longitude": -46.8357121,
+  "horario_funcionamento": "Seg a Sex: 08:00 - 18:00 | Sáb: 08:00 - 14:00 | Dom: Fechado",
+  "nota_google": 5.0,
+  "total_avaliacoes": 16,
+  "anos_experiencia": null,
+  "servicos_brutos": [
+    "Portões Automáticos e Manuais",
+    "Grades e Gradis de Proteção",
+    "Corrimãos e Guarda-Corpos",
+    "Escadas Metálicas",
+    "Estruturas Metálicas e Coberturas",
+    "Soldas e Reparos em Geral"
+  ],
+  "observacoes_dono": "Proprietário: Ivan. Gostou da prévia; perguntou sobre crédito e integração com redes sociais (Instagram/Facebook + WhatsApp).",
+  "avaliacoes_reais": [
+    {
+      "autor": "Adriano Nascimento",
+      "nota": 5,
+      "texto": "Meu portão ficou lindo muito obrigado Ivan superou minha expectativa Deus abençoe 😍🙏",
+      "data_relativa": null
+    },
+    {
+      "autor": "Jiihsantos Santos",
+      "nota": 5,
+      "texto": "Super recomendo fez o portão aqui de casa ótima qualidade ,preço justo entrega foi feita antes do prazo parabéns aos profissionais",
+      "data_relativa": null
+    },
+    {
+      "autor": "Nelson Donizete",
+      "nota": 5,
+      "texto": "Mandamos Fazer uma escada na nossa Igreja Assembleia de Deus, ficou perfeita trabalho maravilhoso, indico a serralheria boa esperança para todos que precisarem de um serviço de serralheria.",
+      "data_relativa": null
+    },
+    {
+      "autor": "Marcelo",
+      "nota": 5,
+      "texto": "Muito bom atendimento eu recomendo entrega antes dos prazos",
+      "data_relativa": null
+    },
+    {
+      "autor": "Zeni Novais",
+      "nota": 5,
+      "texto": "Excelente muito bom caprichoso",
+      "data_relativa": null
+    },
+    {
+      "autor": "Leia Santos",
+      "nota": 5,
+      "texto": "Pontualidade e qualidade entrega na data certa recomendo os seus serviços",
+      "data_relativa": null
+    }
+  ],
+  "logo_arquivo": "logo.png",
+  "fotos_arquivos": [
+    "fotos/hero.jpg",
+    "fotos/galeria_03.jpg",
+    "fotos/galeria_04.jpg",
+    "fotos/galeria_05.jpg",
+    "fotos/galeria_06.jpg",
+    "fotos/galeria_08.jpg",
+    "fotos/galeria_10.jpg",
+    "fotos/galeria_11.jpg",
+    "fotos/galeria_12.jpg",
+    "fotos/galeria_13.jpg"
+  ],
+  "forcar_wordmark": false,
+  "manter_fundo_logo": true,
+  "modo_demonstracao": false,
+  "cor_primaria": "#3A3A3A",
+  "cor_secundaria": "#525252",
+  "preset": "industrial_forte",
+  "motor_visual": "v3_modular",
+  "design_v3": {
+    "dna": "industrial",
+    "seed": 1708,
+    "logo_modo": "integrar_fundo",
+    "blocos": {
+      "header": "header_classico",
+      "hero": "hero_tipografico",
+      "servicos": "servicos_grade",
+      "galeria": "galeria_destaque_miniaturas",
+      "avaliacoes": "avaliacoes_grade",
+      "qualificador": "qualificador_etapas",
+      "rodape": "rodape_compacto_direto"
+    },
+    "ordem": "B",
+    "ajustes": {
+      "imagem_lado": "esquerda",
+      "alinhamento_titulo": "esquerda",
+      "densidade": "compacta"
+    },
+    "travas": []
+  }
+}

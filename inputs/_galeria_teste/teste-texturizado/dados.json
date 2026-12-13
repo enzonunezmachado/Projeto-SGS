@@ -1,0 +1,87 @@
+{
+  "slug": "teste-texturizado",
+  "nicho": "marmoraria",
+  "nome_empresa": "Pedra Nobre Marmoraria",
+  "whatsapp_e164": "5511997654321",
+  "telefone_exibicao": "(11) 99765-4321",
+  "cidade": "Barueri",
+  "uf": "SP",
+  "bairro": "Alphaville Industrial",
+  "endereco_completo": "Al. Araguaia, 815 - Alphaville Industrial, Barueri - SP",
+  "latitude": null,
+  "longitude": null,
+  "horario_funcionamento": "Seg a Sex 08h30 às 17h30 · Sáb 09h às 13h",
+  "nota_google": 5.0,
+  "total_avaliacoes": 42,
+  "anos_experiencia": 11,
+  "servicos_brutos": [
+    "Bancadas de cozinha em quartzo e granito",
+    "Lavatórios esculpidos em mármore",
+    "Ilhas e áreas gourmet sob medida",
+    "Escadas, soleiras e nichos em meia-esquadria"
+  ],
+  "observacoes_dono": null,
+  "avaliacoes_reais": [
+    {
+      "autor": "Mariana Costa",
+      "nota": 5,
+      "texto": "O acabamento em meia-esquadria da ilha da cozinha ficou perfeito, sem emenda aparente.",
+      "data_relativa": "há 3 semanas"
+    },
+    {
+      "autor": "Lucas Ferreira",
+      "nota": 5,
+      "texto": "Ajudaram a escolher a pedra ideal para área gourmet e instalaram sem sujeira no apartamento.",
+      "data_relativa": "há 1 mês"
+    },
+    {
+      "autor": "Patrícia Nunes",
+      "nota": 5,
+      "texto": "Lavatórios esculpidos entregues exatamente na medida da marcenaria. Recomendo muito.",
+      "data_relativa": "há 2 meses"
+    }
+  ],
+  "logo_arquivo": "logo.png",
+  "fotos_arquivos": [
+    "fotos/galeria_01.jpg",
+    "fotos/galeria_02.jpg",
+    "fotos/galeria_03.jpg",
+    "fotos/galeria_04.jpg",
+    "fotos/galeria_05.jpg",
+    "fotos/galeria_06.jpg",
+    "fotos/galeria_07.jpg",
+    "fotos/galeria_08.jpg",
+    "fotos/galeria_09.jpg",
+    "fotos/galeria_10.jpg",
+    "fotos/galeria_11.jpg",
+    "fotos/galeria_12.jpg"
+  ],
+  "forcar_wordmark": false,
+  "manter_fundo_logo": false,
+  "modo_demonstracao": false,
+  "cor_primaria": null,
+  "cor_secundaria": null,
+  "preset": null,
+  "motor_visual": "v3_modular",
+  "design_v3": {
+    "dna": "editorial",
+    "seed": 202,
+    "logo_modo": "auto",
+    "blocos": {
+      "header": "header_v3",
+      "hero": "hero_v3",
+      "servicos": "services_v3",
+      "galeria": "gallery_v3",
+      "avaliacoes": "reviews_v3",
+      "qualificador": "qualifier_v3",
+      "rodape": "footer_v3"
+    },
+    "ordem": "A",
+    "ajustes": {
+      "imagem_lado": "direita",
+      "alinhamento_titulo": "esquerda",
+      "densidade": "normal"
+    },
+    "travas": []
+  }
+}

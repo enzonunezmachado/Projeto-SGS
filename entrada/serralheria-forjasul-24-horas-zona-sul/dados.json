@@ -1,0 +1,73 @@
+{
+  "slug": "serralheria-forjasul-24-horas-zona-sul",
+  "nicho": "serralheria",
+  "nome_empresa": "Serralheria ForjaSul 24 horas zona sul",
+  "whatsapp_e164": "5511967170980",
+  "telefone_exibicao": "(11) 96717-0980",
+  "cidade": "São Paulo",
+  "uf": "SP",
+  "bairro": "Centro",
+  "endereco_completo": "R. Oliveira Serpa, 13",
+  "latitude": null,
+  "longitude": null,
+  "horario_funcionamento": "Seg a Sex 08h às 18h",
+  "nota_google": 5.0,
+  "total_avaliacoes": 20,
+  "anos_experiencia": null,
+  "servicos_brutos": [
+    "Portões sob medida",
+    "Grades e corrimãos",
+    "Coberturas metálicas"
+  ],
+  "observacoes_dono": "Cat: Metalwork | Mensagem enviada via WhatsApp sem resposta.",
+  "avaliacoes_reais": [],
+  "logo_arquivo": "logo.jpg",
+  "fotos_arquivos": [
+    "fotos/hero.webp",
+    "fotos/galeria_01.webp",
+    "fotos/galeria_02.webp",
+    "fotos/galeria_03.webp",
+    "fotos/galeria_04.webp",
+    "fotos/galeria_05.webp",
+    "fotos/galeria_06.webp"
+  ],
+  "forcar_wordmark": false,
+  "manter_fundo_logo": true,
+  "modo_demonstracao": true,
+  "cor_primaria": null,
+  "cor_secundaria": null,
+  "preset": null,
+  "motor_visual": "v3_modular",
+  "design_v3": {
+    "dna": "clean",
+    "seed": 101,
+    "logo_modo": "auto",
+    "tamanho_logo": "M",
+    "fonte_preset": "auto",
+    "cor_header_override": null,
+    "secoes_visiveis": {
+      "galeria": true,
+      "qualificador_orcamento": true,
+      "mapa": true,
+      "avaliacoes": true
+    },
+    "blocos": {
+      "header": "header_v3",
+      "hero": "hero_v3",
+      "servicos": "services_v3",
+      "galeria": "gallery_v3",
+      "avaliacoes": "reviews_v3",
+      "qualificador": "qualifier_v3",
+      "rodape": "footer_v3"
+    },
+    "ordem": "A",
+    "ajustes": {
+      "imagem_lado": "direita",
+      "alinhamento_titulo": "esquerda",
+      "densidade": "normal"
+    },
+    "travas": []
+  },
+  "link_maps": "https://www.google.com/maps/place/Serralheria+ForjaSul+24+horas+zona+sul/data=!4m7!3m6!1s0x94ce5308acbce5c7:0x133682c04a562021!8m2!3d-23.6351749!4d-46.752402!16s%2Fg%2F11n3zh7t2x!19sChIJx-W8rAhTzpQRISBWSsCCNhM",
+  "lead_source_id": "sheet_0a529b0116362384"
+}

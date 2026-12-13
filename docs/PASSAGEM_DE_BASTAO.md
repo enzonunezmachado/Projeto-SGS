@@ -58,3 +58,11 @@
 1. Rodar `python -m unittest discover -s tests` na VM após `git pull` para validar 100% da Fase 4.
 2. Iniciar prospecção e operação comercial em escala pelos 6 nichos via `ABRIR_PAINEL.bat`.
 3. *(Opcional futuro)* **MT 2.2 / M13:** `core/maps_fetcher.py` e `core/import_csv.py`.
+
+---
+
+## 5. Registro de Ajustes Pós-Fase 4
+
+- **2026-12-09 — `ABRIR_PAINEL.bat`:** Removida a flag `--app=` da chamada do Microsoft Edge (`start "" "%EDGE_BIN%" "%URL%"`) para que o painel abra em uma aba normal do navegador Edge em vez de janela isolada em modo aplicativo.
+- **2026-12-11 — `core/maps_photos.py` (commit `2865193`):** Invertida a ordem em `coletar_midia_e_dados_maps` para coletar as URLs das fotos **antes** de `_extrair_dados_e_avaliacoes` (que troca para a aba Avaliações e escondia os seletores da aba Fotos).
+- **2026-12-13 — `gerar_catalogo.py` / `catalogo.html` (temporário):** Script temporário criado na raiz para renderizar em `<iframe>`s isolados todas as variações v3 de Headers, Heroes, Serviços e Footers com alternância Desktop/390px e botões de veredito (`Aprovar`, `Ajustar`, `Lixo`) + `Copiar Relatório`.

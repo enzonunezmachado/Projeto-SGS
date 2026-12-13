@@ -25,7 +25,7 @@ if not defined EDGE_BIN (
 )
 
 if defined EDGE_BIN (
-  start "" "%EDGE_BIN%" --app=%URL%
+  start "" "%EDGE_BIN%" "%URL%"
   exit /b 0
 )
 
