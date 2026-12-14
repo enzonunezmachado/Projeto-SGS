@@ -30,63 +30,49 @@
   <div id="sheets-meta-resumo" class="sheets-meta-line">Carregando fila de prospecção...</div>
 
   <div class="sheets-filter-box" role="search" aria-label="Filtros da fila da planilha">
-    <div class="sheets-filter-top">
+    <div class="sheets-filter-row">
       <input
         id="busca-leads-sheets"
         class="sheets-search-input"
         type="text"
-        placeholder="Buscar empresa, dono, lote, cidade, subnicho ou observação..."
+        placeholder="Buscar empresa, dono, cidade, subnicho..."
         aria-label="Buscar leads da planilha"
       >
+      <select id="filtro-lote-sheets" class="sheets-filter-select" aria-label="Filtrar por lote de prospecção">
+        <option value="">Lote: Todos</option>
+      </select>
+      <select id="filtro-status-sheets" class="sheets-filter-select" aria-label="Filtrar por status na fila">
+        <option value="">Status: Todos</option>
+        <option value="novo">Novos (não salvos)</option>
+        <option value="salvo">Já salvos no painel</option>
+        <option value="em negociação">Em negociação</option>
+        <option value="aguardando">Aguardando pagamento</option>
+        <option value="sem interesse">Sem interesse</option>
+      </select>
+      <select id="filtro-site-sheets" class="sheets-filter-select" aria-label="Filtrar por presença de site">
+        <option value="">Site: Todos</option>
+        <option value="não">Sem site (Não)</option>
+        <option value="site ruim">Site Ruim</option>
+        <option value="instagram">Só Instagram</option>
+        <option value="sim">Já tem site (Sim)</option>
+      </select>
+      <select id="filtro-nicho-sheets" class="sheets-filter-select" aria-label="Filtrar por nicho">
+        <option value="">Nicho: Todos</option>
+        {% for n in nichos %}
+        <option value="{{ n.slug }}">{{ n.nome_exibicao }}</option>
+        {% endfor %}
+      </select>
       <button id="btn-limpar-filtros-sheets" type="button" class="btn btn-sm sheets-clear-btn" hidden>
-        Limpar filtros
+        Limpar
       </button>
     </div>
 
-    <div id="lote-quick-strip" class="lote-strip" role="group" aria-label="Atalho rápido de lotes de prospecção" hidden></div>
-
-    <div class="sheets-filter-grid">
-      <div class="sheets-filter-field">
-        <label for="filtro-lote-sheets">Lote de prospecção</label>
-        <select id="filtro-lote-sheets" class="sheets-filter-select" aria-label="Filtrar por lote de prospecção">
-          <option value="">Todos os lotes</option>
-        </select>
+    <div class="sheets-quick-bars">
+      <div id="lote-quick-strip" class="lote-strip" role="group" aria-label="Atalho rápido de lotes de prospecção" hidden></div>
+      <div id="status-ocultar-wrap" class="sheets-exclude-row" hidden>
+        <span class="sheets-exclude-label">Ocultar:</span>
+        <div id="status-ocultar-strip" class="sheets-exclude-strip" role="group" aria-label="Ocultar leads por status"></div>
       </div>
-      <div class="sheets-filter-field">
-        <label for="filtro-status-sheets">Status</label>
-        <select id="filtro-status-sheets" class="sheets-filter-select" aria-label="Filtrar por status na fila">
-          <option value="">Todos os status</option>
-          <option value="novo">Novos (não salvos)</option>
-          <option value="salvo">Já salvos no painel</option>
-          <option value="em negociação">Em negociação</option>
-          <option value="aguardando">Aguardando pagamento</option>
-          <option value="sem interesse">Sem interesse</option>
-        </select>
-      </div>
-      <div class="sheets-filter-field">
-        <label for="filtro-site-sheets">Tem site?</label>
-        <select id="filtro-site-sheets" class="sheets-filter-select" aria-label="Filtrar por presença de site">
-          <option value="">Todos</option>
-          <option value="não">Sem site (Não)</option>
-          <option value="site ruim">Site Ruim</option>
-          <option value="instagram">Só Instagram</option>
-          <option value="sim">Já tem site (Sim)</option>
-        </select>
-      </div>
-      <div class="sheets-filter-field">
-        <label for="filtro-nicho-sheets">Nicho</label>
-        <select id="filtro-nicho-sheets" class="sheets-filter-select" aria-label="Filtrar por nicho">
-          <option value="">Todos os nichos</option>
-          {% for n in nichos %}
-          <option value="{{ n.slug }}">{{ n.nome_exibicao }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
-
-    <div id="status-ocultar-wrap" class="sheets-exclude-row" hidden>
-      <span class="sheets-exclude-label">Ocultar da lista:</span>
-      <div id="status-ocultar-strip" class="sheets-exclude-strip" role="group" aria-label="Ocultar leads por status"></div>
     </div>
   </div>
 

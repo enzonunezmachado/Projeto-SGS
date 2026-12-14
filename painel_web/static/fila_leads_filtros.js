@@ -106,7 +106,7 @@
 
     preencherSelect(
       els.loteEl,
-      "Todos os lotes (" + todosLeads.length + ")",
+      "Lote: Todos (" + todosLeads.length + ")",
       lotes.map(function (nome) {
         const qtd = contLote.get(normTexto(nome)) || 0;
         return { value: nome, label: nome + " (" + qtd + ")" };
@@ -124,7 +124,7 @@
       { value: "salvo", label: "Já salvos no painel" },
     ];
     for (const st of statusMap.values()) statusItens.push({ value: st, label: st });
-    preencherSelect(els.statusEl, "Todos os status", statusItens);
+    preencherSelect(els.statusEl, "Status: Todos", statusItens);
 
     const sitePadrao = [
       { value: "não", label: "Sem site (Não)" },
@@ -141,7 +141,7 @@
       });
       if (ts && !jaCoberto) sitePadrao.push({ value: ts, label: ts });
     }
-    preencherSelect(els.siteEl, "Todos", sitePadrao);
+    preencherSelect(els.siteEl, "Site: Todos", sitePadrao);
   }
 
   function renderizarAtalhosLote(els, payload, onChange) {
@@ -224,7 +224,7 @@
     if (ocultosSet && ocultosSet.size > 0) ativos += ocultosSet.size;
     if (els.btnLimpar) {
       els.btnLimpar.hidden = ativos === 0;
-      els.btnLimpar.textContent = ativos > 1 ? "Limpar filtros (" + ativos + ")" : "Limpar filtros";
+      els.btnLimpar.textContent = ativos > 1 ? "Limpar (" + ativos + ")" : "Limpar";
     }
   }
 
