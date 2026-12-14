@@ -168,20 +168,28 @@ class TestSheetsLayoutDinamico(unittest.TestCase):
     def test_guardrails_ui_e_arquivos_abaixo_de_500_linhas(self) -> None:
         template_html = (BASE_DIR / "painel_web" / "templates" / "_home_fila_leads.html").read_text(encoding="utf-8")
         self.assertIn('id="filtro-lote-sheets"', template_html)
+        self.assertIn('id="lote-quick-strip"', template_html)
+        self.assertIn('id="btn-limpar-filtros-sheets"', template_html)
+        self.assertIn('id="status-ocultar-strip"', template_html)
 
         fila_js = (BASE_DIR / "painel_web" / "static" / "fila_leads.js").read_text(encoding="utf-8")
-        self.assertIn('filtro-lote-sheets', fila_js)
+        filtros_js = (BASE_DIR / "painel_web" / "static" / "fila_leads_filtros.js").read_text(encoding="utf-8")
+        self.assertIn("filtro-lote-sheets", fila_js)
+        self.assertIn("lote-quick-strip", fila_js)
         self.assertIn('"Abrir WhatsApp"', fila_js)
         self.assertIn('"Google Maps"', fila_js)
         for proibido in ("innerHTML", "outerHTML", "document.write"):
             self.assertNotIn(proibido, fila_js)
+            self.assertNotIn(proibido, filtros_js)
 
         for rel in (
             "core/sheets_parser.py",
             "core/sheets_sync.py",
             "painel_web/routes_sheets.py",
             "painel_web/templates/_home_fila_leads.html",
+            "painel_web/static/crm.css",
             "painel_web/static/fila_leads.js",
+            "painel_web/static/fila_leads_filtros.js",
             "painel_web/static/wizard_home.css",
             "tests/test_sheets_sync.py",
             "tests/test_sheets_layout_dinamico.py",

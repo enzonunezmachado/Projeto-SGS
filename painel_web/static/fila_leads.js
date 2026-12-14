@@ -1,4 +1,4 @@
-/* Fila da Planilha (Google Sheets + CSV offline) e alternância de abas na Home */
+/* Fila da Planilha (Google Sheets + CSV offline), renderização e alternância de abas */
 (function () {
   const tabBtns = Array.from(document.querySelectorAll("[data-home-tab]"));
   const tabSalvos = document.getElementById("aba-clientes-salvos");
@@ -14,16 +14,24 @@
   const metaLine = document.getElementById("sheets-meta-resumo");
   const tbody = document.getElementById("tbody-fila-leads");
 
-  const buscaEl = document.getElementById("busca-leads-sheets");
-  const loteEl = document.getElementById("filtro-lote-sheets");
-  const nichoEl = document.getElementById("filtro-nicho-sheets");
-  const siteEl = document.getElementById("filtro-site-sheets");
-  const statusEl = document.getElementById("filtro-status-sheets");
+  const filtroEls = {
+    buscaEl: document.getElementById("busca-leads-sheets"),
+    loteEl: document.getElementById("filtro-lote-sheets"),
+    nichoEl: document.getElementById("filtro-nicho-sheets"),
+    siteEl: document.getElementById("filtro-site-sheets"),
+    statusEl: document.getElementById("filtro-status-sheets"),
+    btnLimpar: document.getElementById("btn-limpar-filtros-sheets"),
+    loteStrip: document.getElementById("lote-quick-strip"),
+    ocultarWrap: document.getElementById("status-ocultar-wrap"),
+    ocultarStrip: document.getElementById("status-ocultar-strip"),
+  };
 
   if (!tabBtns.length || !tabSalvos || !tabFila) return;
 
+  const filtrosMod = window.SGSFilaFiltros;
+  const ocultosSet = filtrosMod ? filtrosMod.carregarOcultosSalvos() : new Set();
   let filaCarregada = false;
-  let filtroTimer = null;
+  let dadosBrutos = null;
 
   function mostrarFeedback(tipo, texto) {
     if (!fb) return;
@@ -45,9 +53,7 @@
       btn.classList.toggle("ativa", ativo);
       btn.setAttribute("aria-selected", ativo ? "true" : "false");
     }
-    if (ehFila && !filaCarregada) {
-      carregarConfigELeads();
-    }
+    if (ehFila && !filaCarregada) carregarConfigELeads();
   }
 
   for (const btn of tabBtns) {
@@ -75,33 +81,21 @@
     return typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"));
   }
 
-  function atualizarOpcoesLote(lotes) {
-    if (!loteEl) return;
-    const selecionado = loteEl.value;
-    const lista = Array.isArray(lotes) ? lotes.filter(Boolean) : [];
-    loteEl.textContent = "";
-
-    const optTodos = document.createElement("option");
-    optTodos.value = "";
-    optTodos.textContent = "Lote: Todos";
-    loteEl.appendChild(optTodos);
-
-    for (const nomeLote of lista) {
-      const opt = document.createElement("option");
-      opt.value = nomeLote;
-      opt.textContent = nomeLote;
-      loteEl.appendChild(opt);
-    }
-
-    if (selecionado && lista.includes(selecionado)) {
-      loteEl.value = selecionado;
-    }
-  }
-
   function classeBadgeLote(lote) {
     if (/atrasado|retomar/i.test(lote)) return "lote-badge lote-badge-atrasado";
     if (/hoje/i.test(lote)) return "lote-badge lote-badge-hoje";
     return "lote-badge";
+  }
+
+  function limparTodosFiltros() {
+    if (filtroEls.buscaEl) filtroEls.buscaEl.value = "";
+    if (filtroEls.loteEl) filtroEls.loteEl.value = "";
+    if (filtroEls.statusEl) filtroEls.statusEl.value = "";
+    if (filtroEls.siteEl) filtroEls.siteEl.value = "";
+    if (filtroEls.nichoEl) filtroEls.nichoEl.value = "";
+    ocultosSet.clear();
+    if (filtrosMod) filtrosMod.salvarOcultos(ocultosSet);
+    aplicarFiltrosLocais();
   }
 
   async function importarEAbrir(lead, btn) {
@@ -113,10 +107,7 @@
       const resp = await fetch("/api/sheets/importar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lead_source_id: lead.lead_source_id,
-          slug_sugerido: lead.slug_sugerido,
-        }),
+        body: JSON.stringify({ lead_source_id: lead.lead_source_id, slug_sugerido: lead.slug_sugerido }),
       });
       const data = await resp.json();
       if (!resp.ok || !data.ok) {
@@ -133,13 +124,10 @@
     }
   }
 
-  function renderizarLeads(payload) {
+  function renderizarTabela(payload, leadsExibidos) {
     if (!tbody) return;
     tbody.textContent = "";
 
-    atualizarOpcoesLote(payload.lotes_disponiveis);
-
-    const leads = Array.isArray(payload.leads) ? payload.leads : [];
     if (countFilaEl) countFilaEl.textContent = String(payload.total_leads || 0);
 
     if (metaLine) {
@@ -151,7 +139,7 @@
         "Fonte: " + fonteTxt,
         "Total na fila: " + (payload.total_leads || 0),
         "Já salvos: " + (payload.total_ja_salvos || 0),
-        "Exibindo: " + leads.length,
+        "Exibindo: " + leadsExibidos.length,
       ];
       partes.forEach(function (parte, idx) {
         if (idx > 0) metaLine.appendChild(criarTexto("span", "·", "meta-sep"));
@@ -159,26 +147,33 @@
       });
     }
 
-    if (payload.erro) {
-      mostrarFeedback("alert-warn", payload.erro);
-    } else if (payload.aviso) {
-      mostrarFeedback("alert-warn", payload.aviso);
-    }
-
-    if (!leads.length) {
+    if (!leadsExibidos.length) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
       td.colSpan = 4;
       td.className = "empty-state";
-      td.textContent = payload.fonte === "nao_configurado" || payload.fonte === "nenhuma"
-        ? "Cole o link do seu Google Sheets acima ou envie um arquivo .csv para carregar sua fila."
-        : "Nenhum lead encontrado com os filtros atuais.";
+      const semFonte = payload.fonte === "nao_configurado" || payload.fonte === "nenhuma";
+      td.appendChild(criarTexto(
+        "div",
+        semFonte
+          ? "Cole o link do seu Google Sheets acima ou envie um arquivo .csv para carregar sua fila."
+          : "Nenhum lead encontrado com os filtros atuais."
+      ));
+      if (!semFonte && (payload.total_leads || 0) > 0) {
+        const btnReset = document.createElement("button");
+        btnReset.type = "button";
+        btnReset.className = "btn btn-sm";
+        btnReset.style.marginTop = "10px";
+        btnReset.textContent = "Limpar filtros";
+        btnReset.addEventListener("click", limparTodosFiltros);
+        td.appendChild(btnReset);
+      }
       tr.appendChild(td);
       tbody.appendChild(tr);
       return;
     }
 
-    for (const lead of leads) {
+    for (const lead of leadsExibidos) {
       const tr = document.createElement("tr");
 
       // Coluna 1: Empresa + Dono/Atendimento + Localização + Proposta
@@ -186,9 +181,7 @@
       tdEmp.appendChild(criarTexto("div", lead.nome, "lead-name"));
       const subPartes = [];
       if (lead.nome_dono) subPartes.push("Dono: " + lead.nome_dono);
-      if (lead.quem_atendeu && lead.quem_atendeu !== lead.nome_dono) {
-        subPartes.push("Atendeu: " + lead.quem_atendeu);
-      }
+      if (lead.quem_atendeu && lead.quem_atendeu !== lead.nome_dono) subPartes.push("Atendeu: " + lead.quem_atendeu);
       if (lead.subnicho) subPartes.push(lead.subnicho);
       else if (lead.nicho) subPartes.push(lead.nicho);
       const local = [lead.bairro, lead.cidade, lead.uf].filter(Boolean).join(", ");
@@ -196,21 +189,15 @@
       else if (lead.endereco) subPartes.push(lead.endereco);
       if (lead.telefone_bruto) subPartes.push(lead.telefone_bruto);
       if (lead.valor_proposta) subPartes.push("Proposta: " + lead.valor_proposta);
-      if (subPartes.length) {
-        tdEmp.appendChild(criarTexto("div", subPartes.join(" · "), "lead-sub"));
-      }
+      if (subPartes.length) tdEmp.appendChild(criarTexto("div", subPartes.join(" · "), "lead-sub"));
       tr.appendChild(tdEmp);
 
       // Coluna 2: Nota Google + Tem Site + Prévia
       const tdGoogle = document.createElement("td");
       tdGoogle.dataset.label = "Google / Site";
-      const gPartes = [];
       if (typeof lead.nota_google === "number") {
         const avTxt = typeof lead.total_avaliacoes === "number" ? " (" + lead.total_avaliacoes + " aval.)" : "";
-        gPartes.push("Nota " + lead.nota_google.toFixed(1) + avTxt);
-      }
-      if (gPartes.length) {
-        tdGoogle.appendChild(criarTexto("div", gPartes.join(" "), "tabular"));
+        tdGoogle.appendChild(criarTexto("div", "Nota " + lead.nota_google.toFixed(1) + avTxt, "tabular"));
       }
       const siteRow = document.createElement("div");
       siteRow.className = "lead-sub";
@@ -241,16 +228,12 @@
       tdStatus.appendChild(criarTexto("div", stPrincipal, lead.ja_salvo ? "followup-ok" : ""));
       if (lead.alerta_followup) {
         const ehAtraso = /atrasado/i.test(lead.alerta_followup);
-        tdStatus.appendChild(
-          criarTexto("div", "Follow-up: " + lead.alerta_followup, ehAtraso ? "followup-flag" : "lead-sub")
-        );
+        tdStatus.appendChild(criarTexto("div", "Follow-up: " + lead.alerta_followup, ehAtraso ? "followup-flag" : "lead-sub"));
       }
       const datas = [];
       if (lead.proximo_followup) datas.push("Próx: " + lead.proximo_followup);
       if (lead.ultimo_contato) datas.push("Último: " + lead.ultimo_contato);
-      if (datas.length) {
-        tdStatus.appendChild(criarTexto("div", datas.join(" · "), "lead-sub tabular"));
-      }
+      if (datas.length) tdStatus.appendChild(criarTexto("div", datas.join(" · "), "lead-sub tabular"));
       tr.appendChild(tdStatus);
 
       // Coluna 4: Ações rápidas (Google Maps + Abrir WhatsApp + Criar/Abrir Site)
@@ -301,20 +284,33 @@
     }
   }
 
-  async function carregarLeads() {
-    const params = new URLSearchParams();
-    if (buscaEl && buscaEl.value.trim()) params.set("q", buscaEl.value.trim());
-    if (loteEl && loteEl.value) params.set("lote", loteEl.value);
-    if (nichoEl && nichoEl.value) params.set("nicho", nichoEl.value);
-    if (siteEl && siteEl.value) params.set("tem_site", siteEl.value);
-    if (statusEl && statusEl.value) params.set("status", statusEl.value);
+  function aplicarFiltrosLocais() {
+    if (!dadosBrutos) return;
+    const todos = Array.isArray(dadosBrutos.leads) ? dadosBrutos.leads : [];
+    if (filtrosMod) {
+      filtrosMod.atualizarEstadoVisual(filtroEls, ocultosSet);
+      filtrosMod.renderizarAtalhosLote(filtroEls, dadosBrutos, aplicarFiltrosLocais);
+      filtrosMod.renderizarOcultarStatus(filtroEls, dadosBrutos, ocultosSet, aplicarFiltrosLocais);
+    }
+    const filtrados = filtrosMod ? filtrosMod.filtrarLeads(filtroEls, todos, ocultosSet) : todos;
+    renderizarTabela(dadosBrutos, filtrados);
+  }
 
+  function receberDadosPlanilha(payload) {
+    dadosBrutos = payload || { leads: [], lotes_disponiveis: [], total_leads: 0, total_ja_salvos: 0 };
+    if (dadosBrutos.erro) mostrarFeedback("alert-warn", dadosBrutos.erro);
+    else if (dadosBrutos.aviso) mostrarFeedback("alert-warn", dadosBrutos.aviso);
+    if (filtrosMod) filtrosMod.sincronizarOpcoes(filtroEls, dadosBrutos);
+    aplicarFiltrosLocais();
+  }
+
+  async function carregarLeads() {
     if (btnRecarregar) btnRecarregar.disabled = true;
     try {
-      const resp = await fetch("/api/sheets/leads?" + params.toString());
+      const resp = await fetch("/api/sheets/leads");
       const data = await resp.json();
       filaCarregada = true;
-      renderizarLeads(data);
+      receberDadosPlanilha(data);
     } catch (_err) {
       mostrarFeedback("alert-err", "Não foi possível carregar a fila da planilha.");
     } finally {
@@ -326,9 +322,7 @@
     try {
       const resp = await fetch("/api/sheets/config");
       const cfg = await resp.json();
-      if (cfg.ok && inputUrl && cfg.sheets_url) {
-        inputUrl.value = cfg.sheets_url;
-      }
+      if (cfg.ok && inputUrl && cfg.sheets_url) inputUrl.value = cfg.sheets_url;
     } catch (_err) {
       // Segue para carregar leads
     }
@@ -384,7 +378,8 @@
           return;
         }
         mostrarFeedback("alert-ok", "CSV offline carregado com " + data.total_leads + " lead(s).");
-        renderizarLeads(data);
+        filaCarregada = true;
+        receberDadosPlanilha(data);
       } catch (_err) {
         mostrarFeedback("alert-err", "Erro ao enviar CSV offline.");
       } finally {
@@ -393,18 +388,13 @@
     });
   }
 
-  function agendarFiltro() {
-    window.clearTimeout(filtroTimer);
-    filtroTimer = window.setTimeout(carregarLeads, 180);
-  }
+  if (filtroEls.buscaEl) filtroEls.buscaEl.addEventListener("input", aplicarFiltrosLocais);
+  if (filtroEls.loteEl) filtroEls.loteEl.addEventListener("change", aplicarFiltrosLocais);
+  if (filtroEls.nichoEl) filtroEls.nichoEl.addEventListener("change", aplicarFiltrosLocais);
+  if (filtroEls.siteEl) filtroEls.siteEl.addEventListener("change", aplicarFiltrosLocais);
+  if (filtroEls.statusEl) filtroEls.statusEl.addEventListener("change", aplicarFiltrosLocais);
+  if (filtroEls.btnLimpar) filtroEls.btnLimpar.addEventListener("click", limparTodosFiltros);
 
-  if (buscaEl) buscaEl.addEventListener("input", agendarFiltro);
-  if (loteEl) loteEl.addEventListener("change", carregarLeads);
-  if (nichoEl) nichoEl.addEventListener("change", carregarLeads);
-  if (siteEl) siteEl.addEventListener("change", carregarLeads);
-  if (statusEl) statusEl.addEventListener("change", carregarLeads);
-
-  // Atualiza contador da fila em background e abre aba certa via ?aba=fila
   const abaInicial = new URLSearchParams(window.location.search).get("aba");
   if (abaInicial === "fila") {
     ativarAba("fila");
@@ -412,9 +402,7 @@
     fetch("/api/sheets/leads")
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        if (countFilaEl && typeof data.total_leads === "number") {
-          countFilaEl.textContent = String(data.total_leads);
-        }
+        if (countFilaEl && typeof data.total_leads === "number") countFilaEl.textContent = String(data.total_leads);
       })
       .catch(function () {});
   }
