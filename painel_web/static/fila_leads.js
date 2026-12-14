@@ -6,6 +6,7 @@
   const countFilaEl = document.getElementById("tab-count-fila");
 
   const formCfg = document.getElementById("form-sheets-config");
+  const btnToggleCfg = document.getElementById("btn-toggle-sheets-config");
   const inputUrl = document.getElementById("input-sheets-url");
   const btnSalvarUrl = document.getElementById("btn-salvar-sheets-url");
   const btnRecarregar = document.getElementById("btn-recarregar-sheets");
@@ -19,11 +20,16 @@
     loteEl: document.getElementById("filtro-lote-sheets"),
     nichoEl: document.getElementById("filtro-nicho-sheets"),
     siteEl: document.getElementById("filtro-site-sheets"),
-    statusEl: document.getElementById("filtro-status-sheets"),
     btnLimpar: document.getElementById("btn-limpar-filtros-sheets"),
-    loteStrip: document.getElementById("lote-quick-strip"),
-    ocultarWrap: document.getElementById("status-ocultar-wrap"),
-    ocultarStrip: document.getElementById("status-ocultar-strip"),
+    statusBtn: document.getElementById("btn-status-popover"),
+    statusLabelEl: document.getElementById("btn-status-label"),
+    statusPopover: document.getElementById("status-popover"),
+    statusTodosBtn: document.getElementById("btn-status-todos"),
+    statusNenhumBtn: document.getElementById("btn-status-nenhum"),
+    statusCountEl: document.getElementById("status-popover-count"),
+    statusBuscaEl: document.getElementById("busca-status-popover"),
+    statusChecklist: document.getElementById("status-checklist"),
+    statusFecharBtn: document.getElementById("btn-status-fechar"),
   };
 
   if (!tabBtns.length || !tabSalvos || !tabFila) return;
@@ -90,9 +96,9 @@
   function limparTodosFiltros() {
     if (filtroEls.buscaEl) filtroEls.buscaEl.value = "";
     if (filtroEls.loteEl) filtroEls.loteEl.value = "";
-    if (filtroEls.statusEl) filtroEls.statusEl.value = "";
     if (filtroEls.siteEl) filtroEls.siteEl.value = "";
     if (filtroEls.nichoEl) filtroEls.nichoEl.value = "";
+    if (filtroEls.statusBuscaEl) filtroEls.statusBuscaEl.value = "";
     ocultosSet.clear();
     if (filtrosMod) filtrosMod.salvarOcultos(ocultosSet);
     aplicarFiltrosLocais();
@@ -288,9 +294,8 @@
     if (!dadosBrutos) return;
     const todos = Array.isArray(dadosBrutos.leads) ? dadosBrutos.leads : [];
     if (filtrosMod) {
-      filtrosMod.atualizarEstadoVisual(filtroEls, ocultosSet);
-      filtrosMod.renderizarAtalhosLote(filtroEls, dadosBrutos, aplicarFiltrosLocais);
-      filtrosMod.renderizarOcultarStatus(filtroEls, dadosBrutos, ocultosSet, aplicarFiltrosLocais);
+      filtrosMod.atualizarEstadoVisual(filtroEls, dadosBrutos, ocultosSet);
+      filtrosMod.renderizarChecklistStatus(filtroEls, dadosBrutos, ocultosSet, aplicarFiltrosLocais);
     }
     const filtrados = filtrosMod ? filtrosMod.filtrarLeads(filtroEls, todos, ocultosSet) : todos;
     renderizarTabela(dadosBrutos, filtrados);
@@ -318,15 +323,33 @@
     }
   }
 
+  function definirBarraLinkVisivel(visivel) {
+    if (!formCfg) return;
+    formCfg.hidden = !visivel;
+    if (btnToggleCfg) btnToggleCfg.setAttribute("aria-expanded", visivel ? "true" : "false");
+  }
+
   async function carregarConfigELeads() {
     try {
       const resp = await fetch("/api/sheets/config");
       const cfg = await resp.json();
-      if (cfg.ok && inputUrl && cfg.sheets_url) inputUrl.value = cfg.sheets_url;
+      if (cfg.ok && inputUrl && cfg.sheets_url) {
+        inputUrl.value = cfg.sheets_url;
+        definirBarraLinkVisivel(false);
+      } else {
+        definirBarraLinkVisivel(true);
+      }
     } catch (_err) {
       // Segue para carregar leads
     }
     await carregarLeads();
+  }
+
+  if (btnToggleCfg && formCfg) {
+    btnToggleCfg.addEventListener("click", function () {
+      definirBarraLinkVisivel(formCfg.hidden);
+      if (!formCfg.hidden && inputUrl) inputUrl.focus();
+    });
   }
 
   if (formCfg) {
@@ -346,6 +369,7 @@
           return;
         }
         if (inputUrl && data.sheets_url) inputUrl.value = data.sheets_url;
+        if (data.sheets_url) definirBarraLinkVisivel(false);
         mostrarFeedback("alert-ok", data.sheets_url ? "Link do Google Sheets salvo! Sincronizando fila..." : "Link removido.");
         await carregarLeads();
       } catch (_err) {
@@ -392,8 +416,10 @@
   if (filtroEls.loteEl) filtroEls.loteEl.addEventListener("change", aplicarFiltrosLocais);
   if (filtroEls.nichoEl) filtroEls.nichoEl.addEventListener("change", aplicarFiltrosLocais);
   if (filtroEls.siteEl) filtroEls.siteEl.addEventListener("change", aplicarFiltrosLocais);
-  if (filtroEls.statusEl) filtroEls.statusEl.addEventListener("change", aplicarFiltrosLocais);
   if (filtroEls.btnLimpar) filtroEls.btnLimpar.addEventListener("click", limparTodosFiltros);
+  if (filtrosMod) {
+    filtrosMod.vincularPopoverStatus(filtroEls, function () { return dadosBrutos; }, ocultosSet, aplicarFiltrosLocais);
+  }
 
   const abaInicial = new URLSearchParams(window.location.search).get("aba");
   if (abaInicial === "fila") {

@@ -1,5 +1,5 @@
 <section id="aba-fila-planilha" class="panel aba-painel" hidden aria-label="Fila da Planilha de Prospecção">
-  <div class="build-bar" style="margin-bottom: 14px;">
+  <div class="build-bar" style="margin-bottom: 10px;">
     <div>
       <h2 class="panel-title">Fila da Planilha (Google Sheets / CSV)</h2>
       <p class="panel-sub" style="margin-bottom: 0;">
@@ -12,6 +12,9 @@
         Subir CSV offline
         <input id="input-csv-offline" type="file" accept=".csv" hidden>
       </label>
+      <button id="btn-toggle-sheets-config" type="button" class="btn btn-sm" aria-expanded="false" aria-controls="form-sheets-config">
+        Link da planilha
+      </button>
     </div>
   </div>
 
@@ -35,25 +38,52 @@
         id="busca-leads-sheets"
         class="sheets-search-input"
         type="text"
-        placeholder="Buscar empresa, dono, cidade, subnicho..."
+        placeholder="Buscar empresa, dono, cidade..."
         aria-label="Buscar leads da planilha"
       >
       <select id="filtro-lote-sheets" class="sheets-filter-select" aria-label="Filtrar por lote de prospecção">
         <option value="">Lote: Todos</option>
       </select>
-      <select id="filtro-status-sheets" class="sheets-filter-select" aria-label="Filtrar por status na fila">
-        <option value="">Status: Todos</option>
-        <option value="novo">Novos (não salvos)</option>
-        <option value="salvo">Já salvos no painel</option>
-        <option value="em negociação">Em negociação</option>
-        <option value="aguardando">Aguardando pagamento</option>
-        <option value="sem interesse">Sem interesse</option>
-      </select>
+      <div class="status-dropdown">
+        <button
+          id="btn-status-popover"
+          type="button"
+          class="status-trigger"
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-controls="status-popover"
+        >
+          <span id="btn-status-label" class="status-trigger-txt">Status: Todos</span>
+          <span class="status-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="status-popover" class="status-popover" hidden>
+          <div class="status-popover-head">
+            <div class="status-popover-actions">
+              <button id="btn-status-todos" type="button" class="status-link-btn">Selecionar todos</button>
+              <span class="meta-sep">·</span>
+              <button id="btn-status-nenhum" type="button" class="status-link-btn">Limpar</button>
+            </div>
+            <span id="status-popover-count" class="status-popover-count tabular"></span>
+          </div>
+          <input
+            id="busca-status-popover"
+            class="status-popover-search"
+            type="text"
+            placeholder="Buscar status..."
+            aria-label="Buscar status na lista"
+          >
+          <div id="status-checklist" class="status-checklist" role="group" aria-label="Selecionar status visíveis"></div>
+          <div class="status-popover-foot">
+            <span class="status-popover-hint">Desmarque para ocultar da lista</span>
+            <button id="btn-status-fechar" type="button" class="btn btn-sm btn-primary status-close-btn">OK</button>
+          </div>
+        </div>
+      </div>
       <select id="filtro-site-sheets" class="sheets-filter-select" aria-label="Filtrar por presença de site">
         <option value="">Site: Todos</option>
         <option value="não">Sem site (Não)</option>
+        <option value="só instagram">Só Instagram</option>
         <option value="site ruim">Site Ruim</option>
-        <option value="instagram">Só Instagram</option>
         <option value="sim">Já tem site (Sim)</option>
       </select>
       <select id="filtro-nicho-sheets" class="sheets-filter-select" aria-label="Filtrar por nicho">
@@ -65,14 +95,6 @@
       <button id="btn-limpar-filtros-sheets" type="button" class="btn btn-sm sheets-clear-btn" hidden>
         Limpar
       </button>
-    </div>
-
-    <div class="sheets-quick-bars">
-      <div id="lote-quick-strip" class="lote-strip" role="group" aria-label="Atalho rápido de lotes de prospecção" hidden></div>
-      <div id="status-ocultar-wrap" class="sheets-exclude-row" hidden>
-        <span class="sheets-exclude-label">Ocultar:</span>
-        <div id="status-ocultar-strip" class="sheets-exclude-strip" role="group" aria-label="Ocultar leads por status"></div>
-      </div>
     </div>
   </div>
 

@@ -1,7 +1,19 @@
-/* Filtros instantâneos, contagem de lotes, atalhos rápidos e ocultação múltipla de status */
+/* Filtros instantâneos estilo Excel/Sheets (checklist multi-status, lote, site e nicho) */
 (function () {
   const STORAGE_OCULTOS_KEY = "sgs_fila_ocultar_status_v1";
   const CHAVE_VAZIO = "__vazio__";
+
+  const ORDEM_FUNIL = [
+    "novo",
+    "mensagem enviada",
+    "nao atendeu",
+    "retornar pro dono",
+    "previa enviada",
+    "em negociacao",
+    "aguardando pagamento",
+    "fechado",
+    "sem interesse",
+  ];
 
   function normTexto(txt) {
     return String(txt || "")
@@ -55,26 +67,24 @@
     return mapa;
   }
 
-  function prioridadeOcultar(chave) {
-    if (chave.includes("sem interesse") || chave.includes("recus") || chave.includes("nao quer")) return 0;
-    if (chave === CHAVE_VAZIO || chave === "nada") return 1;
-    if (chave.includes("perdid") || chave.includes("descart") || chave.includes("fechado") || chave.includes("vendido")) return 2;
-    return 3;
-  }
-
-  function coletarStatusOcultaveis(leads) {
+  function coletarStatusDisponiveis(leads) {
     const mapa = new Map();
     for (const lead of leads) {
       const chave = statusChaveLead(lead);
-      const rotulo = chave === CHAVE_VAZIO ? "Sem status (vazio)" : String(lead.status_planilha || "").trim();
+      const rotulo = chave === CHAVE_VAZIO ? "(Em branco)" : String(lead.status_planilha || "").trim();
       const atual = mapa.get(chave);
       if (atual) atual.qtd += 1;
       else mapa.set(chave, { key: chave, label: rotulo, qtd: 1 });
     }
     return Array.from(mapa.values()).sort(function (a, b) {
-      const pa = prioridadeOcultar(a.key);
-      const pb = prioridadeOcultar(b.key);
-      return pa !== pb ? pa - pb : b.qtd - a.qtd;
+      if (a.key === CHAVE_VAZIO) return 1;
+      if (b.key === CHAVE_VAZIO) return -1;
+      const ia = ORDEM_FUNIL.indexOf(a.key);
+      const ib = ORDEM_FUNIL.indexOf(b.key);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.label.localeCompare(b.label, "pt-BR");
     });
   }
 
@@ -113,23 +123,10 @@
       })
     );
 
-    const statusMap = new Map();
-    for (const lead of todosLeads) {
-      const st = (lead.status_planilha || "").trim();
-      const k = normTexto(st);
-      if (st && k !== "novo" && k !== "salvo" && !statusMap.has(k)) statusMap.set(k, st);
-    }
-    const statusItens = [
-      { value: "novo", label: "Novos (não salvos)" },
-      { value: "salvo", label: "Já salvos no painel" },
-    ];
-    for (const st of statusMap.values()) statusItens.push({ value: st, label: st });
-    preencherSelect(els.statusEl, "Status: Todos", statusItens);
-
     const sitePadrao = [
       { value: "não", label: "Sem site (Não)" },
+      { value: "só instagram", label: "Só Instagram" },
       { value: "site ruim", label: "Site Ruim" },
-      { value: "instagram", label: "Só Instagram" },
       { value: "sim", label: "Já tem site (Sim)" },
     ];
     for (const lead of todosLeads) {
@@ -142,86 +139,162 @@
       if (ts && !jaCoberto) sitePadrao.push({ value: ts, label: ts });
     }
     preencherSelect(els.siteEl, "Site: Todos", sitePadrao);
-  }
 
-  function renderizarAtalhosLote(els, payload, onChange) {
-    if (!els.loteStrip || !payload) return;
-    const todosLeads = Array.isArray(payload.leads) ? payload.leads : [];
-    const lotes = Array.isArray(payload.lotes_disponiveis) ? payload.lotes_disponiveis.filter(Boolean) : [];
-    els.loteStrip.textContent = "";
-
-    if (!lotes.length) {
-      els.loteStrip.hidden = true;
-      return;
-    }
-
-    els.loteStrip.hidden = false;
-    const contLote = contarPorLote(todosLeads);
-    const atual = els.loteEl ? els.loteEl.value : "";
-
-    function criarBotao(valor, texto, qtd, extraClasse) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "lote-btn" + (extraClasse ? " " + extraClasse : "") + (atual === valor ? " ativo" : "");
-      btn.setAttribute("aria-pressed", atual === valor ? "true" : "false");
-      btn.appendChild(criarTexto("span", texto));
-      btn.appendChild(criarTexto("span", String(qtd), "lote-btn-count"));
-      btn.addEventListener("click", function () {
-        if (els.loteEl) els.loteEl.value = valor;
-        onChange();
-      });
-      return btn;
-    }
-
-    els.loteStrip.appendChild(criarBotao("", "Todos", todosLeads.length, ""));
-    for (const nomeLote of lotes) {
-      const qtd = contLote.get(normTexto(nomeLote)) || 0;
-      const cls = /atrasado|retomar/i.test(nomeLote) ? "atrasado" : (/hoje/i.test(nomeLote) ? "hoje" : "");
-      els.loteStrip.appendChild(criarBotao(nomeLote, nomeLote, qtd, cls));
+    if (els.nichoEl) {
+      const nichoMap = new Map();
+      for (const opt of Array.from(els.nichoEl.options)) {
+        if (!opt.value) continue;
+        nichoMap.set(normTexto(opt.value), { value: opt.value, label: opt.textContent.trim() });
+      }
+      for (const lead of todosLeads) {
+        const n = (lead.nicho || "").trim();
+        const k = normTexto(n);
+        if (n && !nichoMap.has(k)) nichoMap.set(k, { value: n, label: n });
+      }
+      preencherSelect(els.nichoEl, "Nicho: Todos", Array.from(nichoMap.values()));
     }
   }
 
-  function renderizarOcultarStatus(els, payload, ocultosSet, onChange) {
-    if (!els.ocultarWrap || !els.ocultarStrip || !payload) return;
-    const todosLeads = Array.isArray(payload.leads) ? payload.leads : [];
-    const opcoes = coletarStatusOcultaveis(todosLeads);
-    els.ocultarStrip.textContent = "";
-
-    if (!opcoes.length) {
-      els.ocultarWrap.hidden = true;
-      return;
-    }
-
-    els.ocultarWrap.hidden = false;
+  function contarOcultosRelevantes(opcoes, ocultosSet) {
+    let qtd = 0;
     for (const item of opcoes) {
-      const oculto = ocultosSet.has(item.key);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "ocultar-btn" + (oculto ? " ativo" : "");
-      btn.setAttribute("aria-pressed", oculto ? "true" : "false");
-      btn.title = oculto ? "Clique para voltar a mostrar este status" : "Clique para ocultar leads com este status";
-      btn.appendChild(criarTexto("span", (oculto ? "× " : "") + item.label));
-      btn.appendChild(criarTexto("span", String(item.qtd), "lote-btn-count"));
-      btn.addEventListener("click", function () {
-        if (ocultosSet.has(item.key)) ocultosSet.delete(item.key);
+      if (ocultosSet.has(item.key)) qtd += 1;
+    }
+    return qtd;
+  }
+
+  function renderizarChecklistStatus(els, payload, ocultosSet, onChange) {
+    if (!els.statusChecklist || !payload) return;
+    const todosLeads = Array.isArray(payload.leads) ? payload.leads : [];
+    const opcoes = coletarStatusDisponiveis(todosLeads);
+    const buscaSt = normTexto(els.statusBuscaEl ? els.statusBuscaEl.value : "");
+    const scrollAnterior = els.statusChecklist.scrollTop;
+
+    els.statusChecklist.textContent = "";
+
+    const visiveisLista = [];
+    const marcadosLista = [];
+    let qtdOcultos = 0;
+
+    for (const item of opcoes) {
+      const marcado = !ocultosSet.has(item.key);
+      if (marcado) marcadosLista.push(item.label);
+      else qtdOcultos += 1;
+      if (!buscaSt || normTexto(item.label).includes(buscaSt)) visiveisLista.push({ item: item, marcado: marcado });
+    }
+
+    for (const entry of visiveisLista) {
+      const item = entry.item;
+      const marcado = entry.marcado;
+
+      const row = document.createElement("label");
+      row.className = "status-opt" + (marcado ? "" : " oculto");
+
+      const left = document.createElement("span");
+      left.className = "status-opt-left";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = marcado;
+      cb.addEventListener("change", function () {
+        if (cb.checked) ocultosSet.delete(item.key);
         else ocultosSet.add(item.key);
         salvarOcultos(ocultosSet);
         onChange();
       });
-      els.ocultarStrip.appendChild(btn);
+      left.appendChild(cb);
+      left.appendChild(criarTexto("span", item.label, "status-opt-name"));
+      row.appendChild(left);
+      row.appendChild(criarTexto("span", String(item.qtd), "status-opt-count"));
+      els.statusChecklist.appendChild(row);
+    }
+
+    if (!visiveisLista.length) {
+      els.statusChecklist.appendChild(
+        criarTexto("div", opcoes.length ? "Nenhum status encontrado." : "Nenhum status carregado.", "lead-sub status-empty")
+      );
+    }
+    els.statusChecklist.scrollTop = scrollAnterior;
+
+    if (els.statusCountEl) {
+      els.statusCountEl.textContent = opcoes.length ? (marcadosLista.length + "/" + opcoes.length) : "";
+    }
+
+    if (els.statusLabelEl && els.statusBtn) {
+      const total = opcoes.length;
+      const filtrando = total > 0 && qtdOcultos > 0;
+      els.statusBtn.classList.toggle("ativo", filtrando);
+      if (!filtrando) {
+        els.statusLabelEl.textContent = "Status: Todos";
+      } else if (marcadosLista.length === 0) {
+        els.statusLabelEl.textContent = "Status: Nenhum";
+      } else if (marcadosLista.length === 1) {
+        els.statusLabelEl.textContent = "Status: " + marcadosLista[0];
+      } else {
+        els.statusLabelEl.textContent = "Status: " + marcadosLista.length + "/" + total + " (-" + qtdOcultos + ")";
+      }
     }
   }
 
-  function atualizarEstadoVisual(els, ocultosSet) {
+  function vincularPopoverStatus(els, getPayload, ocultosSet, onChange) {
+    if (!els.statusBtn || !els.statusPopover) return;
+    function setAberto(aberto) {
+      els.statusPopover.hidden = !aberto;
+      els.statusBtn.setAttribute("aria-expanded", aberto ? "true" : "false");
+      if (aberto && els.statusBuscaEl) els.statusBuscaEl.focus();
+    }
+    els.statusBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setAberto(els.statusPopover.hidden);
+    });
+    if (els.statusFecharBtn) {
+      els.statusFecharBtn.addEventListener("click", function () {
+        setAberto(false);
+      });
+    }
+    if (els.statusTodosBtn) {
+      els.statusTodosBtn.addEventListener("click", function () {
+        ocultosSet.clear();
+        salvarOcultos(ocultosSet);
+        onChange();
+      });
+    }
+    if (els.statusNenhumBtn) {
+      els.statusNenhumBtn.addEventListener("click", function () {
+        const payload = getPayload();
+        const leads = payload && Array.isArray(payload.leads) ? payload.leads : [];
+        for (const item of coletarStatusDisponiveis(leads)) ocultosSet.add(item.key);
+        salvarOcultos(ocultosSet);
+        onChange();
+      });
+    }
+    if (els.statusBuscaEl) {
+      els.statusBuscaEl.addEventListener("input", function () {
+        renderizarChecklistStatus(els, getPayload(), ocultosSet, onChange);
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      if (!els.statusPopover.hidden && !els.statusPopover.contains(ev.target) && !els.statusBtn.contains(ev.target)) {
+        setAberto(false);
+      }
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !els.statusPopover.hidden) setAberto(false);
+    });
+  }
+
+  function atualizarEstadoVisual(els, payload, ocultosSet) {
     let ativos = 0;
-    for (const sel of [els.loteEl, els.statusEl, els.siteEl, els.nichoEl]) {
+    for (const sel of [els.loteEl, els.siteEl, els.nichoEl]) {
       if (!sel) continue;
       const ligado = Boolean(sel.value);
       sel.classList.toggle("ativo", ligado);
       if (ligado) ativos += 1;
     }
     if (els.buscaEl && els.buscaEl.value.trim()) ativos += 1;
-    if (ocultosSet && ocultosSet.size > 0) ativos += ocultosSet.size;
+    const todosLeads = payload && Array.isArray(payload.leads) ? payload.leads : [];
+    const opcoes = coletarStatusDisponiveis(todosLeads);
+    if (ocultosSet && contarOcultosRelevantes(opcoes, ocultosSet) > 0) ativos += 1;
+
     if (els.btnLimpar) {
       els.btnLimpar.hidden = ativos === 0;
       els.btnLimpar.textContent = ativos > 1 ? "Limpar (" + ativos + ")" : "Limpar";
@@ -233,31 +306,23 @@
     const loteF = normTexto(els.loteEl ? els.loteEl.value : "");
     const nichoF = normTexto(els.nichoEl ? els.nichoEl.value : "");
     const siteF = normTexto(els.siteEl ? els.siteEl.value : "");
-    const statusF = normTexto(els.statusEl ? els.statusEl.value : "");
     const loteExato = Boolean(loteF) && leads.some(function (it) { return normTexto(it.lote_prospeccao) === loteF; });
 
     return leads.filter(function (lead) {
       if (ocultosSet && ocultosSet.size > 0) {
         const chaveSt = statusChaveLead(lead);
-        const chaveLocal = normTexto(lead.status_venda_local);
-        if (ocultosSet.has(chaveSt) || (chaveLocal && ocultosSet.has(chaveLocal))) return false;
+        if (ocultosSet.has(chaveSt)) return false;
       }
       if (nichoF && normTexto(lead.nicho) !== nichoF) return false;
-      if (siteF && !normTexto(lead.tem_site).includes(siteF)) return false;
+      if (siteF) {
+        const tsNorm = normTexto(lead.tem_site);
+        if (!tsNorm || !tsNorm.includes(siteF)) return false;
+      }
       if (loteF) {
         const lLead = normTexto(lead.lote_prospeccao);
         if (!lLead) return false;
         if (loteExato && lLead !== loteF) return false;
         if (!loteExato && !lLead.includes(loteF)) return false;
-      }
-      if (statusF) {
-        if (statusF === "salvo" && !lead.ja_salvo) return false;
-        if (statusF === "novo" && lead.ja_salvo) return false;
-        if (statusF !== "salvo" && statusF !== "novo") {
-          const stPlan = normTexto(lead.status_planilha);
-          const stLocal = normTexto(lead.status_venda_local);
-          if (!stPlan.includes(statusF) && !stLocal.includes(statusF)) return false;
-        }
       }
       if (termo) {
         const blob = normTexto([
@@ -276,9 +341,10 @@
     CHAVE_VAZIO: CHAVE_VAZIO,
     carregarOcultosSalvos: carregarOcultosSalvos,
     salvarOcultos: salvarOcultos,
+    coletarStatusDisponiveis: coletarStatusDisponiveis,
     sincronizarOpcoes: sincronizarOpcoes,
-    renderizarAtalhosLote: renderizarAtalhosLote,
-    renderizarOcultarStatus: renderizarOcultarStatus,
+    renderizarChecklistStatus: renderizarChecklistStatus,
+    vincularPopoverStatus: vincularPopoverStatus,
     atualizarEstadoVisual: atualizarEstadoVisual,
     filtrarLeads: filtrarLeads,
   };

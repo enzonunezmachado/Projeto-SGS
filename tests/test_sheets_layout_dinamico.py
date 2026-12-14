@@ -168,14 +168,14 @@ class TestSheetsLayoutDinamico(unittest.TestCase):
     def test_guardrails_ui_e_arquivos_abaixo_de_500_linhas(self) -> None:
         template_html = (BASE_DIR / "painel_web" / "templates" / "_home_fila_leads.html").read_text(encoding="utf-8")
         self.assertIn('id="filtro-lote-sheets"', template_html)
-        self.assertIn('id="lote-quick-strip"', template_html)
+        self.assertIn('id="btn-status-popover"', template_html)
         self.assertIn('id="btn-limpar-filtros-sheets"', template_html)
-        self.assertIn('id="status-ocultar-strip"', template_html)
+        self.assertIn('id="status-checklist"', template_html)
 
         fila_js = (BASE_DIR / "painel_web" / "static" / "fila_leads.js").read_text(encoding="utf-8")
         filtros_js = (BASE_DIR / "painel_web" / "static" / "fila_leads_filtros.js").read_text(encoding="utf-8")
         self.assertIn("filtro-lote-sheets", fila_js)
-        self.assertIn("lote-quick-strip", fila_js)
+        self.assertIn("btn-status-popover", fila_js)
         self.assertIn('"Abrir WhatsApp"', fila_js)
         self.assertIn('"Google Maps"', fila_js)
         for proibido in ("innerHTML", "outerHTML", "document.write"):
