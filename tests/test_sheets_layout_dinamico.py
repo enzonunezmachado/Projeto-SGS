@@ -165,6 +165,47 @@ class TestSheetsLayoutDinamico(unittest.TestCase):
             ],
         )
 
+    def test_url_web_whatsapp_preservada_exata_e_status_mensagem_enviada(self) -> None:
+        headers = [
+            "ID",
+            "Empresa",
+            "Status",
+            "WhatsApp do Dono",
+            "Abrir WhatsApp",
+            "URL WhatsApp",
+        ]
+        url_web_1 = "https://web.whatsapp.com/send?phone=5511999998888&text=Ol%C3%A1%20Forjasul"
+        url_web_2 = "https://web.whatsapp.com/send?phone=5511977776666&text=Oi%20Metal"
+        rows = [
+            ["10", "Serralheria Forjasul", "Mensagem enviada", "(11) 99999-8888", "Abrir WhatsApp", url_web_1],
+            ["11", "Serralheria Metal", "Novo", "(11) 97777-6666", url_web_2, ""],
+            ["12", "Serralheria Texto", "Retornar pro dono", "(11) 96666-5555", "Abrir WhatsApp", ""],
+        ]
+        leads, _ = parsear_csv_leads(_csv_bytes(headers, rows))
+        self.assertEqual(len(leads), 3)
+        l1, l2, l3 = leads
+        self.assertEqual(l1.status_planilha, "Mensagem enviada")
+        self.assertEqual(l1.whatsapp_abordagem_url, url_web_1)
+        self.assertNotIn("wa.me", l1.whatsapp_abordagem_url or "")
+        self.assertEqual(l2.whatsapp_abordagem_url, url_web_2)
+        self.assertNotIn("wa.me", l2.whatsapp_abordagem_url or "")
+        self.assertTrue((l3.whatsapp_abordagem_url or "").startswith("https://wa.me/5511966665555?text="))
+
+        filtros_js = (BASE_DIR / "painel_web" / "static" / "fila_leads_filtros.js").read_text(encoding="utf-8")
+        funil_esperado = [
+            '"Novo"',
+            '"Mensagem enviada"',
+            '"Não atendeu"',
+            '"Retornar pro dono"',
+            '"Prévia enviada"',
+            '"Em negociação"',
+            '"Aguardando pagamento"',
+            '"Fechado"',
+            '"Sem interesse"',
+        ]
+        posicoes = [filtros_js.index(rotulo) for rotulo in funil_esperado]
+        self.assertEqual(posicoes, sorted(posicoes))
+
     def test_guardrails_ui_e_arquivos_abaixo_de_500_linhas(self) -> None:
         template_html = (BASE_DIR / "painel_web" / "templates" / "_home_fila_leads.html").read_text(encoding="utf-8")
         self.assertIn('id="filtro-lote-sheets"', template_html)

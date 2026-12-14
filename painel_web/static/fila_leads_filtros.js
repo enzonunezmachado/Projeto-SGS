@@ -3,17 +3,18 @@
   const STORAGE_OCULTOS_KEY = "sgs_fila_ocultar_status_v1";
   const CHAVE_VAZIO = "__vazio__";
 
-  const ORDEM_FUNIL = [
-    "novo",
-    "mensagem enviada",
-    "nao atendeu",
-    "retornar pro dono",
-    "previa enviada",
-    "em negociacao",
-    "aguardando pagamento",
-    "fechado",
-    "sem interesse",
+  const FUNIL_STATUS_PADRAO = [
+    { key: "novo", label: "Novo" },
+    { key: "mensagem enviada", label: "Mensagem enviada" },
+    { key: "nao atendeu", label: "Não atendeu" },
+    { key: "retornar pro dono", label: "Retornar pro dono" },
+    { key: "previa enviada", label: "Prévia enviada" },
+    { key: "em negociacao", label: "Em negociação" },
+    { key: "aguardando pagamento", label: "Aguardando pagamento" },
+    { key: "fechado", label: "Fechado" },
+    { key: "sem interesse", label: "Sem interesse" },
   ];
+  const ORDEM_FUNIL = FUNIL_STATUS_PADRAO.map(function (st) { return st.key; });
 
   function normTexto(txt) {
     return String(txt || "")
@@ -69,6 +70,9 @@
 
   function coletarStatusDisponiveis(leads) {
     const mapa = new Map();
+    for (const st of FUNIL_STATUS_PADRAO) {
+      mapa.set(st.key, { key: st.key, label: st.label, qtd: 0 });
+    }
     for (const lead of leads) {
       const chave = statusChaveLead(lead);
       const rotulo = chave === CHAVE_VAZIO ? "(Em branco)" : String(lead.status_planilha || "").trim();

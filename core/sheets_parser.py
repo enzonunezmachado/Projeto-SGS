@@ -146,7 +146,7 @@ def _norm_col(col: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", sem_acento(col)).strip()
 
 
-_COLUNAS_IGNORADAS = frozenset({"abrir whatsapp", "link google maps"})
+_COLUNAS_IGNORADAS = frozenset({"link google maps"})
 
 _CABECALHOS_LEADS_EXATOS: dict[str, str] = {
     "id": "planilha_id",
@@ -171,6 +171,7 @@ _CABECALHOS_LEADS_EXATOS: dict[str, str] = {
     "nicho": "nicho",
     "subnicho": "subnicho",
     "url whatsapp": "url_whatsapp",
+    "abrir whatsapp": "url_whatsapp_fallback",
     "url google maps": "url_maps",
 }
 
@@ -189,6 +190,7 @@ def _classificar_colunas(headers: list[str]) -> dict[str, list[int]]:
         "whatsapp_dono": [],
         "telefone": [],
         "url_whatsapp": [],
+        "url_whatsapp_fallback": [],
         "url_maps": [],
         "url_maps_fallback": [],
         "link_previa": [],
@@ -406,7 +408,9 @@ def parsear_csv_leads(raw_bytes: bytes) -> tuple[list[SheetLead], list[str]]:
         link_maps = _extrair_url_http_segura(row, grupos["url_maps"], max_len=1000) or _extrair_url_http_segura(
             row, grupos["url_maps_fallback"], max_len=1000
         )
-        url_wpp_planilha = _extrair_url_http_segura(row, grupos["url_whatsapp"], max_len=2000)
+        url_wpp_planilha = _extrair_url_http_segura(
+            row, grupos["url_whatsapp"], max_len=4000
+        ) or _extrair_url_http_segura(row, grupos["url_whatsapp_fallback"], max_len=4000)
         cidade, uf, bairro, endereco = _extrair_localizacao(
             _primeiro_valor(row, grupos["cidade_bairro"]),
             _primeiro_valor(row, grupos["bairro"]),
