@@ -22,6 +22,7 @@ from core.sheets_parser import (
     MAX_CSV_BYTES,
     MAX_LEADS_ROWS,
     SheetLead,
+    extrair_lotes_disponiveis,
     formatar_telefone_exibicao,
     gerar_slug_seguro,
     mapear_nicho,
@@ -60,6 +61,7 @@ __all__ = [
     "carregar_config_sheets",
     "carregar_leads_sincronizados",
     "cruzar_leads_com_workspace",
+    "extrair_lotes_disponiveis",
     "gerar_slug_seguro",
     "importar_lead_para_workspace",
     "mapear_nicho",
@@ -83,6 +85,7 @@ class SheetsSyncResult:
     total_leads: int = 0
     total_ja_salvos: int = 0
     colunas_detectadas: list[str] = field(default_factory=list)
+    lotes_disponiveis: list[str] = field(default_factory=list)
     leads: list[SheetLead] = field(default_factory=list)
     erro: Optional[str] = None
 
@@ -241,6 +244,7 @@ def carregar_leads_sincronizados(
         total_leads=len(cruzados),
         total_ja_salvos=sum(1 for item in cruzados if item.ja_salvo),
         colunas_detectadas=colunas,
+        lotes_disponiveis=extrair_lotes_disponiveis(cruzados),
         leads=cruzados,
         erro=erro,
     )

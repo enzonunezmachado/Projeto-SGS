@@ -16,6 +16,7 @@ from core.sheets_sync import (
     importar_lead_para_workspace,
     salvar_config_sheets,
     salvar_csv_offline,
+    sem_acento,
 )
 
 router = APIRouter()
@@ -25,6 +26,10 @@ def _base_dir(request: Request) -> Path:
     return Path(request.app.state.base_dir)
 
 
+def _norm_filtro(texto: str) -> str:
+    return " ".join(sem_acento(texto).split())
+
+
 def _filtrar_leads(
     leads: list[SheetLead],
     *,
@@ -32,20 +37,31 @@ def _filtrar_leads(
     nicho: str = "",
     status: str = "",
     tem_site: str = "",
+    lote: str = "",
 ) -> list[SheetLead]:
-    termo = (q or "").strip().lower()
-    nicho_f = (nicho or "").strip().lower()
-    status_f = (status or "").strip().lower()
-    tem_site_f = (tem_site or "").strip().lower()
+    termo = _norm_filtro(q)
+    nicho_f = _norm_filtro(nicho)
+    status_f = _norm_filtro(status)
+    tem_site_f = _norm_filtro(tem_site)
+    lote_f = _norm_filtro(lote)
+    lote_exato = bool(lote_f) and any(_norm_filtro(item.lote_prospeccao) == lote_f for item in leads)
 
     filtrados: list[SheetLead] = []
     for lead in leads:
-        if nicho_f and lead.nicho.lower() != nicho_f:
+        if nicho_f and _norm_filtro(lead.nicho) != nicho_f:
             continue
-        if tem_site_f and tem_site_f not in (lead.tem_site or "").lower():
+        if tem_site_f and tem_site_f not in _norm_filtro(lead.tem_site):
             continue
+        if lote_f:
+            lote_lead = _norm_filtro(lead.lote_prospeccao)
+            if not lote_lead:
+                continue
+            if lote_exato and lote_lead != lote_f:
+                continue
+            if not lote_exato and lote_f not in lote_lead:
+                continue
         if status_f:
-            st_alvo = (lead.status_venda_local or lead.status_planilha or "").lower()
+            st_alvo = _norm_filtro(lead.status_venda_local or lead.status_planilha)
             if status_f == "salvo" and not lead.ja_salvo:
                 continue
             if status_f == "novo" and lead.ja_salvo:
@@ -53,21 +69,30 @@ def _filtrar_leads(
             if status_f not in ("salvo", "novo") and status_f not in st_alvo:
                 continue
         if termo:
-            blob = " ".join(
-                [
-                    lead.nome,
-                    lead.nome_dono,
-                    lead.cidade,
-                    lead.bairro,
-                    lead.endereco,
-                    lead.nicho,
-                    lead.subnicho,
-                    lead.telefone_bruto,
-                    lead.tem_site,
-                    lead.alerta_followup,
-                    lead.status_planilha,
-                ]
-            ).lower()
+            blob = _norm_filtro(
+                " ".join(
+                    [
+                        lead.planilha_id,
+                        lead.nome,
+                        lead.nome_dono,
+                        lead.quem_atendeu,
+                        lead.lote_prospeccao,
+                        lead.cidade,
+                        lead.bairro,
+                        lead.endereco,
+                        lead.nicho,
+                        lead.subnicho,
+                        lead.telefone_bruto,
+                        lead.tem_site,
+                        lead.alerta_followup,
+                        lead.proximo_followup,
+                        lead.ultimo_contato,
+                        lead.valor_proposta,
+                        lead.status_planilha,
+                        lead.observacoes,
+                    ]
+                )
+            )
             if termo not in blob:
                 continue
         filtrados.append(lead)
@@ -108,10 +133,18 @@ async def api_listar_leads_sheets(
     nicho: str = "",
     status: str = "",
     tem_site: str = "",
+    lote: str = "",
 ) -> JSONResponse:
     """Recarrega a planilha online (ou CSV offline) e cruza com os clientes locais."""
     res = carregar_leads_sincronizados(base_dir=_base_dir(request))
-    leads_filtrados = _filtrar_leads(res.leads, q=q, nicho=nicho, status=status, tem_site=tem_site)
+    leads_filtrados = _filtrar_leads(
+        res.leads,
+        q=q,
+        nicho=nicho,
+        status=status,
+        tem_site=tem_site,
+        lote=lote,
+    )
     corpo = res.to_dict()
     corpo["leads"] = [lead.to_dict() for lead in leads_filtrados]
     corpo["total_filtrados"] = len(leads_filtrados)

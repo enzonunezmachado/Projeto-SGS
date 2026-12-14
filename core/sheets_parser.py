@@ -39,6 +39,8 @@ class SheetLead:
     nome: str
     nicho: str
     subnicho: str = ""
+    planilha_id: str = ""
+    lote_prospeccao: str = ""
     telefone_bruto: str = ""
     whatsapp_e164: Optional[str] = None
     link_maps: str = ""
@@ -50,10 +52,15 @@ class SheetLead:
     total_avaliacoes: Optional[int] = None
     tem_site: str = ""
     nome_dono: str = ""
+    quem_atendeu: str = ""
+    valor_proposta: str = ""
     link_previa: str = ""
+    ultimo_contato: str = ""
+    proximo_followup: str = ""
     alerta_followup: str = ""
     status_planilha: str = ""
     observacoes: str = ""
+    url_whatsapp_planilha: str = ""
     extras: dict[str, str] = field(default_factory=dict)
     ja_salvo: bool = False
     slug_local: Optional[str] = None
@@ -139,16 +146,51 @@ def _norm_col(col: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", sem_acento(col)).strip()
 
 
+_COLUNAS_IGNORADAS = frozenset({"abrir whatsapp", "link google maps"})
+
+_CABECALHOS_LEADS_EXATOS: dict[str, str] = {
+    "id": "planilha_id",
+    "empresa": "nome",
+    "status": "status",
+    "lote de prospeccao": "lote_prospeccao",
+    "link da previa": "link_previa",
+    "proximo follow up": "proximo_followup",
+    "alerta follow up": "alerta_followup",
+    "ultimo contato": "ultimo_contato",
+    "nome do dono": "nome_dono",
+    "whatsapp do dono": "whatsapp_dono",
+    "telefone maps": "telefone",
+    "valor proposta r": "valor_proposta",
+    "valor proposta": "valor_proposta",
+    "observacoes": "observacoes",
+    "quem atendeu": "quem_atendeu",
+    "tem site": "tem_site",
+    "nota google": "nota_google",
+    "avaliacoes": "total_avaliacoes",
+    "cidade bairro": "cidade_bairro",
+    "nicho": "nicho",
+    "subnicho": "subnicho",
+    "url whatsapp": "url_whatsapp",
+    "url google maps": "url_maps",
+}
+
+
 def _classificar_colunas(headers: list[str]) -> dict[str, list[int]]:
-    """Agrupa índices de colunas por papel semântico (suporta colunas múltiplas como Maps/WhatsApp)."""
+    """Mapeia colunas exclusivamente pelo nome do cabeçalho (Linha 1), nunca por índice fixo."""
     grupos: dict[str, list[int]] = {
+        "planilha_id": [],
         "nome": [],
         "nome_dono": [],
+        "quem_atendeu": [],
+        "valor_proposta": [],
+        "lote_prospeccao": [],
         "nicho": [],
         "subnicho": [],
         "whatsapp_dono": [],
         "telefone": [],
+        "url_whatsapp": [],
         "url_maps": [],
+        "url_maps_fallback": [],
         "link_previa": [],
         "cidade_bairro": [],
         "uf": [],
@@ -157,40 +199,59 @@ def _classificar_colunas(headers: list[str]) -> dict[str, list[int]]:
         "nota_google": [],
         "total_avaliacoes": [],
         "tem_site": [],
+        "ultimo_contato": [],
+        "proximo_followup": [],
         "alerta_followup": [],
         "status": [],
         "observacoes": [],
     }
     for idx, raw_col in enumerate(headers):
         norm = _norm_col(raw_col)
-        if not norm or norm == "id" or norm == "abrir whatsapp":
+        if not norm or norm in _COLUNAS_IGNORADAS:
             continue
-        if "dono" in norm and ("whatsapp" in norm or "zap" in norm or "tel" in norm):
+        chave_exata = _CABECALHOS_LEADS_EXATOS.get(norm)
+        if chave_exata:
+            grupos[chave_exata].append(idx)
+            continue
+
+        # Aliases flexíveis para CSVs genéricos / planilhas legadas (sempre por nome de cabeçalho)
+        if "url" in norm and any(k in norm for k in ("whatsapp", "wpp", "zap")):
+            grupos["url_whatsapp"].append(idx)
+        elif "lote" in norm and ("prospec" in norm or norm == "lote"):
+            grupos["lote_prospeccao"].append(idx)
+        elif "dono" in norm and any(k in norm for k in ("whatsapp", "zap", "tel")):
             grupos["whatsapp_dono"].append(idx)
         elif "dono" in norm and "nome" in norm:
             grupos["nome_dono"].append(idx)
+        elif "quem" in norm and "atendeu" in norm:
+            grupos["quem_atendeu"].append(idx)
+        elif "valor" in norm and "proposta" in norm:
+            grupos["valor_proposta"].append(idx)
         elif "previa" in norm and ("link" in norm or "url" in norm):
             grupos["link_previa"].append(idx)
         elif "maps" in norm or "gmaps" in norm or norm in ("link", "url"):
             if "telefone" in norm or "fone" in norm:
                 grupos["telefone"].append(idx)
             else:
-                grupos["url_maps"].append(idx)
+                grupos["url_maps_fallback"].append(idx)
         elif "subnicho" in norm:
             grupos["subnicho"].append(idx)
         elif any(k in norm for k in ("nicho", "categoria", "segmento", "ramo", "atividade")):
             grupos["nicho"].append(idx)
+        elif "ultimo" in norm and "contato" in norm:
+            grupos["ultimo_contato"].append(idx)
+        elif "proximo" in norm and "follow" in norm:
+            grupos["proximo_followup"].append(idx)
+        elif "alerta" in norm and "follow" in norm:
+            grupos["alerta_followup"].append(idx)
         elif any(k in norm for k in ("whatsapp", "wpp", "zap", "telefone", "celular", "fone", "tel", "contato")):
-            if "ultimo" not in norm:
-                grupos["telefone"].append(idx)
+            grupos["telefone"].append(idx)
         elif "nota" in norm:
             grupos["nota_google"].append(idx)
         elif "avaliac" in norm:
             grupos["total_avaliacoes"].append(idx)
         elif "tem site" in norm or norm == "site":
             grupos["tem_site"].append(idx)
-        elif "alerta" in norm and "follow" in norm:
-            grupos["alerta_followup"].append(idx)
         elif any(k in norm for k in ("status", "etapa", "situacao", "funil", "estagio")):
             grupos["status"].append(idx)
         elif any(k in norm for k in ("obs", "notas", "comentario", "detalhes")):
@@ -215,13 +276,13 @@ def _primeiro_valor(row: list[str], indices: list[int]) -> str:
     return ""
 
 
-def _extrair_url_maps_real(row: list[str], indices: list[int]) -> str:
-    """Prefere URL `http(s)://...` real (ex.: `URL Google Maps`) ignorando rótulos de fórmula."""
+def _extrair_url_http_segura(row: list[str], indices: list[int], *, max_len: int = 1000) -> str:
+    """Retorna primeira URL `http(s)://...` segura das colunas mapeadas, ignorando textos/rótulos."""
     for idx in indices:
         if idx < len(row):
             val = row[idx].strip()
-            if val.startswith(("http://", "https://")):
-                return val
+            if val.startswith(("http://", "https://")) and not any(ch in val for ch in ("\r", "\n")):
+                return val[:max_len]
     return ""
 
 
@@ -288,6 +349,30 @@ def _parse_int(raw: str) -> Optional[int]:
     return int(digs) if digs else None
 
 
+def _prioridade_lote(lote: str) -> int:
+    norm = sem_acento(lote)
+    if "atrasado" in norm or "retomar" in norm:
+        return 0
+    if "hoje" in norm:
+        return 1
+    if "amanha" in norm:
+        return 2
+    return 3
+
+
+def extrair_lotes_disponiveis(leads: list[SheetLead]) -> list[str]:
+    """Lista valores distintos de `Lote de Prospecção` ordenados por prioridade diária."""
+    vistos: dict[str, str] = {}
+    for lead in leads:
+        lote = (lead.lote_prospeccao or "").strip()
+        if not lote:
+            continue
+        chave = " ".join(sem_acento(lote).split())
+        if chave not in vistos:
+            vistos[chave] = lote
+    return sorted(vistos.values(), key=_prioridade_lote)
+
+
 def parsear_csv_leads(raw_bytes: bytes) -> tuple[list[SheetLead], list[str]]:
     """Converte bytes de CSV (`,` ou `;`, `utf-8-sig`) em lista resiliente de `SheetLead`."""
     if not raw_bytes or len(raw_bytes) > MAX_CSV_BYTES:
@@ -313,12 +398,15 @@ def parsear_csv_leads(raw_bytes: bytes) -> tuple[list[SheetLead], list[str]]:
         if not any(cell.strip() for cell in row):
             continue
 
-        nome = _primeiro_valor(row, grupos["nome"]) or (row[0].strip() if row else "")
+        nome = _primeiro_valor(row, grupos["nome"])
         if len(nome) < 2:
             continue
 
         tel_bruto, wa_e164 = _extrair_telefone_prioritario(row, grupos)
-        link_maps = _extrair_url_maps_real(row, grupos["url_maps"])
+        link_maps = _extrair_url_http_segura(row, grupos["url_maps"], max_len=1000) or _extrair_url_http_segura(
+            row, grupos["url_maps_fallback"], max_len=1000
+        )
+        url_wpp_planilha = _extrair_url_http_segura(row, grupos["url_whatsapp"], max_len=2000)
         cidade, uf, bairro, endereco = _extrair_localizacao(
             _primeiro_valor(row, grupos["cidade_bairro"]),
             _primeiro_valor(row, grupos["bairro"]),
@@ -334,11 +422,12 @@ def parsear_csv_leads(raw_bytes: bytes) -> tuple[list[SheetLead], list[str]]:
         for idx, col_nome in enumerate(cabecalhos):
             if idx not in indices_mapeados and idx < len(row):
                 v = row[idx].strip()
-                if col_nome and v and _norm_col(col_nome) not in ("id", "abrir whatsapp"):
+                if col_nome and v and _norm_col(col_nome) not in _COLUNAS_IGNORADAS:
                     extras[col_nome] = v
 
         chave_id = link_maps.lower() if link_maps else f"{sem_acento(nome)}|{wa_e164 or tel_bruto}|{sem_acento(cidade)}"
         lead_id = "sheet_" + hashlib.sha256(chave_id.encode("utf-8")).hexdigest()[:16]
+        url_wpp_final = url_wpp_planilha or montar_url_whatsapp_abordagem(nome[:60], cidade, wa_e164)
 
         leads.append(
             SheetLead(
@@ -347,9 +436,11 @@ def parsear_csv_leads(raw_bytes: bytes) -> tuple[list[SheetLead], list[str]]:
                 nome=nome[:60],
                 nicho=nicho,
                 subnicho=subnicho[:60],
+                planilha_id=_primeiro_valor(row, grupos["planilha_id"])[:40],
+                lote_prospeccao=_primeiro_valor(row, grupos["lote_prospeccao"])[:100],
                 telefone_bruto=tel_bruto[:30],
                 whatsapp_e164=wa_e164,
-                link_maps=link_maps[:320],
+                link_maps=link_maps,
                 cidade=cidade,
                 uf=uf,
                 bairro=bairro,
@@ -358,12 +449,17 @@ def parsear_csv_leads(raw_bytes: bytes) -> tuple[list[SheetLead], list[str]]:
                 total_avaliacoes=total_av,
                 tem_site=_primeiro_valor(row, grupos["tem_site"])[:30],
                 nome_dono=_primeiro_valor(row, grupos["nome_dono"])[:60],
+                quem_atendeu=_primeiro_valor(row, grupos["quem_atendeu"])[:60],
+                valor_proposta=_primeiro_valor(row, grupos["valor_proposta"])[:40],
                 link_previa=_primeiro_valor(row, grupos["link_previa"])[:240],
-                alerta_followup=_primeiro_valor(row, grupos["alerta_followup"])[:30],
+                ultimo_contato=_primeiro_valor(row, grupos["ultimo_contato"])[:40],
+                proximo_followup=_primeiro_valor(row, grupos["proximo_followup"])[:40],
+                alerta_followup=_primeiro_valor(row, grupos["alerta_followup"])[:40],
                 status_planilha=_primeiro_valor(row, grupos["status"])[:40],
                 observacoes=_primeiro_valor(row, grupos["observacoes"])[:400],
+                url_whatsapp_planilha=url_wpp_planilha,
                 extras=extras,
-                whatsapp_abordagem_url=montar_url_whatsapp_abordagem(nome[:60], cidade, wa_e164),
+                whatsapp_abordagem_url=url_wpp_final,
             )
         )
 

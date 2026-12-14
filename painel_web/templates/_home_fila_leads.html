@@ -34,9 +34,12 @@
       id="busca-leads-sheets"
       class="search-input"
       type="text"
-      placeholder="Buscar empresa, dono, rua, cidade ou subnicho..."
+      placeholder="Buscar empresa, dono, lote, cidade ou subnicho..."
       aria-label="Buscar leads da planilha"
     >
+    <select id="filtro-lote-sheets" class="filter-select" aria-label="Filtrar por lote de prospecção">
+      <option value="">Lote: Todos</option>
+    </select>
     <select id="filtro-nicho-sheets" class="filter-select" aria-label="Filtrar por nicho">
       <option value="">Nicho: Todos</option>
       {% for n in nichos %}

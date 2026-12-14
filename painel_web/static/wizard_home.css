@@ -96,6 +96,31 @@
 .site-flag-oportunidade { color: var(--accent); font-weight: 600; font-size: 12.5px; }
 .site-flag-neutro { color: var(--muted); font-size: 12.5px; }
 
+.lote-badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lote-badge-hoje {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.lote-badge-atrasado {
+  border-color: var(--err-border);
+  background: var(--err-bg);
+  color: var(--err);
+}
+
 /* Fluxo psicológico do Wizard (display: contents no form mantém 1 formulário único e ordem livre) */
 .wizard-flow {
   display: flex;

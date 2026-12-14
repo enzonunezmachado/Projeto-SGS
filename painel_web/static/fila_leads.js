@@ -15,6 +15,7 @@
   const tbody = document.getElementById("tbody-fila-leads");
 
   const buscaEl = document.getElementById("busca-leads-sheets");
+  const loteEl = document.getElementById("filtro-lote-sheets");
   const nichoEl = document.getElementById("filtro-nicho-sheets");
   const siteEl = document.getElementById("filtro-site-sheets");
   const statusEl = document.getElementById("filtro-status-sheets");
@@ -74,6 +75,35 @@
     return typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"));
   }
 
+  function atualizarOpcoesLote(lotes) {
+    if (!loteEl) return;
+    const selecionado = loteEl.value;
+    const lista = Array.isArray(lotes) ? lotes.filter(Boolean) : [];
+    loteEl.textContent = "";
+
+    const optTodos = document.createElement("option");
+    optTodos.value = "";
+    optTodos.textContent = "Lote: Todos";
+    loteEl.appendChild(optTodos);
+
+    for (const nomeLote of lista) {
+      const opt = document.createElement("option");
+      opt.value = nomeLote;
+      opt.textContent = nomeLote;
+      loteEl.appendChild(opt);
+    }
+
+    if (selecionado && lista.includes(selecionado)) {
+      loteEl.value = selecionado;
+    }
+  }
+
+  function classeBadgeLote(lote) {
+    if (/atrasado|retomar/i.test(lote)) return "lote-badge lote-badge-atrasado";
+    if (/hoje/i.test(lote)) return "lote-badge lote-badge-hoje";
+    return "lote-badge";
+  }
+
   async function importarEAbrir(lead, btn) {
     mostrarFeedback("", "");
     btn.disabled = true;
@@ -107,6 +137,8 @@
     if (!tbody) return;
     tbody.textContent = "";
 
+    atualizarOpcoesLote(payload.lotes_disponiveis);
+
     const leads = Array.isArray(payload.leads) ? payload.leads : [];
     if (countFilaEl) countFilaEl.textContent = String(payload.total_leads || 0);
 
@@ -127,7 +159,9 @@
       });
     }
 
-    if (payload.aviso) {
+    if (payload.erro) {
+      mostrarFeedback("alert-warn", payload.erro);
+    } else if (payload.aviso) {
       mostrarFeedback("alert-warn", payload.aviso);
     }
 
@@ -136,7 +170,7 @@
       const td = document.createElement("td");
       td.colSpan = 4;
       td.className = "empty-state";
-      td.textContent = payload.fonte === "nenhuma"
+      td.textContent = payload.fonte === "nao_configurado" || payload.fonte === "nenhuma"
         ? "Cole o link do seu Google Sheets acima ou envie um arquivo .csv para carregar sua fila."
         : "Nenhum lead encontrado com os filtros atuais.";
       tr.appendChild(td);
@@ -147,23 +181,27 @@
     for (const lead of leads) {
       const tr = document.createElement("tr");
 
-      // Coluna 1: Empresa + Dono + Localização
+      // Coluna 1: Empresa + Dono/Atendimento + Localização + Proposta
       const tdEmp = document.createElement("td");
       tdEmp.appendChild(criarTexto("div", lead.nome, "lead-name"));
       const subPartes = [];
       if (lead.nome_dono) subPartes.push("Dono: " + lead.nome_dono);
+      if (lead.quem_atendeu && lead.quem_atendeu !== lead.nome_dono) {
+        subPartes.push("Atendeu: " + lead.quem_atendeu);
+      }
       if (lead.subnicho) subPartes.push(lead.subnicho);
       else if (lead.nicho) subPartes.push(lead.nicho);
       const local = [lead.bairro, lead.cidade, lead.uf].filter(Boolean).join(", ");
       if (local) subPartes.push(local);
       else if (lead.endereco) subPartes.push(lead.endereco);
       if (lead.telefone_bruto) subPartes.push(lead.telefone_bruto);
+      if (lead.valor_proposta) subPartes.push("Proposta: " + lead.valor_proposta);
       if (subPartes.length) {
         tdEmp.appendChild(criarTexto("div", subPartes.join(" · "), "lead-sub"));
       }
       tr.appendChild(tdEmp);
 
-      // Coluna 2: Nota Google + Tem Site + Link Maps
+      // Coluna 2: Nota Google + Tem Site + Prévia
       const tdGoogle = document.createElement("td");
       tdGoogle.dataset.label = "Google / Site";
       const gPartes = [];
@@ -179,21 +217,24 @@
       const temSite = lead.tem_site || "—";
       const ehOport = /n[aã]o|ruim|instagram/i.test(temSite);
       siteRow.appendChild(criarTexto("span", "Site: " + temSite, ehOport ? "site-flag-oportunidade" : "site-flag-neutro"));
-      if (urlHttpSegura(lead.link_maps)) {
+      if (urlHttpSegura(lead.link_previa)) {
         siteRow.appendChild(criarTexto("span", " · ", "meta-sep"));
-        const aMaps = document.createElement("a");
-        aMaps.href = lead.link_maps;
-        aMaps.target = "_blank";
-        aMaps.rel = "noopener noreferrer";
-        aMaps.textContent = "Ver Maps";
-        siteRow.appendChild(aMaps);
+        const aPrev = document.createElement("a");
+        aPrev.href = lead.link_previa;
+        aPrev.target = "_blank";
+        aPrev.rel = "noopener noreferrer";
+        aPrev.textContent = "Prévia";
+        siteRow.appendChild(aPrev);
       }
       tdGoogle.appendChild(siteRow);
       tr.appendChild(tdGoogle);
 
-      // Coluna 3: Status / Alerta Follow-up / Já salvo
+      // Coluna 3: Lote de Prospecção + Status + Follow-up
       const tdStatus = document.createElement("td");
       tdStatus.dataset.label = "Status";
+      if (lead.lote_prospeccao) {
+        tdStatus.appendChild(criarTexto("div", lead.lote_prospeccao, classeBadgeLote(lead.lote_prospeccao)));
+      }
       const stPrincipal = lead.ja_salvo
         ? ("Salvo no painel (" + (lead.status_local || "rascunho") + ")")
         : (lead.status_planilha || "Novo na fila");
@@ -204,14 +245,30 @@
           criarTexto("div", "Follow-up: " + lead.alerta_followup, ehAtraso ? "followup-flag" : "lead-sub")
         );
       }
+      const datas = [];
+      if (lead.proximo_followup) datas.push("Próx: " + lead.proximo_followup);
+      if (lead.ultimo_contato) datas.push("Último: " + lead.ultimo_contato);
+      if (datas.length) {
+        tdStatus.appendChild(criarTexto("div", datas.join(" · "), "lead-sub tabular"));
+      }
       tr.appendChild(tdStatus);
 
-      // Coluna 4: Ações rápidas (WhatsApp 1 clique + Criar/Abrir Site)
+      // Coluna 4: Ações rápidas (Google Maps + Abrir WhatsApp + Criar/Abrir Site)
       const tdAcoes = document.createElement("td");
       tdAcoes.className = "num-col";
       tdAcoes.dataset.label = "Ações";
       const wrap = document.createElement("div");
       wrap.className = "row-actions";
+
+      if (urlHttpSegura(lead.link_maps)) {
+        const aMaps = document.createElement("a");
+        aMaps.className = "btn btn-sm";
+        aMaps.href = lead.link_maps;
+        aMaps.target = "_blank";
+        aMaps.rel = "noopener noreferrer";
+        aMaps.textContent = "Google Maps";
+        wrap.appendChild(aMaps);
+      }
 
       if (urlHttpSegura(lead.whatsapp_abordagem_url)) {
         const aWpp = document.createElement("a");
@@ -219,7 +276,7 @@
         aWpp.href = lead.whatsapp_abordagem_url;
         aWpp.target = "_blank";
         aWpp.rel = "noopener noreferrer";
-        aWpp.textContent = "WhatsApp";
+        aWpp.textContent = "Abrir WhatsApp";
         wrap.appendChild(aWpp);
       }
 
@@ -247,6 +304,7 @@
   async function carregarLeads() {
     const params = new URLSearchParams();
     if (buscaEl && buscaEl.value.trim()) params.set("q", buscaEl.value.trim());
+    if (loteEl && loteEl.value) params.set("lote", loteEl.value);
     if (nichoEl && nichoEl.value) params.set("nicho", nichoEl.value);
     if (siteEl && siteEl.value) params.set("tem_site", siteEl.value);
     if (statusEl && statusEl.value) params.set("status", statusEl.value);
@@ -341,6 +399,7 @@
   }
 
   if (buscaEl) buscaEl.addEventListener("input", agendarFiltro);
+  if (loteEl) loteEl.addEventListener("change", carregarLeads);
   if (nichoEl) nichoEl.addEventListener("change", carregarLeads);
   if (siteEl) siteEl.addEventListener("change", carregarLeads);
   if (statusEl) statusEl.addEventListener("change", carregarLeads);

@@ -264,6 +264,70 @@ class TestSheetsSyncFase2(unittest.TestCase):
             self.assertEqual(r_ruim.json()["total_filtrados"], 1)
             self.assertEqual(r_ruim.json()["leads"][0]["nome"], "Serralheria Muniz")
 
+    def test_layout_dinamico_embaralhado_url_whatsapp_e_filtro_lote(self) -> None:
+        csv_dinamico = (
+            "  URL   WhatsApp , Coluna Futura Nova ,   Lote de Prospecção  , Link Google Maps , "
+            "Empresa , ID , Status , Link da Prévia , Próximo Follow-up , Alerta Follow-up , "
+            "Último Contato , Nome do Dono , WhatsApp do Dono , Telefone Maps , Valor Proposta (R$) , "
+            "Observações , Quem Atendeu , Tem Site? , Nota Google , Avaliações , Cidade / Bairro , "
+            "Nicho , Subnicho , URL Google Maps\n"
+            "https://wa.me/5511999998888?text=Ola%20Serralheria%20Alpha,ValorExtra1,"
+            "Hoje (14/12) - Bloco 1 (09h),Abrir no Maps,Serralheria Alpha,101,Novo,"
+            "https://alpha.pages.dev,14/12/2026,NO PRAZO,10/12/2026,Carlos,(11) 99999-8888,"
+            "(11) 3333-2222,\"R$ 1.200,00\",Curtiu a ideia,Recepção,Não,4.9,42,Osasco - SP,"
+            "Serralheria,Portões Automáticos,https://www.google.com/maps/place/Alpha\n"
+            ",ValorExtra2,Retomar Hoje (Atrasado),Texto Clicavel,Serralheria Beta,102,Em negociação,"
+            ",14/12/2026,ATRASADO,09/12/2026,Marcos,(11) 98888-7777,,\"R$ 950,00\",Retornar às 14h,"
+            "Marcos,Site Ruim,4.8,19,Barueri - SP,Serralheria,Grades,https://www.google.com/maps/place/Beta\n"
+            "https://wa.me/5511977776666?text=Followup,ValorExtra3,Follow-up Amanhã (15/12),"
+            "Maps Texto,Serralheria Gama,103,Aguardando pagamento,https://gama.pages.dev,"
+            "15/12/2026,NO PRAZO,14/12/2026,Ana,(11) 97777-6666,,\"R$ 1.500,00\",Pix amanhã,"
+            "Ana,Não,5.0,31,Cotia - SP,Serralheria,Coberturas,https://www.google.com/maps/place/Gama\n"
+        ).encode("utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            salvar_csv_offline(csv_dinamico, base_dir=root)
+            client = TestClient(criar_app(base_dir=root))
+
+            resp_all = client.get("/api/sheets/leads")
+            self.assertEqual(resp_all.status_code, 200)
+            body = resp_all.json()
+            self.assertEqual(body["total_leads"], 3)
+            self.assertEqual(
+                body["lotes_disponiveis"],
+                [
+                    "Retomar Hoje (Atrasado)",
+                    "Hoje (14/12) - Bloco 1 (09h)",
+                    "Follow-up Amanhã (15/12)",
+                ],
+            )
+
+            por_nome = {item["nome"]: item for item in body["leads"]}
+            alpha = por_nome["Serralheria Alpha"]
+            self.assertEqual(alpha["planilha_id"], "101")
+            self.assertEqual(alpha["lote_prospeccao"], "Hoje (14/12) - Bloco 1 (09h)")
+            self.assertEqual(
+                alpha["whatsapp_abordagem_url"],
+                "https://wa.me/5511999998888?text=Ola%20Serralheria%20Alpha",
+            )
+            self.assertEqual(alpha["link_maps"], "https://www.google.com/maps/place/Alpha")
+            self.assertEqual(alpha["quem_atendeu"], "Recepção")
+            self.assertEqual(alpha["valor_proposta"], "R$ 1.200,00")
+            self.assertEqual(alpha["proximo_followup"], "14/12/2026")
+            self.assertEqual(alpha["ultimo_contato"], "10/12/2026")
+
+            # Quando URL WhatsApp está vazia, monta link manualmente pelo telefone
+            beta = por_nome["Serralheria Beta"]
+            self.assertTrue((beta["whatsapp_abordagem_url"] or "").startswith("https://wa.me/5511988887777?text="))
+
+            # Filtro por Lote de Prospecção
+            resp_lote = client.get("/api/sheets/leads", params={"lote": "Hoje (14/12) - Bloco 1 (09h)"})
+            self.assertEqual(resp_lote.status_code, 200)
+            self.assertEqual(resp_lote.json()["total_filtrados"], 1)
+            self.assertEqual(resp_lote.json()["leads"][0]["nome"], "Serralheria Alpha")
+            self.assertEqual(len(resp_lote.json()["lotes_disponiveis"]), 3)
+
     def test_arquivos_fase2_abaixo_de_500_linhas(self) -> None:
         for rel in (
             "core/schemas.py",
