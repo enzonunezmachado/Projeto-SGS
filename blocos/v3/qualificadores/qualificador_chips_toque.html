@@ -62,28 +62,55 @@
               type="button"
               class="v3-chip"
               data-chip-grupo="medida"
-              data-chip-valor="{{ copy.qualificador.etapa2_opcao_indeciso }}"
+              data-chip-valor="Não sei as medidas (preciso de medição no local)"
               aria-pressed="false"
             >
-              {{ copy.qualificador.etapa2_opcao_indeciso }}
+              Não sei as medidas / Preciso de medição
             </button>
           </div>
         </div>
 
+        {% set cidades_lista = cidades_qualificador_v3 if (cidades_qualificador_v3 is defined and cidades_qualificador_v3) else [facts.cidade] %}
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-            3. Região do atendimento
+            3. Cidade e bairro do atendimento
           </p>
-          <div class="mt-3 flex flex-wrap gap-2.5" role="group" aria-label="Escolha a região">
-            <button type="button" class="v3-chip" data-chip-grupo="regiao" data-chip-valor="{{ facts.bairro }}, {{ facts.cidade }}" aria-pressed="true">
-              {{ facts.bairro }}
+          <div class="mt-3 flex flex-wrap gap-2.5" role="group" aria-label="Escolha a cidade">
+            {% for cid in cidades_lista %}
+            <button
+              type="button"
+              class="v3-chip"
+              data-chip-grupo="cidade"
+              data-chip-valor="{{ cid }}"
+              aria-pressed="{{ 'true' if loop.first else 'false' }}"
+            >
+              {{ cid }}
             </button>
-            <button type="button" class="v3-chip" data-chip-grupo="regiao" data-chip-valor="{{ facts.cidade }} - {{ facts.uf }}" aria-pressed="false">
-              Outros bairros de {{ facts.cidade }}
+            {% endfor %}
+            <button
+              type="button"
+              class="v3-chip"
+              data-chip-grupo="cidade"
+              data-chip-valor="Outra região"
+              aria-pressed="false"
+            >
+              Outra região
             </button>
-            <button type="button" class="v3-chip" data-chip-grupo="regiao" data-chip-valor="Região próxima a {{ facts.cidade }}" aria-pressed="false">
-              Cidade vizinha
-            </button>
+          </div>
+
+          <div class="mt-4">
+            <label for="chips-bairro-input" class="block text-xs font-medium text-[var(--muted)]">
+              Digite seu bairro (opcional)
+            </label>
+            <input
+              id="chips-bairro-input"
+              data-qual-bairro-input
+              type="text"
+              maxlength="80"
+              autocomplete="address-level3"
+              placeholder="Ex.: Jd. Santo Eduardo, Centro, {{ facts.bairro }}..."
+              class="v3-input mt-1.5"
+            />
           </div>
         </div>
       </div>
@@ -132,7 +159,7 @@
       "whatsappE164": facts.whatsapp_e164,
       "servicoInicial": copy.qualificador.etapa1_opcoes[0] if copy.qualificador.etapa1_opcoes else "Orçamento",
       "medidaInicial": copy.qualificador.etapa2_opcoes[0] if copy.qualificador.etapa2_opcoes else "A combinar",
-      "regiaoInicial": facts.bairro ~ ", " ~ facts.cidade
+      "cidadeInicial": cidades_lista[0] if cidades_lista else facts.cidade
     } | tojson }}
   </script>
   <script>
@@ -143,17 +170,26 @@
       var sel = {
         servico: cfg.servicoInicial || "Orçamento",
         medida: cfg.medidaInicial || "A combinar",
-        regiao: cfg.regiaoInicial || ""
+        cidade: cfg.cidadeInicial || "",
+        bairro: ""
       };
       var prev = document.getElementById("chips-whatsapp-preview");
       var cta = document.getElementById("chips-whatsapp-cta");
+      var bairroInput = document.getElementById("chips-bairro-input");
+
+      function formatarLocalizacao() {
+        var b = (sel.bairro || "").trim();
+        var c = (sel.cidade || "").trim();
+        if (b && c) return b + " (" + c + ")";
+        return b || c || "A combinar";
+      }
 
       function atualizar() {
         var msg = [
           "[Site] Olá, " + (cfg.nomeEmpresa || "") + "! Gostaria de um orçamento:",
           "- Serviço: " + sel.servico,
           "- Medida/Porte: " + sel.medida,
-          "- Região: " + sel.regiao
+          "- Localização: " + formatarLocalizacao()
         ].join("\n");
         if (prev) prev.textContent = msg;
         if (cta && cfg.whatsappE164) {
@@ -173,6 +209,13 @@
           atualizar();
         });
       });
+
+      if (bairroInput) {
+        bairroInput.addEventListener("input", function () {
+          sel.bairro = bairroInput.value;
+          atualizar();
+        });
+      }
 
       atualizar();
     })();

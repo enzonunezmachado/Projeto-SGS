@@ -319,6 +319,7 @@ def montar_css_vars_v3(theme: ResolvedTheme, dna: VisualDNA) -> dict[str, str]:
             "--border-w": dna.border_w,
             "--font-display": dna.font_display_stack,
             "--font-body": dna.font_body_stack,
+            "--default-font-family": dna.font_body_stack,
             "--heading-transform": dna.heading_transform,
             "--heading-weight": dna.heading_weight,
             "--heading-tracking": dna.heading_tracking,

@@ -101,7 +101,7 @@
 
       <div class="est-group">
         <h2 class="est-group-title">Tipografia (Fonte da escrita)</h2>
-        <p class="field-hint">Troque a letra dos títulos e textos mantendo o layout, o contraste e o carregamento leve.</p>
+        <p class="field-hint">Clique em qualquer fonte para testar em tempo real no preview ao lado sem sobrescrever o site salvo.</p>
         <div class="est-font-grid" role="radiogroup" aria-label="Fonte tipográfica do site">
           {% for f in fontes_v3 %}
           <label class="est-choice-card est-font-card {% if (design.fonte_preset or 'auto') == f.id %}ativa{% endif %}">
@@ -281,6 +281,16 @@
         </div>
         <div class="est-grid-2">
           <div class="field">
+            <label for="est-cnpj">CNPJ (opcional)</label>
+            <input id="est-cnpj" type="text" class="mono" value="{{ facts.cnpj or '' }}" placeholder="00.000.000/0001-00">
+          </div>
+          <div class="field">
+            <label for="est-anos-exp">Anos de experiência (opcional)</label>
+            <input id="est-anos-exp" type="number" min="1" max="150" value="{{ facts.anos_experiencia or '' }}" placeholder="Ex.: 30">
+          </div>
+        </div>
+        <div class="est-grid-2">
+          <div class="field">
             <label for="est-instagram">Instagram (opcional)</label>
             <input id="est-instagram" type="text" value="{{ facts.instagram_url or '' }}" placeholder="@suaempresa ou link">
           </div>
@@ -333,9 +343,15 @@
     </div>
 
     <div class="est-controls-footer">
-      <button id="btn-est-salvar-preview" type="button" class="btn btn-primary est-btn-full">
-        Salvar e Atualizar Preview
-      </button>
+      <div class="est-footer-actions">
+        <button id="btn-est-descartar" type="button" class="btn btn-sm est-btn-descartar" hidden disabled>
+          Descartar
+        </button>
+        <button id="btn-est-salvar-preview" type="button" class="btn btn-primary est-btn-full">
+          Salvar e Substituir Site
+        </button>
+      </div>
+      <p class="est-save-hint">Prévia em tempo real sem sobrescrever. Clique acima para Salvar e Atualizar Preview oficial.</p>
     </div>
   </section>
 
@@ -349,6 +365,17 @@
       <div class="est-preview-meta">
         <span id="est-viewport-label" class="mono">390px</span>
         <a id="est-open-tab" class="btn btn-sm" href="/preview/{{ facts.slug }}/" target="_blank" rel="noopener noreferrer">Nova aba</a>
+      </div>
+    </div>
+
+    <div id="est-draft-bar" class="est-draft-bar" hidden>
+      <div class="est-draft-info">
+        <span class="est-draft-dot" aria-hidden="true"></span>
+        <span id="est-draft-status">Prévia em rascunho (não salvo)</span>
+      </div>
+      <div class="est-compare-group" role="group" aria-label="Comparar rascunho com site oficial">
+        <button type="button" class="est-compare-btn ativo" data-est-modo-preview="rascunho" aria-pressed="true">Rascunho</button>
+        <button type="button" class="est-compare-btn" data-est-modo-preview="oficial" aria-pressed="false">Site oficial</button>
       </div>
     </div>
 
@@ -406,7 +433,9 @@
 {% endblock %}
 
 {% block scripts %}
+<script id="est-fontes-mapa" type="application/json">{{ fontes_mapa | tojson }}</script>
 <script src="/static/maps_paginador.js"></script>
-<script src="/static/estudio.js"></script>
+<script src="/static/estudio_live.js?v=20261217"></script>
+<script src="/static/estudio.js?v=20261217"></script>
 <script src="/static/estudio_midia.js"></script>
 {% endblock %}

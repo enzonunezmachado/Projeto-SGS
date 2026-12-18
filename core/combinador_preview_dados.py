@@ -466,22 +466,31 @@ def montar_contexto_nicho_combinador(
     assets = _resolver_assets_perfil(spec, base_dir)
 
     from core.builder_v3 import LogoProtection
+    from core.melhorias_v3 import (
+        enriquecer_hero_com_experiencia,
+        gerar_sigla_monograma,
+        montar_endereco_exibicao,
+        montar_query_mapa,
+        resolver_cidades_qualificador,
+    )
     from core.schemas_v3 import SecoesVisiveisV3
 
     ctx = {
         "facts": facts,
         "niche": niche_cfg,
-        "copy": copy_obj,
+        "copy": enriquecer_hero_com_experiencia(copy_obj, facts),
         "assets": assets,
         "logo_v3": None,
         "logo_protection": LogoProtection(False, "", theme.surface_alt, None, None),
         "theme": theme,
         "dna": dna,
         "theme_css_vars": theme_css_vars,
-        "secoes_visiveis": SecoesVisiveisV3(
-            galeria=True, qualificador_orcamento=True, mapa=True, avaliacoes=True
-        ),
+        "secoes_visiveis": SecoesVisiveisV3(galeria=True, qualificador_orcamento=True, mapa=True, avaliacoes=True),
         "ajustes_v3": None,
         "design_v3": None,
+        "monograma_v3": gerar_sigla_monograma(facts.nome_empresa),
+        "map_query_v3": montar_query_mapa(facts),
+        "endereco_exibicao_v3": montar_endereco_exibicao(facts),
+        "cidades_qualificador_v3": resolver_cidades_qualificador(facts),
     }
     return ctx, dna, niche_cfg, theme_css_vars

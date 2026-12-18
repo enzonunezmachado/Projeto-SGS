@@ -69,6 +69,7 @@ class ClientSummary:
     lead_source_id: Optional[str] = None
     cloudflare_project_name: Optional[str] = None
     enviado_em: Optional[str] = None
+    aviso_fotos_excedentes: Optional[str] = None
 
 
 def agora_iso_utc() -> str:
@@ -435,6 +436,18 @@ def listar_clientes(base_dir: Path = BASE_DIR) -> list[ClientSummary]:
 
         paths = resolver_caminhos_cliente(pasta.name, base_dir=base_dir)
         logo_arq, fotos = descobrir_midia_cliente(pasta, avisar_truncamento=False)
+        pasta_fotos = pasta / "fotos"
+        total_disco = (
+            sum(1 for p in pasta_fotos.iterdir() if p.is_file() and p.suffix.lower() in EXTENSOES_IMAGEM)
+            if pasta_fotos.is_dir()
+            else 0
+        )
+        qtd_total = max(len(fotos), len(facts.fotos_arquivos), total_disco)
+        aviso_fotos = (
+            f"{qtd_total} fotos encontradas (o site exibe até 12 na galeria)"
+            if qtd_total > 12
+            else None
+        )
         resumos.append(
             ClientSummary(
                 slug=facts.slug,
@@ -448,7 +461,7 @@ def listar_clientes(base_dir: Path = BASE_DIR) -> list[ClientSummary]:
                 ultimo_build_css_bytes=meta.ultimo_build_css_bytes,
                 deploy_url=meta.deploy_url,
                 tem_dist=paths.dist_index_path.is_file(),
-                qtd_fotos=len(fotos),
+                qtd_fotos=qtd_total,
                 tem_logo=logo_arq is not None,
                 status_venda=meta.status_venda,
                 valor_venda=meta.valor_venda,
@@ -456,6 +469,7 @@ def listar_clientes(base_dir: Path = BASE_DIR) -> list[ClientSummary]:
                 lead_source_id=meta.lead_source_id or facts.lead_source_id,
                 cloudflare_project_name=meta.cloudflare_project_name,
                 enviado_em=meta.enviado_em,
+                aviso_fotos_excedentes=aviso_fotos,
             )
         )
     return resumos

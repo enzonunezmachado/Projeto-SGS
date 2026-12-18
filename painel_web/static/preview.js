@@ -41,16 +41,26 @@
   if (chkSubpasta) chkSubpasta.addEventListener("change", atualizarUrlPreview);
   atualizarUrlPreview();
 
-  function mostrarDeployAlerta(classe, texto, urlPublicada) {
+  function mostrarDeployAlerta(classe, texto, urlPublicada, urlPreviewExtra) {
     fbDeploy.className = "alert " + classe;
     fbDeploy.textContent = texto + " ";
-    if (urlPublicada && /^https:\/\/[a-zA-Z0-9.-]+\.pages\.dev(\/[a-z0-9-]+\/?)?$/.test(urlPublicada)) {
+    var rePages = /^https:\/\/[a-zA-Z0-9.-]+\.pages\.dev(\/[a-z0-9-]+\/?)?$/;
+    if (urlPublicada && rePages.test(urlPublicada)) {
       const link = document.createElement("a");
       link.href = urlPublicada;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = urlPublicada;
       fbDeploy.appendChild(link);
+    }
+    if (urlPreviewExtra && urlPreviewExtra !== urlPublicada && rePages.test(urlPreviewExtra)) {
+      fbDeploy.appendChild(document.createTextNode(" · Preview: "));
+      const linkPrev = document.createElement("a");
+      linkPrev.href = urlPreviewExtra;
+      linkPrev.target = "_blank";
+      linkPrev.rel = "noopener noreferrer";
+      linkPrev.textContent = urlPreviewExtra;
+      fbDeploy.appendChild(linkPrev);
     }
     fbDeploy.style.display = "";
   }
@@ -61,33 +71,45 @@
     btnDeploy.disabled = true;
     const textoOriginal = btnDeploy.textContent;
     btnDeploy.textContent = "Publicando...";
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(function () { controller.abort(); }, 120000) : null;
 
     try {
       const resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/deploy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller ? controller.signal : undefined,
         body: JSON.stringify({
           project_name: inputProjeto ? inputProjeto.value.trim() : slug,
           modo_subpasta: Boolean(chkSubpasta && chkSubpasta.checked),
         }),
       });
-      const data = await resp.json();
+      let data = {};
+      try {
+        data = await resp.json();
+      } catch (_parseErr) {
+        data = { ok: false, erro: "Resposta inesperada do servidor (HTTP " + resp.status + ")." };
+      }
       if (!resp.ok || !data.ok) {
-        mostrarDeployAlerta("alert-err", data.erro || data.detail || "Falha ao publicar.", null);
+        mostrarDeployAlerta("alert-err", data.erro || data.detail || "Falha ao publicar.", null, null);
         if (data.saida) {
           logDeploy.textContent = data.saida;
           logDeploy.style.display = "";
         }
         return;
       }
-      mostrarDeployAlerta("alert-ok", "Site publicado no Cloudflare Pages:", data.deploy_url);
+      mostrarDeployAlerta("alert-ok", "Site publicado no Cloudflare Pages:", data.deploy_url, data.preview_url);
       if (data.saida) {
         logDeploy.textContent = data.saida;
         logDeploy.style.display = "";
       }
-    } catch (_err) {
-      mostrarDeployAlerta("alert-err", "Erro de comunicação ao publicar no Cloudflare Pages.", null);
+    } catch (err) {
+      const msg = err && err.name === "AbortError"
+        ? "Tempo limite atingido aguardando resposta do deploy no Cloudflare Pages."
+        : "Erro de comunicação ao publicar no Cloudflare Pages.";
+      mostrarDeployAlerta("alert-err", msg, null, null);
     } finally {
+      if (timer) clearTimeout(timer);
       btnDeploy.disabled = false;
       btnDeploy.textContent = textoOriginal;
     }

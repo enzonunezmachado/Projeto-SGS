@@ -17,6 +17,7 @@ from core.custom_overrides import carregar_custom_cliente
 from core.dna import DNAS_V3
 from core.fontes_v3 import listar_fontes_v3_para_painel
 from core.intake_parser import IntakeParserError, normalizar_telefone_br
+from core.melhorias_v3 import sincronizar_cache_copy_ao_editar
 from core.schemas import ClientFacts
 from core.schemas_v3 import DesignV3Config, mapear_preset_legado_para_dna
 from core.workspace import (
@@ -66,9 +67,8 @@ _CAMPOS_ROTULOS = {
     "cor_secundaria": "Cor secundária (#RRGGBB)",
     "preset": "Preset visual",
     "fonte_preset": "Fonte da escrita",
-    "instagram_url": "Instagram",
-    "facebook_url": "Facebook",
-    "email_contato": "E-mail de contato",
+    "instagram_url": "Instagram", "facebook_url": "Facebook", "email_contato": "E-mail de contato",
+    "cnpj": "CNPJ", "cep": "CEP", "map_query_override": "Busca no Google Maps", "cidades_atendidas": "Cidades atendidas",
 }
 
 
@@ -195,10 +195,17 @@ def _normalizar_payload_edicao(
 
     for campo in (
         "observacoes_dono", "cor_primaria", "cor_secundaria", "preset", "link_maps",
-        "instagram_url", "facebook_url", "email_contato",
+        "instagram_url", "facebook_url", "email_contato", "cnpj", "cep", "map_query_override",
     ):
         if campo in raw:
             dados[campo] = _limpar_opt_str(raw.get(campo))
+
+    if "cidades_atendidas" in raw:
+        bruto_cid = raw.get("cidades_atendidas")
+        if isinstance(bruto_cid, list):
+            dados["cidades_atendidas"] = [str(x).strip() for x in bruto_cid if str(x).strip()][:8]
+        elif isinstance(bruto_cid, str):
+            dados["cidades_atendidas"] = [x.strip() for x in bruto_cid.replace("\n", ",").split(",") if x.strip()][:8]
 
     for campo, eh_int in (
         ("latitude", False), ("longitude", False), ("nota_google", False),
@@ -279,6 +286,7 @@ async def dashboard(request: Request) -> HTMLResponse:
                 "notas_comerciais": c.notas_comerciais or "",
                 "precisa_followup": precisa_followup,
                 "dias_desde_envio": dias_envio,
+                "aviso_fotos_excedentes": c.aviso_fotos_excedentes,
             }
         )
     resumo_crm = calcular_resumo_crm(clientes_raw)
@@ -412,11 +420,17 @@ async def pagina_cliente(request: Request, slug: str) -> HTMLResponse:
             "fontes_v3": listar_fontes_v3_para_painel(),
             "fonte_preset_atual": facts.design_v3.fonte_preset if facts.design_v3 else "auto",
             "servicos_texto": "\n".join(facts.servicos_brutos),
+            "cidades_atendidas_texto": ", ".join(facts.cidades_atendidas),
             "midia": {
                 "tem_logo": logo_arq is not None,
                 "logo_nome": logo_arq.name if logo_arq else None,
                 "tem_hero": any(p.stem == "hero" for p in fotos),
-                "qtd_fotos": len(fotos),
+                "qtd_fotos": max(len(fotos), len(facts.fotos_arquivos)),
+                "aviso_fotos_excedentes": (
+                    f"{max(len(fotos), len(facts.fotos_arquivos))} fotos registradas (a galeria do site usa até 12)."
+                    if max(len(fotos), len(facts.fotos_arquivos)) > 12
+                    else None
+                ),
             },
             "build_info": {
                 "criado_em": _formatar_data_curta(meta.criado_em),
@@ -463,6 +477,7 @@ async def api_salvar_cliente(request: Request, slug: str) -> JSONResponse:
     except WorkspaceError as exc:
         return JSONResponse(status_code=400, content={"ok": False, "erro": str(exc)})
 
+    cache_sinc = sincronizar_cache_copy_ao_editar(slug_limpo, existente, facts_salvos, base_dir=base_dir)
     return JSONResponse(
         status_code=200,
         content={
@@ -471,6 +486,7 @@ async def api_salvar_cliente(request: Request, slug: str) -> JSONResponse:
             "status": meta_salvo.status,
             "preset": meta_salvo.preset,
             "atualizado_em": meta_salvo.atualizado_em,
+            "cache_copy_sincronizado": cache_sinc,
             "redirect_url": f"/clientes/{facts_salvos.slug}",
         },
     )

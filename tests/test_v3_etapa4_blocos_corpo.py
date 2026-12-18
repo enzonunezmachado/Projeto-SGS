@@ -219,7 +219,8 @@ class TestMotorV3Etapa4BlocosCorpo(unittest.TestCase):
                 self.assertLessEqual(res.ctas_count, 4)
                 if qid == "qualificador_chips_toque":
                     self.assertIn('data-chip-grupo="servico"', html)
-                    self.assertNotIn("<input", html)
+                    self.assertIn('data-chip-grupo="cidade"', html)
+                    self.assertIn("data-qual-bairro-input", html)
 
             for rid in ORDEM_RODAPES_V3:
                 res, html = _build(f"rod_{rid}", rodape_override=rid)

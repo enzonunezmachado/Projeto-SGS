@@ -3,7 +3,8 @@
 {% set lbl = niche.labels %}
 {% set wa_footer_base = (lbl.cta_whatsapp_footer | replace('{empresa}', facts.nome_empresa)) %}
 {% set wa_footer_msg = wa_footer_base if wa_footer_base.startswith('[Site]') else ('[Site] ' ~ wa_footer_base) %}
-{% set rota_texto = facts.nome_empresa ~ ', ' ~ facts.endereco_completo %}
+{% set endereco_exib = endereco_exibicao_v3 if (endereco_exibicao_v3 is defined and endereco_exibicao_v3) else (facts.endereco_completo ~ (' · CEP ' ~ facts.cep if (facts.cep is defined and facts.cep and facts.cep not in facts.endereco_completo) else '')) %}
+{% set rota_texto = map_query_v3 if (map_query_v3 is defined and map_query_v3) else (facts.map_query_override if (facts.map_query_override is defined and facts.map_query_override) else (facts.nome_empresa ~ ', ' ~ endereco_exib)) %}
 {% set rota_q = rota_texto | urlencode %}
 <footer id="rodape" class="v3-surface-deep" data-rodape-variante="rodape_compacto_direto">
   <div class="v3-container py-12 sm:py-14">
@@ -43,9 +44,9 @@
       </div>
 
       <div class="space-y-1 text-xs sm:text-sm {% if not ver_mapa %}md:text-right{% endif %}">
-        <p class="v3-on-deep-muted">{{ facts.endereco_completo }}</p>
+        <p class="v3-on-deep-muted">{{ endereco_exib }}</p>
         <p class="v3-on-deep-muted">{{ facts.horario_funcionamento }}</p>
-        {{ render_copy_address_btn(facts.endereco_completo, '' if ver_mapa else 'md:justify-end') }}
+        {{ render_copy_address_btn(endereco_exib, '' if ver_mapa else 'md:justify-end') }}
       </div>
 
       {% if ver_mapa %}
@@ -76,7 +77,7 @@
     {% endif %}
 
     <div class="v3-on-deep-muted mt-8 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-5 text-xs">
-      <span>{{ facts.nome_empresa }} · {{ facts.cidade }} - {{ facts.uf }}</span>
+      <span>{{ facts.nome_empresa }} · {{ facts.cidade }} - {{ facts.uf }}{% if facts.cnpj is defined and facts.cnpj %} · CNPJ {{ facts.cnpj }}{% endif %}</span>
       <span>Orçamento direto sem intermediários</span>
     </div>
   </div>

@@ -3,7 +3,8 @@
 {% set lbl = niche.labels %}
 {% set wa_footer_base = (lbl.cta_whatsapp_footer | replace('{empresa}', facts.nome_empresa)) %}
 {% set wa_footer_msg = wa_footer_base if wa_footer_base.startswith('[Site]') else ('[Site] ' ~ wa_footer_base) %}
-{% set rota_texto = facts.nome_empresa ~ ', ' ~ facts.endereco_completo %}
+{% set endereco_exib = endereco_exibicao_v3 if (endereco_exibicao_v3 is defined and endereco_exibicao_v3) else (facts.endereco_completo ~ (' · CEP ' ~ facts.cep if (facts.cep is defined and facts.cep and facts.cep not in facts.endereco_completo) else '')) %}
+{% set rota_texto = map_query_v3 if (map_query_v3 is defined and map_query_v3) else (facts.map_query_override if (facts.map_query_override is defined and facts.map_query_override) else (facts.nome_empresa ~ ', ' ~ endereco_exib)) %}
 {% set rota_q = rota_texto | urlencode %}
 <footer id="rodape" class="v3-surface-deep" data-rodape-variante="rodape_mapa_dividido">
   <div class="v3-container py-14 sm:py-16">
@@ -46,9 +47,9 @@
           <div>
             <p class="flex items-start gap-2.5">
               {{ render_icon('map-pin', 'w-4 h-4 mt-0.5 shrink-0 text-[var(--brand)]') }}
-              <span class="v3-on-deep-muted">{{ facts.endereco_completo }}</span>
+              <span class="v3-on-deep-muted">{{ endereco_exib }}</span>
             </p>
-            {{ render_copy_address_btn(facts.endereco_completo) }}
+            {{ render_copy_address_btn(endereco_exib) }}
           </div>
           <p class="flex items-center gap-2.5">
             {{ render_icon('clock', 'w-4 h-4 shrink-0 text-[var(--brand)]') }}
@@ -71,7 +72,7 @@
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.08em] v3-on-deep-muted">Localização</p>
               <p class="mt-1 text-sm font-semibold text-[var(--on-deep)]">{{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</p>
-              <p class="v3-on-deep-muted mt-1 text-xs">{{ facts.endereco_completo }}</p>
+              <p class="v3-on-deep-muted mt-1 text-xs">{{ endereco_exib }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <button
@@ -99,7 +100,7 @@
     </div>
 
     <div class="v3-on-deep-muted mt-10 flex flex-wrap items-center justify-between gap-2 border-t v3-border-deep pt-6 text-xs">
-      <span>{{ facts.nome_empresa }} · {{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}</span>
+      <span>{{ facts.nome_empresa }} · {{ facts.bairro }}, {{ facts.cidade }} - {{ facts.uf }}{% if facts.cnpj is defined and facts.cnpj %} · CNPJ {{ facts.cnpj }}{% endif %}</span>
       <span>Atendimento local sob medida</span>
     </div>
   </div>

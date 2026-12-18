@@ -1,21 +1,37 @@
-/* Fase 4 — Estúdio de Edição Pós-Venda (controles seguros, preview ao vivo e deploy) */
+/* Fase 4 — Estúdio de Edição Pós-Venda (prévia em tempo real sem sobrescrever, rascunho/descartar e deploy) */
 (function () {
   "use strict";
 
   var root = document.getElementById("estudio-root");
   if (!root) return;
 
+  var live = window.SGSEstudioLive || null;
+  var controlesCol = root.querySelector('[data-est-col="controles"]');
   var slug = root.getAttribute("data-slug") || "";
   var feedbackEl = document.getElementById("est-feedback");
   var deployFeedbackEl = document.getElementById("est-deploy-feedback");
   var previewFrame = document.getElementById("est-preview-frame");
   var previewEmpty = document.getElementById("est-preview-empty");
   var viewportLabel = document.getElementById("est-viewport-label");
+  var openTabLink = document.getElementById("est-open-tab");
   var cssKbEl = document.getElementById("est-css-kb");
   var cfProjectInput = document.getElementById("est-cf-project");
   var btnSalvarPreview = document.getElementById("btn-est-salvar-preview");
+  var btnDescartar = document.getElementById("btn-est-descartar");
   var btnPublicar = document.getElementById("btn-est-publicar");
   var btnWpp = document.getElementById("btn-est-whatsapp");
+  var draftBar = document.getElementById("est-draft-bar");
+  var draftStatusEl = document.getElementById("est-draft-status");
+  var compareBtns = document.querySelectorAll("[data-est-modo-preview]");
+
+  var fontesMapa = live ? live.parseFontesMapa() : { presets: {}, dnas: {} };
+  var urlOficialAtual = "/preview/" + encodeURIComponent(slug) + "/";
+  var urlRascunhoAtual = "";
+  var modoPreview = "oficial";
+  var temAlteracoes = false;
+  var debounceTimer = null;
+  var draftAbort = null;
+  var scrollPendente = null;
 
   function mostrarAlerta(el, tipo, msg) {
     if (!el) return;
@@ -80,7 +96,10 @@
     var picker = document.getElementById(par[0]);
     var hex = document.getElementById(par[1]);
     if (!picker || !hex) return;
-    picker.addEventListener("input", function () { hex.value = picker.value.toUpperCase(); });
+    picker.addEventListener("input", function () {
+      hex.value = picker.value.toUpperCase();
+      aoAlterarControle(true);
+    });
     hex.addEventListener("input", function () {
       var v = hex.value.trim();
       if (/^#[0-9A-Fa-f]{6}$/.test(v)) picker.value = v;
@@ -90,7 +109,10 @@
   document.querySelectorAll("[data-clear-color]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var target = document.getElementById(btn.getAttribute("data-clear-color") || "");
-      if (target) target.value = "";
+      if (target) {
+        target.value = "";
+        aoAlterarControle(true);
+      }
     });
   });
 
@@ -147,13 +169,8 @@
     return lista;
   }
 
-  /* 5. Salvar e Atualizar Preview (sem chamar IA) */
-  async function salvarEAtualizarPreview() {
-    if (!btnSalvarPreview) return;
-    btnSalvarPreview.disabled = true;
-    btnSalvarPreview.textContent = "Atualizando preview...";
-
-    var payload = {
+  function montarPayload() {
+    return {
       cloudflare_project_name: valor("est-cf-project"),
       visual: {
         dna: radioSelecionado("est_dna", "clean"),
@@ -187,42 +204,227 @@
         cidade: valor("est-cidade"),
         bairro: valor("est-bairro"),
         endereco_completo: valor("est-endereco"),
+        cnpj: valor("est-cnpj"),
+        anos_experiencia: valor("est-anos-exp"),
         instagram_url: valor("est-instagram"),
         facebook_url: valor("est-facebook"),
         email_contato: valor("est-email"),
         modo_demonstracao: marcado("est-modo-demo"),
       },
     };
+  }
+
+  var snapshotSalvo = live ? live.capturarSnapshot(controlesCol) : {};
+
+  function lerScrollIframe() {
+    try {
+      return previewFrame && previewFrame.contentWindow ? previewFrame.contentWindow.scrollY || 0 : 0;
+    } catch (_err) {
+      return 0;
+    }
+  }
+
+  if (previewFrame) {
+    previewFrame.addEventListener("load", function () {
+      if (scrollPendente !== null) {
+        var alvoY = scrollPendente;
+        scrollPendente = null;
+        try {
+          if (previewFrame.contentWindow) previewFrame.contentWindow.scrollTo(0, alvoY);
+        } catch (_err) {
+          /* ignora se bloqueado */
+        }
+      }
+      if (temAlteracoes && modoPreview === "rascunho" && live) {
+        live.aplicarVisualInstantaneo(previewFrame, montarPayload(), fontesMapa);
+      }
+    });
+  }
+
+  function atualizarUIRascunho(statusTexto) {
+    if (draftBar) draftBar.hidden = !temAlteracoes;
+    if (btnDescartar) {
+      btnDescartar.hidden = !temAlteracoes;
+      btnDescartar.disabled = !temAlteracoes;
+    }
+    if (draftStatusEl && statusTexto) draftStatusEl.textContent = statusTexto;
+    compareBtns.forEach(function (b) {
+      var ativo = b.getAttribute("data-est-modo-preview") === modoPreview;
+      b.classList.toggle("ativo", ativo);
+      b.setAttribute("aria-pressed", ativo ? "true" : "false");
+    });
+    if (openTabLink) {
+      openTabLink.href = (modoPreview === "rascunho" && urlRascunhoAtual) ? urlRascunhoAtual : urlOficialAtual;
+    }
+  }
+
+  async function gerarPreviaRascunhoServidor() {
+    if (!temAlteracoes) return;
+    if (draftAbort) draftAbort.abort();
+    draftAbort = typeof AbortController !== "undefined" ? new AbortController() : null;
+    atualizarUIRascunho("Renderizando prévia completa...");
+
+    try {
+      var resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/estudio/previa-rascunho", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: draftAbort ? draftAbort.signal : undefined,
+        body: JSON.stringify(montarPayload()),
+      });
+      var data = {};
+      try {
+        data = await resp.json();
+      } catch (_parseErr) {
+        data = { ok: false, erro: "Resposta inesperada ao montar rascunho." };
+      }
+      if (!resp.ok || !data.ok) {
+        atualizarUIRascunho(data.erro || "Ajuste inválido na prévia.");
+        return;
+      }
+      urlRascunhoAtual = data.preview_url || "";
+      if (cssKbEl && data.css_kb) cssKbEl.textContent = "CSS: " + data.css_kb;
+      if (modoPreview === "rascunho" && previewFrame && urlRascunhoAtual) {
+        scrollPendente = lerScrollIframe();
+        previewFrame.hidden = false;
+        previewFrame.src = urlRascunhoAtual;
+        if (previewEmpty) previewEmpty.hidden = true;
+      }
+      atualizarUIRascunho("Prévia em rascunho pronta (" + (data.duracao_ms || 0) + " ms) — site oficial intacto.");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      atualizarUIRascunho("Prévia visual aplicada (aguardando servidor).");
+    }
+  }
+
+  function aoAlterarControle(imediato) {
+    var atualSnap = live ? live.capturarSnapshot(controlesCol) : {};
+    temAlteracoes = live ? live.snapshotsDiferentes(snapshotSalvo, atualSnap) : true;
+
+    if (!temAlteracoes) {
+      modoPreview = "oficial";
+      atualizarUIRascunho("");
+      if (previewFrame && urlRascunhoAtual) {
+        scrollPendente = lerScrollIframe();
+        previewFrame.src = urlOficialAtual + "?v=" + Date.now();
+      }
+      return;
+    }
+
+    modoPreview = "rascunho";
+    if (live && previewFrame && !previewFrame.hidden) {
+      live.aplicarVisualInstantaneo(previewFrame, montarPayload(), fontesMapa);
+    }
+    atualizarUIRascunho("Prévia atualizada em tempo real (não salvo)");
+
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(gerarPreviaRascunhoServidor, imediato ? 320 : 520);
+  }
+
+  if (controlesCol) {
+    controlesCol.addEventListener("change", function (ev) {
+      var t = ev.target;
+      if (!t || t.type === "file") return;
+      aoAlterarControle(true);
+    });
+    controlesCol.addEventListener("input", function (ev) {
+      var t = ev.target;
+      if (!t || t.type === "file" || t.type === "color" || t.type === "radio" || t.type === "checkbox") return;
+      aoAlterarControle(false);
+    });
+  }
+
+  compareBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var alvo = btn.getAttribute("data-est-modo-preview") || "rascunho";
+      if (alvo === modoPreview) return;
+      modoPreview = alvo;
+      if (previewFrame && !previewFrame.hidden) {
+        scrollPendente = lerScrollIframe();
+        if (modoPreview === "oficial") {
+          previewFrame.src = urlOficialAtual + "?v=" + Date.now();
+          atualizarUIRascunho("Vendo site oficial salvo (seu rascunho continua preservado).");
+        } else if (urlRascunhoAtual) {
+          previewFrame.src = urlRascunhoAtual;
+          atualizarUIRascunho("Vendo prévia em rascunho (não salvo).");
+        } else {
+          if (live) live.aplicarVisualInstantaneo(previewFrame, montarPayload(), fontesMapa);
+          atualizarUIRascunho("Vendo prévia em rascunho (não salvo).");
+        }
+      } else {
+        atualizarUIRascunho();
+      }
+    });
+  });
+
+  async function descartarAlteracoes() {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    if (draftAbort) draftAbort.abort();
+    if (live) live.restaurarSnapshot(controlesCol, snapshotSalvo);
+    temAlteracoes = false;
+    modoPreview = "oficial";
+    urlRascunhoAtual = "";
+    atualizarUIRascunho("");
+
+    try {
+      await fetch("/api/clientes/" + encodeURIComponent(slug) + "/estudio/previa-rascunho", { method: "DELETE" });
+    } catch (_err) {
+      /* limpeza opcional */
+    }
+    if (previewFrame && root.getAttribute("data-tem-dist") === "1") {
+      scrollPendente = lerScrollIframe();
+      previewFrame.src = urlOficialAtual + "?v=" + Date.now();
+    }
+    mostrarAlerta(feedbackEl, "ok", "Alterações descartadas. Preview restaurado para o site oficial salvo.");
+  }
+
+  if (btnDescartar) btnDescartar.addEventListener("click", descartarAlteracoes);
+
+  /* 5. Salvar e Substituir Site oficial (sem chamar IA) */
+  async function salvarESubstituirSite() {
+    if (!btnSalvarPreview) return;
+    if (debounceTimer) clearTimeout(debounceTimer);
+    if (draftAbort) draftAbort.abort();
+
+    btnSalvarPreview.disabled = true;
+    btnSalvarPreview.textContent = "Salvando e substituindo...";
 
     try {
       var resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/estudio/salvar-e-gerar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(montarPayload()),
       });
       var data = await resp.json();
       if (!resp.ok || !data.ok) {
-        mostrarAlerta(feedbackEl, "error", data.erro || "Não foi possível atualizar o preview.");
+        mostrarAlerta(feedbackEl, "error", data.erro || "Não foi possível salvar o site.");
         return;
       }
-      mostrarAlerta(feedbackEl, "ok", data.resumo || "Preview atualizado.");
+      if (live) snapshotSalvo = live.capturarSnapshot(controlesCol);
+      temAlteracoes = false;
+      modoPreview = "oficial";
+      urlRascunhoAtual = "";
+      root.setAttribute("data-tem-dist", "1");
+      atualizarUIRascunho("");
+
+      mostrarAlerta(feedbackEl, "ok", data.resumo || "Site oficial salvo e substituído com sucesso.");
       if (cssKbEl && data.css_kb) cssKbEl.textContent = "CSS: " + data.css_kb;
       if (cfProjectInput && data.cloudflare_project_name) cfProjectInput.value = data.cloudflare_project_name;
       if (previewFrame && data.preview_url) {
+        scrollPendente = lerScrollIframe();
         previewFrame.hidden = false;
         previewFrame.src = data.preview_url;
       }
       if (previewEmpty) previewEmpty.hidden = true;
       if (window.innerWidth <= 860) ativarMobilePane("preview");
-    } catch (err) {
+    } catch (_err) {
       mostrarAlerta(feedbackEl, "error", "Falha de comunicação com o servidor local.");
     } finally {
       btnSalvarPreview.disabled = false;
-      btnSalvarPreview.textContent = "Salvar e Atualizar Preview";
+      btnSalvarPreview.textContent = "Salvar e Substituir Site";
     }
   }
 
-  if (btnSalvarPreview) btnSalvarPreview.addEventListener("click", salvarEAtualizarPreview);
+  if (btnSalvarPreview) btnSalvarPreview.addEventListener("click", salvarESubstituirSite);
 
   /* 6. Publicar Alterações no projeto Cloudflare travado */
   if (btnPublicar) {
@@ -230,14 +432,22 @@
       btnPublicar.disabled = true;
       btnPublicar.textContent = "Publicando...";
       var projectName = (cfProjectInput ? cfProjectInput.value.trim().toLowerCase() : "") || slug;
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 120000) : null;
 
       try {
         var resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/deploy", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller ? controller.signal : undefined,
           body: JSON.stringify({ project_name: projectName, modo_subpasta: false }),
         });
-        var data = await resp.json();
+        var data = {};
+        try {
+          data = await resp.json();
+        } catch (_parseErr) {
+          data = { ok: false, erro: "Resposta inesperada do servidor (HTTP " + resp.status + ")." };
+        }
         if (!resp.ok || !data.ok) {
           mostrarAlerta(deployFeedbackEl, "error", data.erro || "Falha ao publicar alterações.");
           return;
@@ -252,8 +462,12 @@
           }
         }
       } catch (err) {
-        mostrarAlerta(deployFeedbackEl, "error", "Erro ao conectar para publicar.");
+        var msg = err && err.name === "AbortError"
+          ? "Tempo limite atingido aguardando resposta do Cloudflare Pages."
+          : "Erro ao conectar para publicar.";
+        mostrarAlerta(deployFeedbackEl, "error", msg);
       } finally {
+        if (timer) clearTimeout(timer);
         btnPublicar.disabled = false;
         btnPublicar.textContent = "Publicar Alterações";
       }

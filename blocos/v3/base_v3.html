@@ -32,8 +32,9 @@
   {% if fav_logo %}
   <link rel="icon" type="image/webp" href="{{ fav_logo }}" />
   {% else %}
-  {% set fav_letra = (facts.nome_empresa[:1] | upper) if facts.nome_empresa else 'S' %}
-  {% set fav_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="' ~ theme.brand ~ '"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="' ~ theme.brand_ink ~ '">' ~ fav_letra ~ '</text></svg>' %}
+  {% set fav_letra = (monograma_v3 if (monograma_v3 is defined and monograma_v3) else ((facts.nome_empresa[:1] | upper) if facts.nome_empresa else 'S')) %}
+  {% set fav_fs = '22' if (fav_letra | length) >= 3 else ('26' if (fav_letra | length) == 2 else '34') %}
+  {% set fav_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="' ~ theme.brand ~ '"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="' ~ fav_fs ~ '" fill="' ~ theme.brand_ink ~ '">' ~ fav_letra ~ '</text></svg>' %}
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{{ fav_svg | urlencode }}" />
   {% endif %}
   {% if google_fonts_fallback_url %}

@@ -22,9 +22,11 @@ from core.estudio_copy import (
 from core.fontes_v3 import (
     FONTES_PREVIEW_PAINEL_URL,
     FONTES_VALIDAS_V3,
+    exportar_mapa_fontes_v3_js,
     listar_fontes_v3_para_painel,
 )
 from core.intake_parser import normalizar_telefone_br
+from core.melhorias_v3 import sincronizar_cache_copy_ao_editar
 from core.logo_modes import ROTULOS_MODOS_LOGO
 from core.schemas import ClientFacts
 from core.schemas_v3 import (
@@ -182,10 +184,19 @@ def _extrair_updates_contato(facts: ClientFacts, contato: dict[str, Any]) -> dic
             if val:
                 updates[campo] = val.upper() if campo == "uf" else val
 
-    for campo_opt in ("observacoes_dono", "instagram_url", "facebook_url", "email_contato"):
+    for campo_opt in ("observacoes_dono", "instagram_url", "facebook_url", "email_contato", "cnpj"):
         if campo_opt in contato:
             val_opt = str(contato.get(campo_opt) or "").strip()
             updates[campo_opt] = val_opt or None
+
+    if "anos_experiencia" in contato:
+        raw_anos = str(contato.get("anos_experiencia") or "").strip()
+        if not raw_anos:
+            updates["anos_experiencia"] = None
+        else:
+            if not raw_anos.isdigit():
+                raise ValueError("Anos de experiência deve ser um número inteiro (ex.: 15).")
+            updates["anos_experiencia"] = int(raw_anos)
 
     if "whatsapp" in contato or "whatsapp_e164" in contato:
         bruto = str(contato.get("whatsapp_e164") or contato.get("whatsapp") or "").strip()
@@ -261,6 +272,7 @@ async def pagina_estudio(request: Request, slug: str) -> HTMLResponse:
             "dnas": dnas_lista,
             "fontes_v3": listar_fontes_v3_para_painel(),
             "fontes_preview_url": FONTES_PREVIEW_PAINEL_URL,
+            "fontes_mapa": exportar_mapa_fontes_v3_js(),
             "modos_logo": modos_logo,
             "tem_dist": paths.dist_index_path.is_file(),
             "css_kb": _formatar_css_kb(meta.ultimo_build_css_bytes),
@@ -313,6 +325,7 @@ async def api_estudio_salvar_e_gerar(request: Request, slug: str) -> JSONRespons
     try:
         niche_config, _ = carregar_config_nicho(facts_novo.nicho, _pasta_nichos(base_dir))
         facts_salvo, meta_salvo = salvar_cliente(slug_limpo, facts_novo, meta=meta_novo, base_dir=base_dir)
+        sincronizar_cache_copy_ao_editar(slug_limpo, facts, facts_salvo, base_dir=base_dir)
         copy_salva, ajustado = salvar_copy_estudio(
             slug_limpo, textos, facts_salvo, niche_config, cache_dir=base_dir / "cache"
         )
@@ -332,6 +345,9 @@ async def api_estudio_salvar_e_gerar(request: Request, slug: str) -> JSONRespons
 
         resultado = await asyncio.to_thread(_rodar_build_sem_ia)
         meta_final = registrar_build(slug_limpo, resultado.preset_nome, resultado.css_bytes, base_dir=base_dir)
+        from painel_web.routes_estudio_rascunho import limpar_rascunho_estudio
+
+        limpar_rascunho_estudio(slug_limpo, base_dir=base_dir)
     except (BuilderError, WorkspaceError, ValueError) as exc:
         return JSONResponse(status_code=400, content={"ok": False, "erro": str(exc)})
 

@@ -51,6 +51,13 @@ from core.direcao_arte_v3 import (
 from core.fontes_v3 import aplicar_fonte_preset_v3, garantir_quatro_itens_confianca
 from core.image_processor import ProcessedAssets, processar_midia_cliente
 from core.logo_modes import ResolvedLogoV3, resolver_logo_v3
+from core.melhorias_v3 import (
+    enriquecer_hero_com_experiencia,
+    gerar_sigla_monograma,
+    montar_endereco_exibicao,
+    montar_query_mapa,
+    resolver_cidades_qualificador,
+)
 from core.schemas import ClientFacts, NicheConfig, SiteCopyAI
 from core.schemas_v3 import ORDENS_V3, LogoModoV3, SecoesVisiveisV3
 from core.seo_producao import gerar_arquivos_seo_producao, montar_faq_json_ld
@@ -347,6 +354,7 @@ def construir_site_v3(
     custom_overrides = carregar_custom_cliente(facts.slug, base_dir=base_dir, client_dir=client_dir)
     tem_custom_css = aplicar_custom_css_no_dist(custom_overrides, dist_dir)
 
+    copy = enriquecer_hero_com_experiencia(copy, facts)
     env = Environment(
         loader=FileSystemLoader(str(pasta_blocos)),
         autoescape=select_autoescape(["html"]),
@@ -385,6 +393,10 @@ def construir_site_v3(
         secoes_visiveis=secoes_visiveis,
         fonte_preset_efetivo=fonte_preset_efetivo,
         barra_confianca_exibicao=barra_confianca_exibicao,
+        monograma_v3=gerar_sigla_monograma(facts.nome_empresa),
+        map_query_v3=montar_query_mapa(facts),
+        endereco_exibicao_v3=montar_endereco_exibicao(facts),
+        cidades_qualificador_v3=resolver_cidades_qualificador(facts),
     )
 
     ctas_count = len(re.findall(r'data-cta="[^"]+"', html))

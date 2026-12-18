@@ -12,6 +12,7 @@ from typing import Any, Literal, Optional
 import unicodedata
 
 from core.dna import DNAS_V3, preparar_fontes_dna
+from core.melhorias_v3 import calcular_ano_fundacao
 from core.schemas import ClientFacts, NicheConfig, TrustMetric
 
 FontePresetId = Literal[
@@ -233,6 +234,31 @@ def listar_fontes_v3_para_painel() -> list[dict[str, str]]:
     return itens
 
 
+def exportar_mapa_fontes_v3_js() -> dict[str, dict[str, dict[str, str]]]:
+    """Exporta stacks tipográficos e Google Fonts URLs para prévia instantânea no Estúdio."""
+    presets: dict[str, dict[str, str]] = {}
+    for chave, spec in FONTES_V3.items():
+        presets[chave] = {
+            "display": spec.font_display_stack,
+            "body": spec.font_body_stack,
+            "google_fonts_url": spec.google_fonts_url,
+            "heading_transform": spec.heading_transform,
+            "heading_weight": spec.heading_weight,
+            "heading_tracking": spec.heading_tracking,
+        }
+    dnas: dict[str, dict[str, str]] = {}
+    for dna_id, dna in DNAS_V3.items():
+        dnas[dna_id] = {
+            "display": dna.font_display_stack,
+            "body": dna.font_body_stack,
+            "google_fonts_url": dna.google_fonts_url,
+            "heading_transform": dna.heading_transform,
+            "heading_weight": dna.heading_weight,
+            "heading_tracking": dna.heading_tracking,
+        }
+    return {"presets": presets, "dnas": dnas}
+
+
 def aplicar_fonte_preset_v3(
     fonte_preset: Optional[str],
     theme_css_vars: dict[str, str],
@@ -251,6 +277,7 @@ def aplicar_fonte_preset_v3(
     spec = FONTES_V3[chave]
     theme_css_vars["--font-display"] = spec.font_display_stack
     theme_css_vars["--font-body"] = spec.font_body_stack
+    theme_css_vars["--default-font-family"] = spec.font_body_stack
     theme_css_vars["--heading-transform"] = spec.heading_transform
     theme_css_vars["--heading-weight"] = spec.heading_weight
     theme_css_vars["--heading-tracking"] = spec.heading_tracking
@@ -297,6 +324,27 @@ def garantir_quatro_itens_confianca(
             except Exception:
                 continue
 
+    if facts.anos_experiencia is not None:
+        ano_fund = calcular_ano_fundacao(facts.anos_experiencia)
+        rotulo_exp = f"De experiência (desde {ano_fund})" if ano_fund else "Experiência Comprovada"
+        item_exp = TrustMetric(
+            valor=f"+{facts.anos_experiencia} anos",
+            rotulo=rotulo_exp,
+            icone="award",
+        )
+        idx_exp = next(
+            (
+                idx
+                for idx, it in enumerate(itens)
+                if any(tok in _norm_txt(f"{it.valor} {it.rotulo}") for tok in ("ano", "experienc", "tradic", "mercado"))
+            ),
+            None,
+        )
+        if idx_exp is not None:
+            itens[idx_exp] = item_exp
+        elif len(itens) >= 4:
+            itens[-1] = item_exp
+
     if len(itens) >= 4:
         return itens[:4]
 
@@ -304,12 +352,14 @@ def garantir_quatro_itens_confianca(
     candidatos: list[tuple[tuple[str, ...], TrustMetric]] = []
 
     if facts.anos_experiencia is not None:
+        ano_fund = calcular_ano_fundacao(facts.anos_experiencia)
+        rotulo_exp = f"De experiência (desde {ano_fund})" if ano_fund else "Experiência Comprovada"
         candidatos.append(
             (
                 ("ano", "experienc", "mercado", str(facts.anos_experiencia)),
                 TrustMetric(
-                    valor=f"+{facts.anos_experiencia} Anos",
-                    rotulo="Experiência Comprovada",
+                    valor=f"+{facts.anos_experiencia} anos",
+                    rotulo=rotulo_exp,
                     icone="award",
                 ),
             )

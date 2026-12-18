@@ -12,7 +12,7 @@
   data-logo-modo="{{ modo_logo }}"
 >
   <div class="v3-container flex h-16 items-center justify-between gap-3 sm:h-20 sm:gap-4">
-    {{ render_brand_v3(facts, niche, assets, logo_v3, logo_protection, tam_logo) }}
+    {{ render_brand_v3(facts, niche, assets, logo_v3, logo_protection, tam_logo, monograma_v3 | default('')) }}
 
     <nav aria-label="Navegação principal" class="hidden items-center gap-6 md:flex">
       <a href="#servicos" class="v3-header-link whitespace-nowrap text-sm font-medium">{{ lbl.nav_servicos }}</a>

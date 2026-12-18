@@ -91,7 +91,7 @@ def _aplicar_servicos_editados(
             payload["servicos"] = novos
 
 
-def salvar_copy_estudio(
+def preparar_copy_estudio(
     slug: str,
     edicao: dict[str, Any],
     facts: ClientFacts,
@@ -99,7 +99,7 @@ def salvar_copy_estudio(
     *,
     cache_dir: Path,
 ) -> tuple[SiteCopyAI, bool]:
-    """Aplica edições de texto do Estúdio e grava atomicamente `cache/<slug>_copy.json`.
+    """Aplica edições de texto do Estúdio em memória sem gravar no cache em disco.
 
     Retorna `(SiteCopyAI, ajustado_por_limite)`.
     """
@@ -138,6 +138,24 @@ def salvar_copy_estudio(
 
     sanitizado, ajustado = sanitizar_payload(payload, facts, niche_config)
     copy_valida = validar_copy_completa(sanitizado, niche_config)
+    return copy_valida, ajustado
+
+
+def salvar_copy_estudio(
+    slug: str,
+    edicao: dict[str, Any],
+    facts: ClientFacts,
+    niche_config: NicheConfig,
+    *,
+    cache_dir: Path,
+) -> tuple[SiteCopyAI, bool]:
+    """Aplica edições de texto do Estúdio e grava atomicamente `cache/<slug>_copy.json`.
+
+    Retorna `(SiteCopyAI, ajustado_por_limite)`.
+    """
+    copy_valida, ajustado = preparar_copy_estudio(
+        slug, edicao, facts, niche_config, cache_dir=cache_dir
+    )
 
     cache_dir.mkdir(parents=True, exist_ok=True)
     destino = cache_dir / f"{slug}_copy.json"

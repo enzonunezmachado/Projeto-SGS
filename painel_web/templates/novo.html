@@ -102,6 +102,24 @@
 
     <div class="grid-3">
       <div class="field">
+        <label for="man-cnpj">CNPJ (opcional)</label>
+        <input id="man-cnpj" name="cnpj" type="text" placeholder="00.000.000/0001-00">
+        <span class="field-error" data-erro="cnpj"></span>
+      </div>
+      <div class="field">
+        <label for="man-cep">CEP (opcional)</label>
+        <input id="man-cep" name="cep" type="text" placeholder="06803-000">
+        <span class="field-error" data-erro="cep"></span>
+      </div>
+      <div class="field">
+        <label for="man-map-query">Busca no Google Maps (opcional)</label>
+        <input id="man-map-query" name="map_query_override" type="text" placeholder="Nome antigo no Maps, se diferente">
+        <span class="field-error" data-erro="map_query_override"></span>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
         <label for="man-nota">Nota no Google (opcional)</label>
         <input id="man-nota" name="nota_google" type="text" placeholder="ex.: 4.9">
         <span class="field-error" data-erro="nota_google"></span>

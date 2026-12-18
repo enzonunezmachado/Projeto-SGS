@@ -320,22 +320,35 @@
       const proj = (inputCfProject ? inputCfProject.value : "").trim().toLowerCase() || slug;
       btnDeploy.disabled = true;
       btnDeploy.textContent = "Publicando...";
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(function () { controller.abort(); }, 120000) : null;
       try {
         const resp = await fetch("/api/clientes/" + encodeURIComponent(slug) + "/deploy", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller ? controller.signal : undefined,
           body: JSON.stringify({ project_name: proj, modo_subpasta: false }),
         });
-        const data = await resp.json();
+        let data = {};
+        try {
+          data = await resp.json();
+        } catch (_parseErr) {
+          data = { ok: false, erro: "Resposta inesperada do servidor (HTTP " + resp.status + ")." };
+        }
         if (!resp.ok || !data.ok) {
           mostrarBox(etapa4Fb, "alert-err", data.erro || "Falha ao publicar no Cloudflare Pages.");
           return;
         }
-        mostrarBox(etapa4Fb, "alert-ok", "Site publicado em " + data.deploy_url + "!");
+        const extra = data.preview_url && data.preview_url !== data.deploy_url ? (" (preview: " + data.preview_url + ")") : "";
+        mostrarBox(etapa4Fb, "alert-ok", "Site publicado em " + data.deploy_url + extra + "!");
         await carregarChecklist();
-      } catch (_err) {
-        mostrarBox(etapa4Fb, "alert-err", "Erro de comunicação ao disparar deploy.");
+      } catch (err) {
+        const msg = err && err.name === "AbortError"
+          ? "Tempo limite atingido aguardando resposta do Cloudflare Pages."
+          : "Erro de comunicação ao disparar deploy.";
+        mostrarBox(etapa4Fb, "alert-err", msg);
       } finally {
+        if (timer) clearTimeout(timer);
         btnDeploy.disabled = false;
         btnDeploy.textContent = "Publicar no Cloudflare Pages";
       }

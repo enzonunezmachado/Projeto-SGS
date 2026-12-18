@@ -44,8 +44,22 @@
           </span>
         {% endif %}
       {% else %}
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-btn)] bg-[var(--brand)] text-[var(--brand-ink)]">
-          {{ render_icon(niche.icone_wordmark, 'w-5 h-5') }}
+        {% set sigla = (monograma_v3 if (monograma_v3 is defined and monograma_v3) else ((facts.nome_empresa or 'SG')[:2])) | upper %}
+        <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center" data-brand-monograma="{{ sigla }}" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40" class="h-full w-full" role="presentation" focusable="false">
+            <rect x="1" y="1" width="38" height="38" rx="8" fill="var(--brand)" />
+            <rect x="4" y="4" width="32" height="32" rx="5" fill="none" stroke="var(--brand-ink)" stroke-opacity="0.28" stroke-width="1.25" />
+            <text
+              x="20"
+              y="21.5"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              fill="var(--brand-ink)"
+              font-weight="700"
+              font-size="{{ 12.5 if (sigla | length) >= 3 else 15.5 }}"
+              letter-spacing="0.04em"
+            >{{ sigla }}</text>
+          </svg>
         </span>
         <span class="v3-display truncate text-base tracking-tight sm:text-lg">
           {{ facts.nome_empresa }}

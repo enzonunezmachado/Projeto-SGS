@@ -14,6 +14,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from core.melhorias_v3 import normalizar_cep, normalizar_cnpj
 from core.schemas_v3 import DesignV3Config, DirecaoArteV3AI, MotorVisual
 
 HEX_COLOR_REGEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -69,7 +70,11 @@ class ClientFacts(BaseModel):
     observacoes_dono: Optional[str] = Field(default=None, max_length=400)
     avaliacoes_reais: list[GoogleReview] = Field(default_factory=list, max_length=6)
     logo_arquivo: Optional[str] = Field(default=None, max_length=120)
-    fotos_arquivos: list[str] = Field(default_factory=list, max_length=12)
+    fotos_arquivos: list[str] = Field(default_factory=list, max_length=60)
+    cnpj: Optional[str] = Field(default=None, max_length=24)
+    cep: Optional[str] = Field(default=None, max_length=16)
+    map_query_override: Optional[str] = Field(default=None, max_length=180)
+    cidades_atendidas: list[str] = Field(default_factory=list, max_length=8)
     forcar_wordmark: bool = False
     manter_fundo_logo: bool = False
     modo_demonstracao: bool = False
@@ -150,6 +155,23 @@ class ClientFacts(BaseModel):
         if not limpos:
             raise ValueError("servicos_brutos deve conter ao menos 1 serviço não vazio.")
         return limpos
+
+    @field_validator("cnpj", mode="before")
+    @classmethod
+    def _normalizar_cnpj_campo(cls, valor: Optional[str]) -> Optional[str]:
+        return normalizar_cnpj(valor)
+
+    @field_validator("cep", mode="before")
+    @classmethod
+    def _normalizar_cep_campo(cls, valor: Optional[str]) -> Optional[str]:
+        return normalizar_cep(valor)
+
+    @field_validator("fotos_arquivos", mode="before")
+    @classmethod
+    def _higienizar_fotos_arquivos(cls, valor: object) -> list[str]:
+        if not isinstance(valor, list):
+            return []
+        return [str(item).strip() for item in valor if str(item).strip()][:60]
 
 
 def _agora_iso_utc() -> str:
@@ -343,8 +365,8 @@ class HeroCopy(BaseModel):
 
     eyebrow: str = Field(
         min_length=10,
-        max_length=38,
-        description="Linha curta acima do título com nicho + cidade.",
+        max_length=90,
+        description="Linha curta acima do título com nicho + cidade e autoridade.",
     )
     headline: str = Field(
         min_length=20,
@@ -353,7 +375,7 @@ class HeroCopy(BaseModel):
     )
     subheadline: str = Field(
         min_length=55,
-        max_length=135,
+        max_length=220,
         description="Promessa objetiva com benefício real e atendimento organizado.",
     )
     cta_label: str = Field(
@@ -369,7 +391,7 @@ class TrustMetric(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
 
     valor: str = Field(min_length=2, max_length=14)
-    rotulo: str = Field(min_length=5, max_length=28)
+    rotulo: str = Field(min_length=5, max_length=40)
     icone: IconName
 
 
