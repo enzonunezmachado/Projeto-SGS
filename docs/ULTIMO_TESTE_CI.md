@@ -1,10 +1,10 @@
 # Último Relatório de Testes (GitHub Actions)
 
 - **Status:** `FALHOU` (exit code `1`)
-- **Resumo:** `Ran 186 tests in 91.289s | FAILED (failures=1, skipped=1)`
-- **Commit testado:** `f4a3d3fcf412` (branch `main`)
-- **Executado em:** `2026-12-18 02:01:07 UTC`
-- **Execução no GitHub:** https://github.com/enzonunezmachado/Projeto-SGS/actions/runs/50205585321
+- **Resumo:** `Ran 196 tests in 88.796s | FAILED (failures=1, skipped=1)`
+- **Commit testado:** `14ece5c99944` (branch `main`)
+- **Executado em:** `2026-12-21 12:28:52 UTC`
+- **Execução no GitHub:** https://github.com/enzonunezmachado/Projeto-SGS/actions/runs/50800376032
 
 ## Detalhes das Falhas / Erros
 
@@ -18,8 +18,8 @@ Traceback (most recent call last):
 AssertionError: 30835 not less than 30720
 
 ----------------------------------------------------------------------
-Ran 186 tests in 91.289s
+Ran 196 tests in 88.796s
 
 FAILED (failures=1, skipped=1)
-[AVISO] 15 fotos encontradas em /tmp/tmpykdl5bbp/inputs/cliente-fotos; usando as 12 primeiras.
+[AVISO] 15 fotos encontradas em /tmp/tmpf90aeiy2/inputs/cliente-fotos; usando as 12 primeiras.
 ```
