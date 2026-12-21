@@ -11,6 +11,8 @@ import urllib.parse
 from dataclasses import asdict, dataclass, field
 from typing import Any, Optional
 
+from core.localizacao_maps import extrair_localizacao_endereco
+
 MAX_CSV_BYTES = 5 * 1024 * 1024  # 5 MB
 MAX_LEADS_ROWS = 2000
 
@@ -22,12 +24,6 @@ _NICHOS_ALIASES: dict[str, tuple[str, ...]] = {
     "marmoraria": ("marmoraria", "marmore", "granito", "quartzo", "pedra"),
     "estetica-automotiva": ("estetica", "automotiva", "polimento", "higienizacao", "lava", "detail"),
 }
-
-_RUA_PREFIXO_RE = re.compile(
-    r"^(?:\d+[a-z]?\s+)?(?:(?:r|av|estr|tv|al|rod)\.|(?:r|av|estr|tv|al|rod|rua|avenida|estrada|travessa|alameda|rodovia|viela|praca|praça|largo)\s+)",
-    re.IGNORECASE,
-)
-_CIDADE_UF_RE = re.compile(r"([A-Za-zÀ-ÿ0-9' .-]{2,45}?)\s*[-/,]\s*([A-Za-z]{2})(?:\s*,\s*\d{5}-?\d{3})?$")
 
 
 @dataclass(frozen=True)
@@ -312,30 +308,13 @@ def _extrair_localizacao(
     uf_raw: str,
 ) -> tuple[str, str, str, str]:
     """Separa cidade, UF, bairro e endereço mesmo quando a coluna `Cidade / Bairro` traz a rua."""
-    uf = re.sub(r"[^A-Za-z]", "", uf_raw or "").upper()[:2]
-    cidade, bairro, endereco = "", (bairro_raw or "").strip(), (endereco_raw or "").strip()
-    cb = (cidade_bairro_raw or "").strip()
-
-    if cb:
-        m_cuf = _CIDADE_UF_RE.search(cb)
-        if m_cuf:
-            if len(uf) != 2:
-                uf = m_cuf.group(2).upper()
-            parte_cidade = m_cuf.group(1).strip(" ,-")
-            cidade = parte_cidade.rsplit(",", 1)[-1].strip() if "," in parte_cidade else parte_cidade
-            antes_cidade = cb[: m_cuf.start()].strip(" ,-")
-            if not bairro and " - " in antes_cidade:
-                cand_b = antes_cidade.rsplit(" - ", 1)[-1].strip()
-                if cand_b and not _RUA_PREFIXO_RE.match(cand_b):
-                    bairro = cand_b
-
-        if _RUA_PREFIXO_RE.match(cb) or ("," in cb and re.search(r"\d", cb)):
-            if not endereco:
-                endereco = cb
-        elif not cidade:
-            cidade = cb
-
-    return cidade[:50], (uf if len(uf) == 2 else "SP"), bairro[:50], endereco[:140]
+    loc = extrair_localizacao_endereco(
+        cidade_bairro_raw,
+        bairro_raw=bairro_raw,
+        endereco_raw=endereco_raw,
+        uf_raw=uf_raw,
+    )
+    return loc.cidade, (loc.uf or "SP"), loc.bairro, loc.endereco
 
 
 def _parse_float(raw: str) -> Optional[float]:

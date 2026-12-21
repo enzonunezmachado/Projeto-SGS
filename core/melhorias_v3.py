@@ -410,6 +410,47 @@ def sincronizar_cache_copy_ao_editar(
             hero["eyebrow"] = eyebrow_nov[:88]
             alterado = True
 
+    def _substituir_bairro_seguro(texto: str, antigo: str, novo: str) -> str:
+        if not texto or not antigo or not novo or antigo.strip().lower() == novo.strip().lower():
+            return texto
+        return re.sub(rf"\b{re.escape(antigo.strip())}\b", lambda _m: novo.strip(), texto, flags=re.IGNORECASE)
+
+    def _propagar_em_obj(obj: Any, antigo: str, novo: str) -> bool:
+        mudou = False
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in ("layout", "paleta_preferida", "icone", "slug", "seo", "hero"):
+                    continue
+                if isinstance(v, str):
+                    nv = _substituir_bairro_seguro(v, antigo, novo)
+                    if nv != v:
+                        obj[k] = nv
+                        mudou = True
+                elif isinstance(v, (dict, list)):
+                    mudou = _propagar_em_obj(v, antigo, novo) or mudou
+        elif isinstance(obj, list):
+            for idx, item in enumerate(obj):
+                if isinstance(item, str):
+                    nv = _substituir_bairro_seguro(item, antigo, novo)
+                    if nv != item:
+                        obj[idx] = nv
+                        mudou = True
+                elif isinstance(item, (dict, list)):
+                    mudou = _propagar_em_obj(item, antigo, novo) or mudou
+        return mudou
+
+    if isinstance(hero, dict) and mudou_bairro and bai_ant and bai_nov:
+        for campo_h, limite_h in (("headline", 80), ("subheadline", 215)):
+            val_ant = str(hero.get(campo_h) or "")
+            val_nov = _substituir_bairro_seguro(val_ant, bai_ant, bai_nov)
+            if val_nov != val_ant:
+                hero[campo_h] = val_nov[:limite_h]
+                alterado = True
+    if mudou_bairro and bai_ant and bai_nov:
+        alterado = _propagar_em_obj(data, bai_ant, bai_nov) or alterado
+    if mudou_cidade and cid_ant and cid_nov:
+        alterado = _propagar_em_obj(data, cid_ant, cid_nov) or alterado
+
     if alterado:
         _gravar_json_atomico(cache_path, data)
     return alterado

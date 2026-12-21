@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import mimetypes
 import re
@@ -15,6 +16,12 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from core.builder import BuilderError, construir_site
 from core.image_processor import LOGO_MIN_HEIGHT, LOGO_MIN_WIDTH
+from core.localizacao_maps import (
+    eh_bairro_padrao_suspeito,
+    eh_cidade_padrao_suspeita,
+    montar_atualizacoes_localizacao_maps,
+)
+from core.melhorias_v3 import sincronizar_cache_copy_ao_editar
 from core.schemas_v3 import mapear_preset_legado_para_dna
 from core.workspace import (
     BASE_DIR,
@@ -337,6 +344,17 @@ async def api_gerar_site(request: Request, slug: str) -> JSONResponse:
 
     inicio = time.perf_counter()
     try:
+        facts_atual, meta_atual = carregar_cliente(slug_limpo, base_dir=base_dir)
+        if (
+            (eh_bairro_padrao_suspeito(facts_atual) or eh_cidade_padrao_suspeita(facts_atual))
+            and (facts_atual.cep or facts_atual.link_maps or facts_atual.latitude is not None)
+        ):
+            loc_upd = await asyncio.to_thread(montar_atualizacoes_localizacao_maps, facts_atual)
+            if loc_upd:
+                facts_novo = facts_atual.model_copy(update=loc_upd)
+                salvar_cliente(slug_limpo, facts_novo, meta=meta_atual, base_dir=base_dir)
+                if "cidade" in loc_upd or "bairro" in loc_upd:
+                    sincronizar_cache_copy_ao_editar(slug_limpo, facts_atual, facts_novo, base_dir=base_dir)
         sincronizar_para_entrada(slug_limpo, base_dir=base_dir)
         resultado = construir_site(
             slug_limpo,

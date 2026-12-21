@@ -2,10 +2,24 @@
   const frame = document.getElementById("preview-frame");
   const indicador = document.getElementById("viewport-indicador");
   const botoesViewport = Array.from(document.querySelectorAll("[data-viewport]"));
+  const painelDeploy = document.getElementById("painel-deploy");
+  const fbPrint = document.getElementById("print-feedback");
+  let viewportAtual = "desktop";
+
+  const printCtrl = window.SGSPreviewPrint && painelDeploy
+    ? window.SGSPreviewPrint.iniciar({
+        slug: painelDeploy.dataset.slug || "",
+        iframe: frame,
+        feedbackEl: fbPrint,
+        getViewport: function () { return viewportAtual; },
+        getOrigem: function () { return "oficial"; },
+      })
+    : null;
 
   for (const btn of botoesViewport) {
     btn.addEventListener("click", function () {
       const modo = btn.dataset.viewport === "mobile" ? "mobile" : "desktop";
+      viewportAtual = modo;
       for (const b of botoesViewport) b.classList.toggle("ativo", b === btn);
       if (frame) {
         frame.classList.toggle("viewport-mobile", modo === "mobile");
@@ -14,10 +28,10 @@
       if (indicador) {
         indicador.textContent = modo === "mobile" ? "Largura ativa: 390px" : "Largura ativa: 1440px";
       }
+      if (printCtrl) printCtrl.atualizarDicas();
     });
   }
 
-  const painelDeploy = document.getElementById("painel-deploy");
   const btnDeploy = document.getElementById("btn-deploy");
   const inputProjeto = document.getElementById("deploy-project-name");
   const chkSubpasta = document.getElementById("deploy-modo-subpasta");

@@ -27,6 +27,20 @@
   overflow-y: auto;
 }
 
+.preview-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.print-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .preview-stage {
   display: block;
   overflow-x: auto;

@@ -27,6 +27,7 @@
   var fontesMapa = live ? live.parseFontesMapa() : { presets: {}, dnas: {} };
   var urlOficialAtual = "/preview/" + encodeURIComponent(slug) + "/";
   var urlRascunhoAtual = "";
+  var viewportAtual = "mobile";
   var modoPreview = "oficial";
   var temAlteracoes = false;
   var debounceTimer = null;
@@ -73,17 +74,35 @@
     });
   });
 
-  /* 2. Alternador Celular (390px) / Computador (100%) */
+  /* 2. Alternador Celular (390px) / Computador (100%) + Prints */
+  var printCtrl = window.SGSPreviewPrint
+    ? window.SGSPreviewPrint.iniciar({
+        slug: slug,
+        iframe: previewFrame,
+        feedbackEl: feedbackEl,
+        getViewport: function () { return viewportAtual; },
+        getOrigem: function () { return (temAlteracoes && modoPreview === "rascunho") ? "rascunho" : "oficial"; },
+        antesDeCapturar: async function () {
+          if (temAlteracoes && modoPreview === "rascunho" && (!urlRascunhoAtual || debounceTimer)) {
+            if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+            await gerarPreviaRascunhoServidor();
+          }
+        },
+      })
+    : null;
+
   var vpBtns = document.querySelectorAll("[data-est-viewport]");
   vpBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       var modo = btn.getAttribute("data-est-viewport") || "mobile";
+      viewportAtual = modo === "desktop" ? "desktop" : "mobile";
       vpBtns.forEach(function (b) { b.classList.toggle("ativo", b === btn); });
       if (previewFrame) {
-        previewFrame.classList.toggle("is-mobile", modo === "mobile");
-        previewFrame.classList.toggle("is-desktop", modo === "desktop");
+        previewFrame.classList.toggle("is-mobile", viewportAtual === "mobile");
+        previewFrame.classList.toggle("is-desktop", viewportAtual === "desktop");
       }
-      if (viewportLabel) viewportLabel.textContent = modo === "mobile" ? "390px" : "100%";
+      if (viewportLabel) viewportLabel.textContent = viewportAtual === "mobile" ? "390px" : "100%";
+      if (printCtrl) printCtrl.atualizarDicas();
     });
   });
 

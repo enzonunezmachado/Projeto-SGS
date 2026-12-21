@@ -17,6 +17,7 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+from core.localizacao_maps import LocalizacaoMaps, resolver_localizacao_maps
 from core.schemas import ClientFacts
 from core.sheets_parser import (
     MAX_CSV_BYTES,
@@ -250,7 +251,14 @@ def carregar_leads_sincronizados(
     )
 
 
-def importar_lead_para_workspace(lead: SheetLead, *, base_dir: Path = BASE_DIR) -> tuple[str, bool]:
+def importar_lead_para_workspace(
+    lead: SheetLead,
+    *,
+    base_dir: Path = BASE_DIR,
+    resolver_remoto: bool = True,
+    cep_lookup: Optional[Callable[[str], Optional[LocalizacaoMaps]]] = None,
+    coord_lookup: Optional[Callable[[float, float], Optional[LocalizacaoMaps]]] = None,
+) -> tuple[str, bool]:
     """Cria pasta local `inputs/<slug>/` para o lead sem NUNCA sobrescrever cliente existente.
 
     Retorna `(slug, criado)` onde `criado=False` significa que o cliente já existia localmente.
@@ -265,9 +273,24 @@ def importar_lead_para_workspace(lead: SheetLead, *, base_dir: Path = BASE_DIR) 
     if paths.dados_path.is_file():
         return slug, False
 
-    cidade = lead.cidade if len(lead.cidade) >= 2 else "São Paulo"
-    bairro = lead.bairro if len(lead.bairro) >= 2 else "Centro"
-    endereco = lead.endereco if len(lead.endereco) >= 8 else f"{bairro}, {cidade} - {lead.uf}"
+    loc = resolver_localizacao_maps(
+        endereco=lead.endereco,
+        cidade=lead.cidade,
+        uf=lead.uf,
+        bairro=lead.bairro,
+        link_maps=lead.link_maps,
+        resolver_remoto=resolver_remoto,
+        cep_lookup=cep_lookup,
+        coord_lookup=coord_lookup,
+    )
+    cidade = loc.cidade if len(loc.cidade) >= 2 else "A definir"
+    uf = loc.uf if len(loc.uf) == 2 else (lead.uf if len(lead.uf) == 2 else "SP")
+    bairro = loc.bairro if len(loc.bairro) >= 2 else "A definir"
+    endereco = (
+        lead.endereco
+        if len(lead.endereco) >= 8
+        else (loc.endereco if len(loc.endereco) >= 8 else f"{bairro}, {cidade} - {uf}")
+    )
     whatsapp = lead.whatsapp_e164 or "5511999999999"
     servicos = list(_SERVICOS_PADRAO_NICHO.get(lead.nicho, _SERVICOS_PADRAO_NICHO["serralheria"]))
     if lead.subnicho and lead.subnicho.lower() not in ("serralheria geral", "geral"):
@@ -280,9 +303,12 @@ def importar_lead_para_workspace(lead: SheetLead, *, base_dir: Path = BASE_DIR) 
         whatsapp_e164=whatsapp,
         telefone_exibicao=formatar_telefone_exibicao(lead.whatsapp_e164, lead.telefone_bruto),
         cidade=cidade,
-        uf=lead.uf,
+        uf=uf,
         bairro=bairro,
         endereco_completo=endereco,
+        cep=loc.cep or None,
+        latitude=loc.latitude,
+        longitude=loc.longitude,
         horario_funcionamento="Seg a Sex 08h às 18h",
         nota_google=lead.nota_google,
         total_avaliacoes=lead.total_avaliacoes,

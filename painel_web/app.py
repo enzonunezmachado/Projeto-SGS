@@ -24,6 +24,7 @@ from painel_web.routes_galeria import router as galeria_router
 from painel_web.routes_galeria_blocos import router as galeria_blocos_router
 from painel_web.routes_logo_v3 import router as logo_v3_router
 from painel_web.routes_midia import router as midia_router
+from painel_web.routes_print import router as print_router
 from painel_web.routes_sheets import router as sheets_router
 from painel_web.routes_wizard import router as wizard_router
 
@@ -52,6 +53,7 @@ def criar_app(base_dir: Optional[Path] = None) -> FastAPI:
     application.include_router(galeria_router)
     application.include_router(galeria_blocos_router)
     application.include_router(logo_v3_router)
+    application.include_router(print_router)
     application.include_router(sheets_router)
     application.include_router(wizard_router)
     application.include_router(estudio_router)

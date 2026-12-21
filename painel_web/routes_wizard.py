@@ -22,8 +22,14 @@ from core.maps_media_utils import (
     marcar_melhor_hero,
     validar_url_maps,
 )
+from core.localizacao_maps import (
+    eh_bairro_padrao_suspeito,
+    eh_cidade_padrao_suspeita,
+    montar_atualizacoes_localizacao_maps,
+)
 from core.maps_photos import coletar_midia_e_dados_maps
 from core.maps_reviews import mesclar_avaliacoes_google
+from core.melhorias_v3 import sincronizar_cache_copy_ao_editar
 from core.workspace import (
     MAX_FOTOS_GALERIA,
     WorkspaceError,
@@ -251,8 +257,6 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
             updates["nota_google"] = dn.nota_google
         if facts.total_avaliacoes is None and dn.total_avaliacoes is not None:
             updates["total_avaliacoes"] = dn.total_avaliacoes
-        if (facts.endereco_completo or "").strip().lower() in _PLACEHOLDER_CIDADES and dn.endereco:
-            updates["endereco_completo"] = dn.endereco[:140]
         if dn.avaliacoes:
             mescladas, avaliacoes_novas = mesclar_avaliacoes_google(
                 facts.avaliacoes_reais, dn.avaliacoes, substituir=False
@@ -260,9 +264,18 @@ async def api_coletar_maps_fotos(request: Request, slug: str) -> JSONResponse:
             if avaliacoes_novas > 0:
                 updates["avaliacoes_reais"] = mescladas
                 total_av_salvas = len(mescladas)
+    loc_updates = montar_atualizacoes_localizacao_maps(
+        facts,
+        endereco_maps=(dn.endereco if dn else None),
+        url_maps=resultado.url_final or url_maps,
+    )
+    updates.update(loc_updates)
     if updates:
         try:
-            salvar_cliente(slug_limpo, facts.model_copy(update=updates), meta=meta, base_dir=base_dir)
+            facts_novo = facts.model_copy(update=updates)
+            salvar_cliente(slug_limpo, facts_novo, meta=meta, base_dir=base_dir)
+            if "cidade" in loc_updates or "bairro" in loc_updates:
+                sincronizar_cache_copy_ao_editar(slug_limpo, facts, facts_novo, base_dir=base_dir)
         except WorkspaceError:
             pass
 
@@ -367,8 +380,8 @@ async def api_checklist_cliente(request: Request, slug: str) -> JSONResponse:
     hero_orient = _orientacao_imagem(hero_arq)
 
     wpp_ok = bool(re.match(r"^55\d{10,11}$", re.sub(r"\D+", "", facts.whatsapp_e164 or "")))
-    cidade_ok = (facts.cidade or "").strip().lower() not in _PLACEHOLDER_CIDADES
-    bairro_ok = (facts.bairro or "").strip().lower() not in _PLACEHOLDER_CIDADES
+    cidade_ok = not eh_cidade_padrao_suspeita(facts)
+    bairro_ok = not eh_bairro_padrao_suspeito(facts)
     logo_ok = logo_arq is not None or bool(facts.forcar_wordmark) or (
         facts.design_v3 is not None and facts.design_v3.logo_modo == "wordmark"
     )

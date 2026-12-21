@@ -388,7 +388,8 @@
 }
 .est-compare-btn.ativo { background: var(--brand); color: #ffffff; }
 
-.est-preview-meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.est-preview-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.est-print-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .est-preview-stage {
   background: #090d16;

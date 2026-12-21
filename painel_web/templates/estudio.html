@@ -363,6 +363,10 @@
         <button type="button" class="filter-tab" data-est-viewport="desktop">Computador (100%)</button>
       </div>
       <div class="est-preview-meta">
+        <div class="est-print-actions" role="group" aria-label="Capturar print do preview">
+          <button type="button" class="btn btn-sm" data-print-modo="viewport">Print tela</button>
+          <button type="button" class="btn btn-sm" data-print-modo="full">Print página inteira</button>
+        </div>
         <span id="est-viewport-label" class="mono">390px</span>
         <a id="est-open-tab" class="btn btn-sm" href="/preview/{{ facts.slug }}/" target="_blank" rel="noopener noreferrer">Nova aba</a>
       </div>
@@ -435,6 +439,7 @@
 {% block scripts %}
 <script id="est-fontes-mapa" type="application/json">{{ fontes_mapa | tojson }}</script>
 <script src="/static/maps_paginador.js"></script>
+<script src="/static/preview_print.js?v=20261217"></script>
 <script src="/static/estudio_live.js?v=20261217"></script>
 <script src="/static/estudio.js?v=20261217"></script>
 <script src="/static/estudio_midia.js"></script>

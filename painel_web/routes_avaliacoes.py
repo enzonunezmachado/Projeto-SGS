@@ -10,8 +10,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from core.localizacao_maps import montar_atualizacoes_localizacao_maps
 from core.maps_media_utils import validar_url_maps
 from core.maps_reviews import coletar_avaliacoes_google_maps, mesclar_avaliacoes_google
+from core.melhorias_v3 import sincronizar_cache_copy_ao_editar
 from core.schemas import GoogleReview
 from core.workspace import WorkspaceError, carregar_cliente, salvar_cliente, validar_slug
 
@@ -178,11 +180,20 @@ async def api_coletar_avaliacoes_maps(request: Request, slug: str) -> JSONRespon
         updates["nota_google"] = dn.nota_google
     if dn and dn.total_avaliacoes is not None:
         updates["total_avaliacoes"] = dn.total_avaliacoes
+    loc_updates = montar_atualizacoes_localizacao_maps(
+        facts,
+        endereco_maps=(dn.endereco if dn else None),
+        url_maps=resultado.url_final or url_validada,
+    )
+    updates.update(loc_updates)
 
     if not resultado.ok or not dn or not dn.avaliacoes:
         if updates:
             try:
-                salvar_cliente(slug_limpo, facts.model_copy(update=updates), meta=meta, base_dir=base_dir)
+                facts_upd = facts.model_copy(update=updates)
+                salvar_cliente(slug_limpo, facts_upd, meta=meta, base_dir=base_dir)
+                if "cidade" in loc_updates or "bairro" in loc_updates:
+                    sincronizar_cache_copy_ao_editar(slug_limpo, facts, facts_upd, base_dir=base_dir)
             except WorkspaceError:
                 pass
         return JSONResponse(
@@ -210,6 +221,8 @@ async def api_coletar_avaliacoes_maps(request: Request, slug: str) -> JSONRespon
         meta=meta,
         base_dir=base_dir,
     )
+    if "cidade" in loc_updates or "bairro" in loc_updates:
+        sincronizar_cache_copy_ao_editar(slug_limpo, facts, facts_salvo, base_dir=base_dir)
 
     acao_txt = (
         f"{len(lista_final)} avaliação(ões) importada(s) direto do Google Maps"

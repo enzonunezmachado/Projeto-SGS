@@ -57,8 +57,15 @@
       <button type="button" class="filter-tab ativo" data-viewport="desktop">Desktop (1440px)</button>
       <button type="button" class="filter-tab" data-viewport="mobile">Celular (390px)</button>
     </div>
-    <span id="viewport-indicador" class="mono" style="color: var(--muted);">Largura ativa: 1440px</span>
+    <div class="preview-toolbar-right">
+      <div class="print-actions" role="group" aria-label="Capturar print do preview">
+        <button type="button" class="btn btn-sm" data-print-modo="viewport">Print tela</button>
+        <button type="button" class="btn btn-sm" data-print-modo="full">Print página inteira</button>
+      </div>
+      <span id="viewport-indicador" class="mono" style="color: var(--muted);">Largura ativa: 1440px</span>
+    </div>
   </div>
+  <div id="print-feedback" class="alert" style="display: none; margin-bottom: 12px;"></div>
 
   <div class="preview-stage">
     <iframe
@@ -81,5 +88,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="/static/preview_print.js?v=20261217"></script>
 <script src="/static/preview.js?v=20261217"></script>
 {% endblock %}
